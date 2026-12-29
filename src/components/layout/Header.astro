@@ -1,0 +1,172 @@
+---
+import Avatar from "@/components/ui/Avatar.astro";
+import Icon from "@/components/ui/Icon.astro";
+import { memberLinks } from "@/data/navigation";
+import { paths } from "@/lib/paths";
+import Logo from "./Logo.astro";
+import MobileMenu from "./MobileMenu.astro";
+import NotificationList from "./NotificationList.astro";
+
+interface Props {
+  /** 往下捲時收起、往上捲時出現（課程介紹頁） */
+  autoHide?: boolean;
+}
+
+const { autoHide = false } = Astro.props;
+const iconButton =
+  "relative grid size-12 place-items-center rounded-lg transition-colors hover:bg-neutral-10 hover:text-primary aria-expanded:bg-neutral-10 aria-expanded:text-primary";
+---
+
+<div
+  data-menu-backdrop
+  class="pointer-events-none fixed inset-0 z-30 bg-black/40 opacity-0 transition-opacity data-open:pointer-events-auto data-open:opacity-100"
+>
+</div>
+
+<header
+  class="site-header fixed inset-x-0 top-0 z-40 transition-transform duration-300 ease-out data-hidden:-translate-y-[190%] lg:top-10"
+  data-auto-hide={autoHide ? "" : undefined}
+>
+  <div
+    class="flex h-16 items-center bg-white pr-3.5 pl-3 max-lg:border-b max-lg:border-transparent lg:shell lg:relative lg:h-24 lg:rounded-full lg:px-10 lg:shadow-nav"
+  >
+    <a href={paths.home} aria-label="Learning 首頁" class="shrink-0">
+      <Logo class="h-5 w-31 lg:h-8 lg:w-50" />
+    </a>
+
+    <a
+      href={paths.courses}
+      class="ml-12 flex items-center gap-1 py-3 whitespace-nowrap transition-colors hover:text-primary aria-expanded:text-primary max-lg:hidden"
+      data-menu="explore"
+      aria-expanded="false"
+      aria-controls="menu-explore"
+    >
+      探索
+      <Icon name="chevron-down" class="size-4 transition-transform in-aria-expanded:rotate-180" />
+    </a>
+
+    <form
+      action={paths.courses}
+      role="search"
+      class="relative mr-auto ml-7 w-full max-w-106 max-lg:hidden"
+    >
+      <Icon
+        name="search"
+        class="pointer-events-none absolute top-1/2 left-2 size-6 -translate-y-1/2 text-black"
+      />
+      <label for="header-search" class="sr-only">搜尋課程</label>
+      <input
+        id="header-search"
+        name="q"
+        type="search"
+        required
+        placeholder="搜尋各種音樂、數學、程式及設計課程"
+        class="field h-16 rounded-xl pr-20 pl-9.5 tracking-normal text-ellipsis placeholder:tracking-normal [&::-webkit-search-cancel-button]:hidden"
+      />
+      <button class="btn btn-primary absolute top-1/2 right-2 min-h-12 -translate-y-1/2 px-4 active:!transform-none">
+        搜尋
+      </button>
+    </form>
+
+    <div class="flex shrink-0 items-center max-lg:ml-auto lg:ml-4 lg:gap-4">
+      <button
+        type="button"
+        class={iconButton}
+        data-menu="notifications"
+        aria-label="通知"
+        aria-expanded="false"
+        aria-controls="menu-notifications"
+      >
+        <Icon name="bell" />
+        <span data-unread-dot class="absolute top-1.75 right-2 size-2 rounded-full bg-primary"></span>
+      </button>
+      <a href={paths.cart} class={iconButton} aria-label="購物車">
+        <Icon name="cart" />
+        <span
+          data-cart-count
+          class="absolute top-2 right-1.5 grid h-4 min-w-4 place-items-center rounded-full bg-primary px-0.5 text-tiny leading-none text-white"
+          >3</span
+        >
+      </a>
+      <button
+        type="button"
+        class="grid size-12 place-items-center lg:hidden"
+        aria-label="開啟選單"
+        data-open-dialog="mobile-menu"
+      >
+        <Icon name="menu" />
+      </button>
+      <a href={paths.login} class="guest-only btn btn-primary max-lg:hidden">登入 / 註冊</a>
+      <button
+        type="button"
+        class="member-only ml-0.5 flex items-center gap-2.5 font-semibold transition-colors hover:text-primary aria-expanded:text-primary max-lg:hidden"
+        data-menu="member"
+        aria-expanded="false"
+        aria-controls="menu-member"
+      >
+        <Avatar id="member" size={40} />
+        <span data-member-name class="max-w-32 truncate">Jessica</span>
+      </button>
+    </div>
+
+    {/* 探索：內容在第一次打開時才載入 */}
+    <div
+      id="menu-explore"
+      class="menu-panel left-[min(13.5rem,calc(100%-53.875rem))] h-150 w-215.5 overflow-hidden"
+      data-source="/partials/explore/"
+      hidden
+    >
+      <p class="grid h-full place-items-center text-neutral-60">載入課程分類</p>
+    </div>
+
+    <div id="menu-notifications" class="menu-panel right-3 w-80 p-3 lg:right-40" hidden>
+      <button
+        type="button"
+        data-read-all
+        class="mb-2 ml-auto flex items-center gap-1 rounded-sm p-1 text-body2 text-primary hover:underline disabled:text-neutral-60 disabled:no-underline"
+      >
+        <Icon name="check" class="size-4" />全部標記為已讀
+      </button>
+      <NotificationList />
+      <a href="/notifications/" class="link mt-2 block py-2 text-center text-body2">查看所有通知</a>
+    </div>
+
+    <div id="menu-member" class="menu-panel right-0 w-59 p-3" hidden>
+      <a href={paths.account} class="mb-2 flex items-center gap-3 rounded-md p-2 hover:bg-neutral-10">
+        <Avatar id="member" size={40} />
+        <span class="min-w-0">
+          <b data-member-name class="block truncate font-semibold text-black">Jessica</b>
+          <span class="text-body2 text-neutral-60">學習初心者</span>
+        </span>
+      </a>
+      {
+        memberLinks.map((group) => (
+          <ul class="border-t border-neutral-40 py-2">
+            {group.map(({ label, href, icon }) => (
+              <li>
+                <a
+                  href={href}
+                  class="flex h-12 items-center gap-3 rounded-lg px-3 transition-colors hover:bg-primary hover:text-white"
+                >
+                  <Icon name={icon} class="size-5" />
+                  {label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        ))
+      }
+      <div class="border-t border-neutral-40 pt-2">
+        <button
+          type="button"
+          data-logout
+          class="flex h-12 w-full items-center gap-3 rounded-lg px-3 transition-colors hover:bg-primary hover:text-white"
+        >
+          <Icon name="logout" class="size-5" />登出
+        </button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<MobileMenu />

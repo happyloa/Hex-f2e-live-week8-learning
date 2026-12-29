@@ -1,0 +1,44 @@
+---
+import CourseListPage from "@/components/course/CourseListPage.astro";
+import { categories, type Category } from "@/data/categories";
+import { courses } from "@/data/courses";
+import { getTeacher } from "@/data/teachers";
+import { paths } from "@/lib/paths";
+
+export function getStaticPaths() {
+  return categories.map((category) => ({ params: { id: category.id }, props: { category } }));
+}
+
+interface Props {
+  category: Category;
+}
+
+const { category } = Astro.props;
+const { id, name, label, topics, popular } = category;
+const list = courses.filter((course) => course.category === id);
+const title = `${name}課程`;
+const teacherIds =
+  id === "programming"
+    ? ["devon-lane", "jenny-cooper", "johnny-khan", "annie-lin"]
+    : [...new Set(list.map((course) => course.teacher))].slice(0, 4);
+---
+
+<CourseListPage
+  title={title}
+  description={`${label}線上課程：${topics.slice(0, 4).join("、")}，依主題、人氣與價格挑選適合你的課。`}
+  crumbs={[{ label: "所有課程", href: paths.courses }, { label: title }]}
+  topics={[{ label: `所有${name}`, value: "" }, ...topics.map((topic) => ({ label: topic, value: topic }))]}
+  courses={list}
+  popular={popular
+    ? popular.map((item) => ({
+        ...item,
+        href: `${paths.courses}?q=${encodeURIComponent(item.name.replace(/ \d$/, ""))}`,
+      }))
+    : topics.map((topic) => ({
+        name: topic,
+        count: list.filter((course) => course.topics.includes(topic)).length,
+        href: paths.topic(id, topic),
+      }))}
+  teachers={{ title: `${name}頂尖講師`, list: teacherIds.map(getTeacher) }}
+  label={label}
+/>

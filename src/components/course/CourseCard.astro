@@ -1,0 +1,115 @@
+---
+import { Image } from "astro:assets";
+import Avatar from "@/components/ui/Avatar.astro";
+import Rating from "@/components/ui/Rating.astro";
+import { getCategory } from "@/data/categories";
+import type { Course } from "@/data/courses";
+import { getTeacher } from "@/data/teachers";
+import { formatNumber, formatPrice } from "@/lib/format";
+import { courseImage } from "@/lib/images";
+import { paths } from "@/lib/paths";
+
+interface Props {
+  course: Course;
+  /** 搜尋結果在手機改為橫式條列 */
+  compact?: boolean;
+  priority?: boolean;
+}
+
+const { course, compact = false, priority = false } = Astro.props;
+const teacher = getTeacher(course.teacher);
+---
+
+<article
+  class:list={[
+    "group relative flex flex-col bg-white",
+    compact
+      ? "max-lg:grid max-lg:grid-cols-[6.25rem_1fr] max-lg:gap-x-2 lg:h-full lg:rounded-card lg:shadow-card"
+      : "h-full rounded-card shadow-card",
+    "transition-transform duration-300 ease-out lg:hover:-translate-y-1",
+  ]}
+>
+  <div
+    class:list={[
+      "relative overflow-hidden",
+      compact
+        ? "max-lg:size-25 max-lg:rounded-lg lg:h-50 lg:rounded-t-card"
+        : "h-50 rounded-t-card",
+    ]}
+  >
+    <Image
+      src={courseImage(course.image)}
+      alt=""
+      width={306}
+      height={200}
+      fit="cover"
+      densities={[1, 2]}
+      loading={priority ? "eager" : "lazy"}
+      class="size-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+    />
+    {
+      course.discount && (
+        <span
+          class:list={[
+            "tag tag-alert absolute top-4 left-4",
+            compact && "max-lg:top-1 max-lg:left-1 max-lg:h-7 max-lg:px-2 max-lg:font-normal",
+          ]}
+        >
+          <span class:list={[compact && "max-lg:hidden"]}>限時</span> {course.discount}
+          <span aria-hidden="true" class:list={["-ml-1", compact && "max-lg:hidden"]}>🔥</span>
+        </span>
+      )
+    }
+  </div>
+  <div class:list={["flex grow flex-col", compact ? "min-w-0 max-lg:block lg:pt-4" : "pt-4"]}>
+    <h3
+      class:list={[
+        "line-clamp-2",
+        compact ? "max-lg:text-body lg:h-12 lg:px-4 lg:text-h6" : "h-12 px-4 text-h6",
+      ]}
+    >
+      <a
+        href={paths.course(course.slug)}
+        class="transition-colors group-hover:text-primary after:absolute after:inset-0 after:content-['']"
+      >
+        {course.title}
+      </a>
+    </h3>
+    <div
+      class:list={[
+        "flex items-center justify-between gap-2 border-b border-neutral-40",
+        compact ? "max-lg:mt-4 max-lg:pb-1.5 lg:mt-4 lg:px-4 lg:pb-4" : "mt-4 px-4 pb-4",
+      ]}
+    >
+      <span class="flex min-w-0 items-center gap-2">
+        <Avatar id={teacher.id} size={32} />
+        <span class="truncate">{teacher.name}</span>
+      </span>
+      <span class="shrink-0 text-right">
+        <b
+          class:list={[
+            "block font-price leading-normal font-semibold text-primary",
+            compact ? "max-lg:text-body lg:text-h6" : "text-h6",
+          ]}
+        >
+          {formatPrice(course.price)}
+        </b>
+        <s class:list={["block font-price text-body2 text-neutral-60"]}>
+          {formatPrice(course.original)}
+        </s>
+      </span>
+    </div>
+    <div
+      class:list={[
+        "mt-auto flex items-center justify-between gap-2 text-body2",
+        compact ? "max-lg:py-1.5 lg:p-4" : "p-4",
+      ]}
+    >
+      <span>
+        <span class="badge">{course.badge ?? getCategory(course.category).label}</span>
+        <span class="mt-1 block">已有 {formatNumber(course.students)} 位同學加入</span>
+      </span>
+      <Rating value={course.rating} reviews={course.reviews} />
+    </div>
+  </div>
+</article>

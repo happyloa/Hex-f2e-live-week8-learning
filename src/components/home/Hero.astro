@@ -1,0 +1,187 @@
+---
+import { Image } from "astro:assets";
+import cooking from "@/assets/images/hero/cooking.png";
+import photography from "@/assets/images/hero/photography.png";
+import piano from "@/assets/images/hero/piano.png";
+import Flower from "@/components/ui/Flower.astro";
+import Icon from "@/components/ui/Icon.astro";
+import { getCourse } from "@/data/courses";
+import { paths } from "@/lib/paths";
+
+const slides = [
+  { image: piano, course: getCourse("piano-for-adults") },
+  { image: cooking, course: getCourse("home-bento") },
+  { image: photography, course: getCourse("mobile-photography") },
+];
+---
+
+<section class="hero relative overflow-hidden" aria-roledescription="輪播" aria-label="熱銷課程" data-hero>
+  <h1 class="sr-only">Learning 線上課程</h1>
+  <div class="relative h-[21.875rem] lg:h-auto">
+    {
+      slides.map(({ image, course }, index) => (
+        <article
+          class="hero-slide"
+          data-slide
+          data-position={["current", "next", "previous"][index]}
+          aria-roledescription="投影片"
+          aria-label={`${index + 1} / ${slides.length}`}
+          inert={index > 0}
+        >
+          <Image
+            src={image}
+            alt=""
+            widths={[640, 960, 1600]}
+            quality={60}
+            sizes="(min-width: 64rem) min(83vw, 1600px), 700px"
+            loading={index === 0 ? "eager" : "lazy"}
+            fetchpriority={index === 0 ? "high" : "auto"}
+            class="size-full object-cover"
+          />
+          <a
+            href={paths.course(course.slug)}
+            class="hero-label group absolute bottom-12 left-4 flex w-[calc(100%-2rem)] items-center gap-2 rounded-full bg-white p-2 pr-5 font-semibold text-black shadow-float lg:bottom-36 lg:left-10 lg:w-auto lg:p-4 lg:pr-8 lg:text-h6"
+          >
+            <span class="tag shrink-0">
+              熱銷課程
+              <span aria-hidden="true" class="-ml-1">🔥</span>
+            </span>
+            <span class="text-body2 transition-colors group-hover:text-primary max-lg:tracking-normal lg:text-h6">{course.title}</span>
+          </a>
+        </article>
+      ))
+    }
+    <div class="hero-frame pointer-events-none" aria-hidden="true">
+      <Flower class="hero-flower text-petal opacity-80" />
+    </div>
+    <div class="hero-controls [--arrow-top:50.4%]">
+      <button type="button" class="btn-icon carousel-arrow left-0 max-lg:hidden" data-hero-prev aria-label="上一張">
+        <Icon name="arrow-left" />
+      </button>
+      <button type="button" class="btn-icon carousel-arrow right-0 !bg-white !text-primary hover:!bg-primary-10 max-lg:hidden" data-hero-next aria-label="下一張">
+        <Icon name="arrow-right" />
+      </button>
+      <div class="absolute inset-x-0 bottom-4 flex justify-center gap-1 lg:hidden">
+        {
+          slides.map((_, index) => (
+            <button
+              type="button"
+              class="dot [--dot-color:var(--color-white)]"
+              data-hero-dot
+              aria-label={`第 ${index + 1} 張`}
+              aria-current={index === 0 ? "true" : undefined}
+            />
+          ))
+        }
+      </div>
+    </div>
+  </div>
+  <a href={paths.courses} class="hero-cta group">
+    探索感興趣的課程，今天立即上課
+    <Icon name="arrow-right" class="size-4 transition-transform group-hover:translate-x-1 lg:size-10" />
+  </a>
+</section>
+
+<script>
+  import { startHero } from "@/scripts/hero";
+  startHero();
+</script>
+
+<style>
+  .hero {
+    --gap: 2.5rem;
+    --width: min(83.333vw, 100rem);
+  }
+  .hero-slide {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    opacity: 0;
+    transition:
+      opacity 0.6s,
+      transform 0.7s var(--ease-out);
+  }
+  .hero-slide[data-position="current"] {
+    opacity: 1;
+  }
+  .hero-frame,
+  .hero-controls {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+  }
+  .hero-controls {
+    pointer-events: none;
+    overflow: visible;
+  }
+  .hero-controls :global(button) {
+    pointer-events: auto;
+  }
+  .hero :global(.hero-flower) {
+    display: none;
+  }
+  .hero-cta {
+    display: flex;
+    height: 3.0625rem;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    background: var(--color-primary);
+    color: var(--color-white);
+    font-size: var(--text-body2);
+    font-weight: 600;
+    transition: background-color 0.2s;
+  }
+  .hero-cta:hover {
+    background: var(--color-primary-120);
+  }
+
+  @media (width >= 64rem) {
+    .hero > div {
+      aspect-ratio: 2;
+      width: var(--width);
+      margin-inline: auto;
+    }
+    .hero-slide,
+    .hero-frame {
+      border-radius: var(--radius-panel);
+    }
+    .hero-slide {
+      transform: translateX(calc((100% + var(--gap)) * var(--offset, 0)));
+      opacity: 0.4;
+    }
+    .hero-slide[data-position="next"] {
+      --offset: 1;
+    }
+    .hero-slide[data-position="previous"] {
+      --offset: -1;
+    }
+    /* 從一側繞到另一側的那張不要橫越畫面 */
+    .hero-slide[data-wrap] {
+      transition: none;
+    }
+    .hero-slide .hero-label {
+      transition: opacity 0.3s;
+    }
+    .hero-slide:not([data-position="current"]) .hero-label {
+      opacity: 0;
+    }
+    .hero :global(.hero-flower) {
+      position: absolute;
+      top: -36.2%;
+      left: -16.3%;
+      display: block;
+      width: 47.5%;
+    }
+    .hero-cta {
+      position: absolute;
+      bottom: 0;
+      left: calc((100% - var(--width)) / 2);
+      height: 7rem;
+      gap: 1.25rem;
+      padding-inline: 7.5rem 5rem;
+      border-radius: 0 var(--radius-panel) 0 var(--radius-panel);
+      font-size: clamp(var(--text-h4), 2.1vw, var(--text-h2));
+    }
+  }
+</style>

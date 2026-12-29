@@ -1,0 +1,21 @@
+---
+import { Image } from "astro:assets";
+import Clover from "@/components/ui/Clover.astro";
+import Site from "@/layouts/Site.astro";
+import { brandImage } from "@/lib/images";
+import { paths } from "@/lib/paths";
+---
+
+<Site title="找不到頁面" noindex>
+  <section class="relative isolate grid justify-items-center overflow-hidden px-6 py-20 text-center lg:py-30">
+    <Clover class="absolute top-10 left-[calc(50%-50rem)] -z-1 size-100 text-primary-10 max-lg:hidden" />
+    <Clover class="absolute top-20 left-[calc(50%+20rem)] -z-1 size-140 text-primary-10 max-lg:hidden" />
+    <Image src={brandImage("empty")} alt="" width={200} height={207} densities={[1]} loading="eager" />
+    <h1 class="mt-8 text-h3 lg:text-h1">找不到這個頁面</h1>
+    <p class="mt-4">網址可能打錯了，或是頁面已經移除。</p>
+    <div class="mt-10 flex flex-wrap justify-center gap-4">
+      <a href={paths.home} class="btn btn-primary">回到首頁</a>
+      <a href={paths.courses} class="btn btn-outline">逛逛課程</a>
+    </div>
+  </section>
+</Site>

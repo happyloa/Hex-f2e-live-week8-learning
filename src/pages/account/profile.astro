@@ -1,0 +1,12 @@
+---
+import SectionTitle from "@/components/ui/SectionTitle.astro";
+import Profile from "@/islands/Profile.svelte";
+import Account from "@/layouts/Account.astro";
+---
+
+<Account title="個人檔案">
+  <div class="pt-10 pb-20 lg:pt-15 lg:pb-30">
+    <SectionTitle as="h1" compact>個人檔案</SectionTitle>
+    <div class="mt-6 lg:mt-10"><Profile client:load /></div>
+  </div>
+</Account>

@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://hex-f2e-live-week8-learning.piafyoyo06.workers.dev/sitemap-index.xml

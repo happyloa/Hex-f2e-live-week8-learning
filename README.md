@@ -1,0 +1,130 @@
+# Learning 線上課程
+
+六角學院切版直播班第八週作業。Learning 是線上課程網站的示範作品，可以依分類找課程、認識講師，並走完購物車、登入、結帳到完成訂購的流程。
+
+[線上展示](https://hex-f2e-live-week8-learning.piafyoyo06.workers.dev/) · [Figma 設計稿](https://www.figma.com/design/Dw2s5UO0VnMz587q1k1ytp/) · [課程素材](https://github.com/hexschool/2022-web-layout-training/tree/main/week8-learning) · [UI Kit](https://hex-f2e-live-week8-learning.piafyoyo06.workers.dev/ui-kit/)
+
+## 功能特色
+
+- 從頁首的探索選單或搜尋框找課程。列表可以篩選主題、排序和換頁，條件會記在網址，重新整理或分享都會保留。
+- 課程介紹頁可以試看、收藏、看大綱與評價，也能在問答區提問。
+- 購物車可以勾選要結帳的課程，手機的金額明細收在畫面下方，點開才展開。
+- 結帳支援信用卡一次付清與分期、LINE Pay、街口支付、ATM 轉帳和超商付款，表單會依付款方式與發票類型切換欄位。
+- 登入後可以查看我的課程、收藏、作品成果、訂單記錄、個人檔案和通知。
+- 主視覺自動輪播，花朵裝飾緩慢擺動，區塊捲動到畫面時淡入，換頁有過場。
+- 捲軸、文字反白和下拉選單都配合網站的藍色。
+
+## 使用技術
+
+| 項目 | 使用 |
+| --- | --- |
+| 框架 | Astro 7，建置為靜態網頁 |
+| 互動元件 | Svelte 5，只用在購物車、結帳、登入、問答等需要狀態的區塊 |
+| 樣式 | Tailwind CSS 4 |
+| 語言 | TypeScript 6 |
+| 字型 | 自行提供 Poppins，以及只包含網站用字的 Noto Sans TC |
+| 部署 | Cloudflare Workers Static Assets，以 Wrangler 4 部署 |
+| 型別檢查 | `@astrojs/check` 與 `svelte-check` |
+
+## 頁面與流程
+
+| 路由 | 內容 |
+| --- | --- |
+| `/` | 首頁：主視覺、募資課程、熱銷課程、課程分類與講師 |
+| `/category/programming/` | 程式課程列表。其他分類共用同一個版型，內容為設計稿外補做 |
+| `/courses/html-css-website/` | 課程介紹。其他課程的內容為設計稿外補做 |
+| `/teachers/hexschool/` | 講師介紹。其他講師的內容為設計稿外補做 |
+| `/cart/` | 購物車，刪光課程後會顯示空購物車 |
+| `/checkout/`、`/checkout/complete/` | 結帳與完成訂購 |
+| `/login/`、`/register/` | 登入與註冊 |
+| `/account/` | 我的課程 |
+| `/account/favorites/`、`works/`、`orders/`、`profile/`、`settings/` | 收藏、作品成果、訂單記錄、個人檔案與帳號設定（設計稿外補做） |
+| `/courses/`、`/teachers/`、`/funding/` | 所有課程、所有講師與募資課程（設計稿外補做） |
+| `/notifications/`、`/forgot-password/` | 通知與忘記密碼（設計稿外補做） |
+| `/faq/`、`/about/`、`/privacy/`、`/terms/` | 頁尾連結的四個頁面（設計稿外補做） |
+| `/ui-kit/` | 色彩、字級、圓角、陰影、元件與圖示（設計稿外補做） |
+| 其他網址 | 404 頁（設計稿外補做） |
+
+建議的試用順序：首頁 → 程式課程列表 → 課程介紹 → 加入購物車 → 登入 → 結帳 → 完成訂購 → 訂單記錄。登入時輸入任何格式正確的信箱和 8 個字以上的密碼即可，不要使用真實的密碼。
+
+## 本機開發
+
+Node.js 版本記錄在 `.nvmrc`，可用的範圍請看 `package.json` 的 `engines`。
+
+```sh
+npm ci
+npm run dev
+```
+
+| 指令 | 作用 |
+| --- | --- |
+| `npm ci` | 依 `package-lock.json` 安裝套件 |
+| `npm run dev` | 啟動開發伺服器 |
+| `npm run check` | 檢查型別 |
+| `npm run font:check` | 檢查字型檔是否包含網站用到的所有文字 |
+| `npm run build` | 建置到 `dist/` |
+| `npm run verify` | 依序檢查型別、字型和建置，GitHub Actions 也執行這個指令 |
+| `npm run preview` | 在本機預覽建置結果，需先建置 |
+
+### 新增文字後更新字型
+
+Noto Sans TC 只保留網站用到的字。改了文案而 `font:check` 沒通過時，執行下面的指令。它會從 Google Fonts 的 GitHub 下載原始字型，再重新產生字型檔。
+
+```sh
+npm run font:subset
+```
+
+## 專案結構
+
+| 路徑 | 內容 |
+| --- | --- |
+| `src/pages/` | 各路由的頁面 |
+| `src/layouts/` | 全站、登入註冊、會員中心與文章的版型 |
+| `src/components/` | Astro 元件，分為 `layout`、`home`、`course` 和 `ui` |
+| `src/islands/` | 需要在瀏覽器執行的 Svelte 元件 |
+| `src/data/` | 課程、講師、分類、常見問題與圖示的資料 |
+| `src/lib/` | 網址、金額格式、表單檢查與 localStorage 狀態 |
+| `src/scripts/` | 選單、輪播、列表篩選與進場動畫 |
+| `src/styles/` | 設計變數、字型與共用元件樣式 |
+| `src/assets/` | 課程素材與字型 |
+| `public/_headers` | 靜態資源的快取設定 |
+
+## 設計與實作說明
+
+### 設計變數
+
+顏色、字級、圓角和陰影集中在 `global.css` 的 `@theme`，名稱對應 Figma 的 Design System，可以在 UI Kit 頁查看。設計稿提供桌機和手機兩種寬度，中間的寬度依內容調整欄數。
+
+### 與設計稿的差異
+
+- 購物車圖示的數字在設計稿固定為 2，實作時顯示購物車裡的課程數。
+- 課程列表的筆數、問答的頁數都依實際資料計算。設計稿分別寫 520 筆和 10 頁。
+- HTML 與 CSS 課程在設計稿的購物車是 NT$1,200，在課程介紹是 NT$3,375，統一使用 NT$3,375。
+- 設計稿的募資進度寫 81%，進度條卻畫到約 96%，實作時依數字顯示。
+- 手機結帳頁的步驟文字改成目前所在的「訂單資訊」。
+- 手機登入頁上方加了標誌，可以回到首頁。
+- 結帳頁多一段提醒，請使用者不要輸入真實的卡號。
+- 部分講師照片和手機的課程封面，設計稿的裁切範圍超出提供的素材，裁切位置會有些不同。
+- 六角學院標誌的素材只有 48px，放大會模糊，改用向量重畫。
+- 部分講師只有小頭像素材，在講師頁以接近原本的大小顯示。
+- 標籤與輔助文字沿用設計稿的配色，部分文字的對比度低於 WCAG AA。
+
+### 示範資料的限制
+
+- 沒有後端。登入不會驗證帳號，密碼不會儲存。第三方登入按鈕也只是示範，不會連到 Google、Facebook 或 Apple。
+- 付款不會扣款，請勿輸入真實的卡號。卡號不會儲存。
+- 購物車、收藏、訂單、提問和登入狀態存在瀏覽器的 localStorage，可以在帳號設定清除。
+- 忘記密碼不會寄信。
+
+### 動態效果
+
+系統設定為「減少動態效果」時，動畫、換頁過場和自動輪播都會停用。
+
+### 套件版本
+
+- TypeScript 停在 6。`@astrojs/check` 還不支援 TypeScript 7。
+- `package.json` 的 `overrides` 將 SVGO 使用的 `css-select` 與 `css-what` 換成已修復漏洞的版本。移除前請先確認 `npm audit` 沒有回報漏洞。
+
+## 部署
+
+GitHub Actions 會驗證推送到 `main` 的提交，以及以 `main` 為目標的 Pull Request。推送 `main` 後，Cloudflare Workers Builds 也會執行 `npm run verify` 並部署。需要手動部署時，先執行 `npm run build`，再執行 `npm run deploy`，這個指令需要登入 Cloudflare。

@@ -1,0 +1,17 @@
+---
+import { getImage } from "astro:assets";
+import Steps from "@/components/ui/Steps.astro";
+import Cart from "@/islands/Cart.svelte";
+import Site from "@/layouts/Site.astro";
+import { brandImage, getCatalog } from "@/lib/images";
+
+const empty = await getImage({ src: brandImage("empty"), format: "webp" });
+---
+
+<Site title="購物車" noindex body="bg-neutral-10" main="max-lg:pb-22">
+  <h1 class="sr-only">購物車</h1>
+  <Steps current={1} />
+  <div class="pb-10 lg:min-h-183.25 lg:pb-37.5">
+    <Cart client:load catalog={await getCatalog()} emptyImage={empty.src} />
+  </div>
+</Site>

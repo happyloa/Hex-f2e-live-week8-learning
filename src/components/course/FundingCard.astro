@@ -1,0 +1,68 @@
+---
+import { Image } from "astro:assets";
+import Avatar from "@/components/ui/Avatar.astro";
+import type { Course } from "@/data/courses";
+import { getTeacher } from "@/data/teachers";
+import { formatNumber, formatPrice } from "@/lib/format";
+import { courseImage } from "@/lib/images";
+import { paths } from "@/lib/paths";
+
+interface Props {
+  course: Course;
+}
+
+const { course } = Astro.props;
+const teacher = getTeacher(course.teacher);
+const { progress, days } = course.funding!;
+// 設計稿的創意寫作卡在募資區顯示 521 人，其餘與課程人數相同。
+const backers = course.slug === "creative-writing" ? 521 : course.students;
+---
+
+<article
+  class="group relative flex h-full flex-col rounded-card bg-white shadow-card transition-transform duration-300 ease-out lg:hover:-translate-y-1"
+>
+  <div class="relative h-68 overflow-hidden rounded-t-card">
+    <Image
+      src={courseImage(course.image)}
+      alt=""
+      width={416}
+      height={272}
+      fit="cover"
+      densities={[1, 2]}
+      class="size-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+    />
+    <span class="tag absolute top-4 left-4">優惠倒數 {days} 天</span>
+  </div>
+  <div class="flex grow flex-col px-4 py-6">
+    <h3 class="line-clamp-2 text-h6 max-lg:leading-[1.5]">
+      <a
+        href={paths.course(course.slug)}
+        class="transition-colors group-hover:text-primary after:absolute after:inset-0 after:content-['']"
+      >
+        {course.title}
+      </a>
+    </h3>
+    <p class="mt-2 mb-6 flex items-center gap-2">
+      <Avatar id={teacher.id} size={44} />
+      {teacher.name}
+    </p>
+    <div class="mt-auto flex items-center justify-between gap-2">
+      <b class="font-semibold text-primary" id={`funding-${course.slug}`}>募資進度 {progress} %</b>
+      <span class="text-body2">已有 {formatNumber(backers)} 位同學加入</span>
+    </div>
+    <div
+      role="progressbar"
+      aria-labelledby={`funding-${course.slug}`}
+      aria-valuenow={Math.min(progress, 100)}
+      aria-valuemin="0"
+      aria-valuemax="100"
+      class="my-2 h-2 overflow-hidden rounded-full bg-neutral-40"
+    >
+      <div class="h-full rounded-full bg-primary" style={`width:${Math.min(progress, 100)}%`}></div>
+    </div>
+    <p class="flex items-center gap-2">
+      <b class="text-h6 font-semibold text-black max-lg:leading-normal">{formatPrice(course.price)}</b>
+      <s class="text-body2 text-neutral-60">{formatPrice(course.original)}</s>
+    </p>
+  </div>
+</article>

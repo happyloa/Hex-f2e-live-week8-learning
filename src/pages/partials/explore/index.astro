@@ -1,0 +1,96 @@
+---
+import { Image } from "astro:assets";
+import Rating from "@/components/ui/Rating.astro";
+import { categories } from "@/data/categories";
+import { courses } from "@/data/courses";
+import { getTeacher } from "@/data/teachers";
+import { formatNumber, formatPrice } from "@/lib/format";
+import { brandImage, courseImage } from "@/lib/images";
+import { paths } from "@/lib/paths";
+
+export const partial = true;
+
+const active = "programming";
+const item =
+  "flex h-12 items-center rounded-lg px-4 transition-colors data-active:bg-primary data-active:font-semibold data-active:text-white";
+---
+
+<div class="grid h-full grid-cols-[14.5rem_1fr]">
+  <ul class="scroll-area h-full bg-neutral-10 p-3">
+    <li><a href={paths.courses} class={`${item} hover:bg-primary-10`}>探索全部</a></li>
+    {
+      categories.map(({ id, name }) => (
+        <li>
+          <a href={paths.category(id)} class={item} data-category={id} data-active={id === active ? "" : undefined}>
+            {name}
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+  {
+    categories.map(({ id, name, topics }) => (
+      <div class="grid h-150 grid-cols-[14.375rem_1fr]" data-category-panel={id} hidden={id !== active}>
+        <ul class="scroll-area h-full p-3">
+          <li>
+            <a href={paths.category(id)} class={item} data-topic="" data-heading={name} data-active>
+              所有{name}
+            </a>
+          </li>
+          {topics.map((topic) => (
+            <li>
+              <a href={paths.topic(id, topic)} class={item} data-topic={topic} data-heading={topic}>
+                {topic}
+              </a>
+            </li>
+          ))}
+        </ul>
+        <div class="scroll-area h-full p-6">
+          <p class="mb-6 flex items-center gap-2 text-h6 font-semibold text-black">
+            <Image src={brandImage("fire")} alt="" width={20} height={20} densities={[1, 2]} class="size-5" />
+            <span data-heading>熱門{name}課程</span>
+          </p>
+          <ul class="grid gap-6">
+            {courses
+              .filter((course) => course.category === id)
+              .map((course, index) => (
+                <li data-topics={course.topics.join("|")} hidden={index >= 3}>
+                  <a href={paths.course(course.slug)} class="group grid grid-cols-[6.25rem_1fr] gap-3">
+                    <span class="relative size-25 overflow-hidden rounded-lg">
+                      <Image
+                        src={courseImage(course.image)}
+                        alt=""
+                        width={100}
+                        height={100}
+                        fit="cover"
+                        densities={[1, 2]}
+                        class="size-full object-cover transition-transform duration-500 group-hover:scale-105"
+                      />
+                      {course.discount && (
+                        <span class="tag tag-alert absolute top-1 left-1 h-7 px-2 text-tiny">{course.discount}</span>
+                      )}
+                    </span>
+                    <span class="min-w-0">
+                      <b class="line-clamp-2 leading-[1.2] font-semibold text-black transition-colors group-hover:text-primary">
+                        {course.title}
+                      </b>
+                      <span class="mt-1 flex justify-between gap-2 text-body2">
+                        <span class="truncate">{getTeacher(course.teacher).name}</span>
+                        <b class="shrink-0 font-semibold text-primary" data-price={course.slug}>
+                          {formatPrice(course.price)}
+                        </b>
+                      </span>
+                      <span class="mt-1 flex justify-between gap-2 text-tiny">
+                        已有 {formatNumber(course.students)} 位同學加入
+                        <Rating value={course.rating} reviews={course.reviews} class="text-tiny" />
+                      </span>
+                    </span>
+                  </a>
+                </li>
+              ))}
+          </ul>
+        </div>
+      </div>
+    ))
+  }
+</div>

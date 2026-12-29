@@ -1,0 +1,28 @@
+---
+import NotificationList from "@/components/layout/NotificationList.astro";
+import PageBanner from "@/components/ui/PageBanner.astro";
+import Site from "@/layouts/Site.astro";
+---
+
+<Site title="通知" membersOnly>
+  <PageBanner title="通知" />
+  <div class="shell max-w-3xl py-10 lg:py-20">
+    <div class="mb-6 flex justify-end">
+      <button type="button" class="text-primary transition-colors hover:text-primary-120 disabled:text-neutral-60" data-read-all>
+        全部標為已讀
+      </button>
+    </div>
+    <NotificationList />
+  </div>
+</Site>
+
+<script>
+  import { notifications } from "@/data/navigation";
+  import { notificationsRead } from "@/lib/store";
+
+  const button = document.querySelector<HTMLButtonElement>("[data-read-all]")!;
+  button.addEventListener("click", () => notificationsRead.set(notifications.map(({ id }) => id)));
+  notificationsRead.subscribe((read) => {
+    button.disabled = notifications.every(({ id }) => read.includes(id));
+  });
+</script>

@@ -1,0 +1,40 @@
+---
+import PageBanner from "@/components/ui/PageBanner.astro";
+import Site from "./Site.astro";
+
+interface Props {
+  title: string;
+  description: string;
+  intro: string;
+  sections: { title: string; text: string[] }[];
+}
+
+const { title, description, intro, sections } = Astro.props;
+---
+
+<Site title={title} description={description}>
+  <PageBanner title={title} text={intro} />
+  <div class="shell grid gap-10 py-10 lg:grid-cols-[16rem_1fr] lg:gap-20 lg:py-20">
+    <nav aria-label="本頁目錄" class="self-start max-lg:hidden lg:sticky lg:top-40">
+      <ol class="grid gap-4 border-l border-neutral-40 pl-6">
+        {
+          sections.map((section, index) => (
+            <li>
+              <a href={`#section-${index + 1}`} class="transition-colors hover:text-primary">{section.title}</a>
+            </li>
+          ))
+        }
+      </ol>
+    </nav>
+    <div class="grid max-w-3xl gap-10">
+      {
+        sections.map((section, index) => (
+          <section aria-labelledby={`section-${index + 1}`}>
+            <h2 id={`section-${index + 1}`} class="border-l-3 border-primary pl-3 text-h6 lg:text-h5">{section.title}</h2>
+            {section.text.map((text) => <p class="mt-4">{text}</p>)}
+          </section>
+        ))
+      }
+    </div>
+  </div>
+</Site>

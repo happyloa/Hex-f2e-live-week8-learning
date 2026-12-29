@@ -1,0 +1,104 @@
+---
+import "@/styles/global.css";
+import Footer from "@/components/layout/Footer.astro";
+import Header from "@/components/layout/Header.astro";
+
+interface Props {
+  title?: string;
+  description?: string;
+  /** 登入、註冊頁沒有導覽列與頁尾 */
+  bare?: boolean;
+  /** 只給會員看的頁面，訪客會先到登入頁 */
+  membersOnly?: boolean;
+  /** 不讓搜尋引擎收錄（購物車、會員頁） */
+  noindex?: boolean;
+  autoHideHeader?: boolean;
+  main?: string;
+  body?: string;
+}
+
+const {
+  title,
+  description = "Learning 線上課程網站，收錄程式、設計、音樂、攝影與語言課程，隨時隨地、想上就上。",
+  bare = false,
+  membersOnly = false,
+  noindex = membersOnly,
+  autoHideHeader = false,
+  main = "",
+  body = "bg-white",
+} = Astro.props;
+
+const pageTitle = title ? `${title} | Learning 線上課程` : "Learning 線上課程｜隨時隨地、想上就上";
+const url = new URL(Astro.url.pathname, Astro.site);
+---
+
+<!doctype html>
+<html lang="zh-Hant-TW">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={url} />}
+    <meta name="theme-color" content="#0068ff" />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={url} />
+    <meta property="og:image" content={new URL("/og.png", Astro.site)} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    {/* 換頁動畫要在第一次繪製前啟用，寫在外部樣式表會來不及。 */}
+    <style is:inline>
+      @view-transition {
+        navigation: auto;
+      }
+    </style>
+    <slot name="head" />
+    {/* 在第一次繪製前標上狀態，導覽列與會員頁不會先閃過錯的內容。 */}
+    <script is:inline define:vars={{ membersOnly }}>
+      // 換頁動畫被瀏覽器略過時不算錯誤，不要留在 console。
+      const ignore = ({ viewTransition }) => {
+        for (const key of ["ready", "finished", "updateCallbackDone"])
+          viewTransition?.[key]?.catch(() => {});
+      };
+      addEventListener("pagereveal", ignore);
+      addEventListener("pageswap", ignore);
+
+      const root = document.documentElement;
+      root.classList.add("js");
+      try {
+        const member = JSON.parse(localStorage.getItem("learning:member"));
+        if (member) root.dataset.member = "";
+        else if (membersOnly)
+          location.replace(`/login/?next=${encodeURIComponent(location.pathname)}`);
+        if (Object.keys(localStorage).some((key) => key.startsWith("learning:")))
+          root.dataset.returning = "";
+      } catch {
+        // 讀不到 localStorage 時當作訪客。
+      }
+    </script>
+  </head>
+  <body class:list={["flex min-h-svh flex-col font-sans antialiased", body]}>
+    <a
+      href="#main"
+      class="fixed top-2 left-2 z-50 -translate-y-20 rounded-lg bg-primary px-4 py-3 text-white focus:translate-y-0"
+    >
+      跳到主要內容
+    </a>
+    {!bare && <Header autoHide={autoHideHeader} />}
+    <main id="main" tabindex="-1" class:list={["grow outline-none", !bare && "pt-16 lg:pt-38", main]}>
+      <slot />
+    </main>
+    {!bare && <Footer />}
+    <div
+      id="toast"
+      role="status"
+      class="pointer-events-none fixed bottom-6 left-1/2 z-50 w-max max-w-[calc(100%-1.5rem)] -translate-x-1/2 translate-y-4 rounded-lg bg-ink px-6 py-4 text-white opacity-0 shadow-card transition duration-300 max-lg:bottom-28 data-show:translate-y-0 data-show:opacity-100"
+    >
+    </div>
+    <script>
+      import "@/scripts/site";
+    </script>
+  </body>
+</html>

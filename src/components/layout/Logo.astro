@@ -1,0 +1,20 @@
+---
+import { Image } from "astro:assets";
+import { brandImage } from "@/lib/images";
+
+interface Props {
+  tone?: "color" | "white";
+  class?: string;
+}
+
+const { tone = "color", class: className = "h-8 w-50" } = Astro.props;
+---
+
+<Image
+  src={brandImage(tone === "white" ? "logo-white" : "logo")}
+  alt="Learning"
+  width={400}
+  height={64}
+  loading="eager"
+  class={className}
+/>

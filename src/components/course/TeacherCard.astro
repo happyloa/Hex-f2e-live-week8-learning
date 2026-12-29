@@ -1,0 +1,53 @@
+---
+import { Image } from "astro:assets";
+import Avatar from "@/components/ui/Avatar.astro";
+import Rating from "@/components/ui/Rating.astro";
+import SchoolLogo from "@/components/ui/SchoolLogo.astro";
+import type { Teacher } from "@/data/teachers";
+import { formatNumber } from "@/lib/format";
+import { teacherPortrait } from "@/lib/images";
+import { paths } from "@/lib/paths";
+
+interface Props {
+  teacher: Teacher;
+}
+
+const { teacher } = Astro.props;
+const portrait = teacherPortrait(teacher.id);
+---
+
+<article class="group relative overflow-hidden rounded-lg border border-neutral-40 bg-white transition-shadow duration-300 hover:shadow-card">
+  <div class="h-60.5 overflow-hidden bg-white">
+    {
+      teacher.id === "hexschool" ? (
+        <SchoolLogo class="size-full p-8" />
+      ) : portrait ? (
+        <Image
+          src={portrait}
+          alt=""
+          width={327}
+          height={244}
+          fit="cover"
+          densities={[1, 2]}
+          class="size-full object-cover object-top transition-transform duration-500 ease-out group-hover:scale-105"
+        />
+      ) : (
+        <span class="grid size-full place-items-center bg-primary-10">
+          <Avatar id={teacher.id} size={80} class="ring-8 ring-white" />
+        </span>
+      )
+    }
+  </div>
+  <div class="p-4 text-center">
+    <h3 class="text-body leading-normal">
+      <a href={paths.teacher(teacher.id)} class="transition-colors group-hover:text-primary after:absolute after:inset-0 after:content-['']">
+        {teacher.name}
+      </a>
+    </h3>
+    <p class="mt-1 text-body2">{teacher.title}</p>
+  </div>
+  <p class="flex items-center justify-between border-t border-neutral-40 p-4 text-body2">
+    {formatNumber(teacher.students)} 個學生
+    <Rating value={teacher.rating} reviews={teacher.reviews} />
+  </p>
+</article>

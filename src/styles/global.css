@@ -1,0 +1,337 @@
+@import "tailwindcss";
+@import "./fonts.css";
+@import "./components.css";
+
+/* ---------- 設計變數（對應 Figma Design System） ----------
+   static：沒用到的變數也輸出，UI Kit 頁才能完整列出。 */
+@theme static {
+  --font-sans:
+    "Learning Punctuation", Poppins, "Learning Sans TC", "Noto Sans TC",
+    "PingFang TC", "Microsoft JhengHei", sans-serif;
+  --font-price: "Learning Sans TC", "Noto Sans TC", Poppins, sans-serif;
+
+  --color-*: initial;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+  --color-white: #fff;
+  --color-black: #000;
+
+  --color-primary-120: #003bb7;
+  --color-primary: #0068ff;
+  --color-primary-80: #3f95ff;
+  --color-primary-60: #66b1ff;
+  --color-primary-40: #99cfff;
+  --color-primary-10: #e5f4ff;
+
+  --color-neutral-80: #4b4b4b;
+  --color-neutral-60: #909090;
+  --color-neutral-40: #ececec;
+  --color-neutral-10: #f9f9f9;
+  --color-ink: #282828;
+
+  --color-success-120: #48970f;
+  --color-success: #7cd31f;
+  --color-success-20: #ddfaa5;
+  --color-success-10: #f0fcd1;
+  --color-info-120: #1566b5;
+  --color-info: #2aaffc;
+  --color-info-20: #a9effe;
+  --color-info-10: #d4f9fe;
+  --color-alert-120: #b71d4f;
+  --color-alert: #ff3a55;
+  --color-alert-20: #ffbbb0;
+  --color-alert-10: #ffe0d7;
+  --color-star: #f8bd2f;
+  --color-petal: #c1dbff;
+
+  --text-*: initial;
+  --text-h1: 3rem;
+  --text-h1--line-height: 1.2;
+  --text-h2: 2.5rem;
+  --text-h2--line-height: 1.2;
+  --text-h3: 2rem;
+  --text-h3--line-height: 1.2;
+  --text-h4: 1.75rem;
+  --text-h4--line-height: 1.2;
+  --text-h5: 1.5rem;
+  --text-h5--line-height: 1.2;
+  --text-h6: 1.25rem;
+  --text-h6--line-height: 1.2;
+  --text-body: 1rem;
+  --text-body--line-height: 1.5;
+  --text-body2: 0.875rem;
+  --text-body2--line-height: 1.5;
+  --text-tiny: 0.75rem;
+  --text-tiny--line-height: 1.5;
+
+  --radius-*: initial;
+  --radius-sm: 0.25rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+  --radius-card: 1.25rem;
+  --radius-tile: 1.5rem;
+  --radius-panel: 5rem;
+
+  --shadow-*: initial;
+  --shadow-card: 0 1rem 2.5rem rgb(0 0 0 / 0.08);
+  --shadow-float: 0 0.5rem 1rem rgb(0 0 0 / 0.12);
+  --shadow-nav: 0 0.25rem 1.5rem rgb(63 108 255 / 0.12);
+  --shadow-tile: 0 0.75rem 2rem rgb(0 34 105 / 0.14);
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --animate-dot: dot 1.2s infinite ease-in-out;
+  --animate-sway: sway 9s infinite ease-in-out;
+
+  @keyframes dot {
+    0%,
+    60%,
+    100% {
+      opacity: 0.35;
+      transform: none;
+    }
+    30% {
+      opacity: 1;
+      transform: translateY(-0.375rem);
+    }
+  }
+  @keyframes sway {
+    50% {
+      transform: rotate(8deg);
+    }
+  }
+}
+
+/* ---------- 版面工具 ---------- */
+/* 主容器：桌機 1296px，手機左右各留 12px。 */
+@utility shell {
+  margin-inline: auto;
+  width: min(100% - 1.5rem, 81rem);
+
+  @media (width >= 48rem) {
+    width: min(100% - 4rem, 81rem);
+  }
+}
+
+/* 可橫向捲動的列，手機貼齊畫面邊緣並保留起始邊距。 */
+@utility scroll-row {
+  display: flex;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+  & > * {
+    flex-shrink: 0;
+    scroll-snap-align: start;
+  }
+}
+
+@utility scroll-area {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* ---------- 基礎樣式 ---------- */
+@layer base {
+  /* 設計稿全站字距 2%，寫在每個元素上才會依各自的字級計算。 */
+  *,
+  ::before,
+  ::after {
+    letter-spacing: 0.02em;
+  }
+
+  :root {
+    accent-color: var(--color-primary);
+    scrollbar-color: var(--color-primary-60) var(--color-primary-10);
+  }
+
+  html {
+    scroll-padding-top: 6rem;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    color: var(--color-neutral-80);
+    font-size: var(--text-body);
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    color: var(--color-black);
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+
+  button,
+  [role="button"],
+  summary,
+  label:has(input),
+  select {
+    cursor: pointer;
+  }
+  :disabled {
+    cursor: not-allowed;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  /* 反白 */
+  ::selection {
+    background: var(--color-primary);
+    color: var(--color-white);
+  }
+  .bg-primary ::selection,
+  .bg-primary::selection {
+    background: var(--color-white);
+    color: var(--color-primary);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 3px;
+  }
+  .bg-ink :focus-visible,
+  .bg-primary :focus-visible {
+    outline-color: var(--color-white);
+  }
+
+  dialog {
+    margin: auto;
+  }
+}
+
+/* 捲軸：Chromium 與 Safari 用圓角膠囊，Firefox 用上面的 scrollbar-color。 */
+@supports selector(::-webkit-scrollbar) {
+  :root {
+    scrollbar-color: auto;
+  }
+  ::-webkit-scrollbar {
+    width: 0.75rem;
+    height: 0.75rem;
+  }
+  ::-webkit-scrollbar-track {
+    background: var(--color-primary-10);
+  }
+  ::-webkit-scrollbar-thumb {
+    border: 3px solid var(--color-primary-10);
+    border-radius: 999px;
+    background: var(--color-primary-60);
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--color-primary);
+  }
+  .scroll-area::-webkit-scrollbar {
+    width: 0.5rem;
+  }
+  .scroll-area::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  .scroll-area::-webkit-scrollbar-thumb {
+    border-width: 2px;
+    border-color: var(--color-white);
+    background: #d4d4d4;
+  }
+}
+
+/* ---------- 登入狀態 ----------
+   head 裡的行內 script 會在繪製前標上 data-member，兩種導覽列不會閃動。 */
+html[data-member] .guest-only,
+html:not([data-member]) .member-only {
+  display: none !important;
+}
+
+/* ---------- 動態 ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 0.22s;
+  }
+  .site-header {
+    view-transition-name: site-header;
+  }
+
+  .js [data-reveal] {
+    opacity: 0;
+    transform: translateY(1.5rem);
+    transition:
+      opacity 0.7s var(--ease-out) var(--delay, 0s),
+      transform 0.7s var(--ease-out) var(--delay, 0s);
+  }
+  .js [data-reveal][data-shown] {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+dialog,
+dialog::backdrop {
+  transition:
+    opacity 0.25s,
+    transform 0.3s var(--ease-out),
+    overlay 0.3s allow-discrete,
+    display 0.3s allow-discrete;
+}
+dialog::backdrop {
+  background: rgb(0 0 0 / 0.4);
+}
+dialog:not([open]),
+dialog:not([open])::backdrop {
+  opacity: 0;
+}
+@starting-style {
+  dialog[open],
+  dialog[open]::backdrop {
+    opacity: 0;
+  }
+}
+
+/* 手機從底部滑出的面板 */
+.sheet {
+  margin: auto 0 0;
+  max-width: none;
+  width: 100%;
+}
+.sheet:not([open]) {
+  transform: translateY(100%);
+}
+@starting-style {
+  .sheet[open] {
+    transform: translateY(100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition: none !important;
+  }
+}
+
+/* 回訪者的購物車等資料存在瀏覽器裡，元件讀到資料前先不顯示預設內容。 */
+html[data-returning] astro-island[ssr] {
+  visibility: hidden;
+}
+
+html[data-filtering] [data-discovery] {
+  display: none;
+}

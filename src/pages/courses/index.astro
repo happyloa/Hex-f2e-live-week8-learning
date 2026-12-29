@@ -1,0 +1,25 @@
+---
+import CourseListPage from "@/components/course/CourseListPage.astro";
+import { categories } from "@/data/categories";
+import { courses, pickCourses } from "@/data/courses";
+import { getTeacher } from "@/data/teachers";
+import { paths } from "@/lib/paths";
+
+// 各分類的人氣課程排前面，避免整頁都是同一類。
+const leads = categories.map(({ id }) => courses.find((course) => course.category === id)!.slug);
+const sorted = [...pickCourses(...leads), ...courses.filter((course) => !leads.includes(course.slug))];
+---
+
+<CourseListPage
+  title="所有課程"
+  description="瀏覽程式、設計、音樂、攝影、語言與理財等線上課程，依人氣、上架時間或價格排序。"
+  crumbs={[{ label: "首頁", href: paths.home }, { label: "所有課程" }]}
+  courses={sorted}
+  popular={categories.map(({ id, label }) => ({
+    name: label,
+    count: courses.filter((course) => course.category === id).length,
+    href: paths.category(id),
+  }))}
+  teachers={{ title: "人氣講師", list: ["hexschool", "kelly-hsu", "k-lee", "mr-robert"].map(getTeacher) }}
+  label="所有課程"
+/>

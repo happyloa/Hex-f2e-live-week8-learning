@@ -1,0 +1,14 @@
+---
+interface Props {
+  class?: string;
+}
+
+const { class: className = "size-140" } = Astro.props;
+---
+
+{/* 四個圓組成的背景裝飾 */}
+<svg class={className} viewBox="0 0 4 4" fill="currentColor" aria-hidden="true">
+  <circle cx="1" cy="1" r="1" /><circle cx="3" cy="1" r="1" />
+  <circle cx="1" cy="3" r="1" /><circle cx="3" cy="3" r="1" />
+  <path d="M1 1h2v2H1z" />
+</svg>

@@ -1,0 +1,25 @@
+---
+interface Props {
+  items: { label: string; href?: string }[];
+  class?: string;
+}
+
+const { items, class: className = "text-body2 lg:text-body" } = Astro.props;
+---
+
+<nav aria-label="麵包屑">
+  <ol class:list={["flex flex-wrap items-center gap-x-2.75 gap-y-1", className]}>
+    {
+      items.map(({ label, href }, index) => (
+        <li class="flex items-center gap-2.75">
+          {index > 0 && <span class="text-neutral-60" aria-hidden="true">/</span>}
+          {href ? (
+            <a href={href} class="transition-colors hover:text-primary">{label}</a>
+          ) : (
+            <span aria-current="page">{label}</span>
+          )}
+        </li>
+      ))
+    }
+  </ol>
+</nav>

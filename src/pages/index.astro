@@ -1,0 +1,125 @@
+---
+import { Image } from "astro:assets";
+import flowerLine from "@/assets/images/deco/flower-3.png";
+import line from "@/assets/images/deco/line-1.png";
+import CategoryPanel from "@/components/course/CategoryPanel.astro";
+import CourseRow from "@/components/course/CourseRow.astro";
+import FundingCard from "@/components/course/FundingCard.astro";
+import FundingTopics from "@/components/course/FundingTopics.astro";
+import Hero from "@/components/home/Hero.astro";
+import TeacherHighlight from "@/components/home/TeacherHighlight.astro";
+import Carousel from "@/components/ui/Carousel.astro";
+import Clover from "@/components/ui/Clover.astro";
+import HeadingWithFlower from "@/components/ui/HeadingWithFlower.astro";
+import { featuredSlugs, fundingCourses, pickCourses } from "@/data/courses";
+import { getTeacher } from "@/data/teachers";
+import Site from "@/layouts/Site.astro";
+import { paths } from "@/lib/paths";
+
+const hotCourses = pickCourses(
+  "creative-writing",
+  ...featuredSlugs,
+  "html-css-website",
+  "music-production",
+  "ui-design",
+);
+const topTeachers = ["mr-robert", "kelly-beck", "k-lee"].map(getTeacher);
+---
+
+<Site>
+  <Hero />
+
+  <section
+    aria-labelledby="funding-title"
+    class="relative overflow-x-clip pt-20 pb-20 lg:pt-48 lg:pb-30"
+    data-funding
+  >
+    <Clover
+      class="text-[#e9f2ff] absolute -top-0 -left-25 -z-1 size-50 max-w-none lg:top-17.75 lg:left-[calc(50%-66.25rem)] lg:size-140"
+    />
+    <div class="shell grid grid-cols-1 gap-x-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,53.5rem)]">
+      <div class="lg:sticky lg:top-40 lg:self-start lg:pt-36" data-reveal>
+        <h2 id="funding-title" class="text-h1 max-lg:tracking-normal">火熱募資課程</h2>
+        <p class="mt-2 text-h6 leading-normal lg:text-body lg:leading-normal">現在購買最優惠✨</p>
+        <FundingTopics class="mt-6 lg:mt-10" />
+        <a href={paths.funding} class="btn btn-primary mt-10 max-lg:hidden">更多募資課程</a>
+      </div>
+      <Carousel
+        label="募資課程"
+        arrows={false}
+        dots
+        class="mt-6 lg:mt-0"
+        track="-mx-3 gap-6 px-3 pb-14 max-lg:-mb-14 scroll-px-3 lg:mx-0 lg:grid lg:grid-cols-2 lg:overflow-visible lg:p-0"
+      >
+        {
+          fundingCourses.map((course, index) => (
+            <li
+              class="w-79.75 lg:h-123 lg:w-auto"
+              data-funding-topic={course.funding!.topic}
+              hidden={index >= 4}
+            >
+              <FundingCard course={course} />
+            </li>
+          ))
+        }
+      </Carousel>
+      <a href={paths.funding} class="btn btn-primary mt-6 lg:hidden">更多募資課程</a>
+    </div>
+  </section>
+
+  <section
+    aria-labelledby="hot-title"
+    class="relative isolate overflow-x-clip bg-linear-to-b from-[#eff5ff] to-white pt-20 pb-6 lg:pt-30 lg:pb-16"
+  >
+    <Image
+      src={flowerLine}
+      alt=""
+      width={480}
+      height={480}
+      class="absolute top-53 left-[calc(50%-75rem)] -z-1 max-w-none max-lg:hidden"
+    />
+    <div class="shell">
+      <HeadingWithFlower id="hot-title" sub="熱銷課程一次看！✨" large>
+        看看大家<br class="lg:hidden" />都買了什麼
+      </HeadingWithFlower>
+      <div class="mt-7 lg:mt-10">
+        <CourseRow courses={hotCourses} label="熱銷課程" bleed />
+      </div>
+    </div>
+  </section>
+
+  <div class="mt-10 lg:mt-30"><CategoryPanel /></div>
+
+  <section
+    aria-labelledby="teacher-title"
+    class="relative isolate overflow-x-clip pt-30 pb-30 lg:pt-60 lg:pb-50"
+  >
+    <Image
+      src={line}
+      alt=""
+      width={2048}
+      height={500}
+      class="absolute top-74.5 left-1/2 -z-1 w-512 max-w-none -translate-x-1/2 max-lg:hidden"
+    />
+    <div class="shell">
+      <HeadingWithFlower id="teacher-title" sub="超真實學員評價，這些講師你絕對不能錯過！">
+        頂尖講師<br class="lg:hidden" />帶你飛
+      </HeadingWithFlower>
+      <Carousel
+        label="頂尖講師"
+        arrows={false}
+        dots
+        class="mt-7 lg:mt-10"
+        track="-mx-3 gap-6 px-3 pb-14 max-lg:-mb-14 scroll-px-3 lg:mx-0 lg:grid lg:grid-cols-3 lg:overflow-visible lg:p-0"
+      >
+        {
+          topTeachers.map((teacher, index) => (
+            <li class="w-[calc(100vw-1.5rem)] max-w-104 lg:w-auto" data-reveal style={`--delay:${index * 0.1}s`}>
+              <TeacherHighlight teacher={teacher} />
+            </li>
+          ))
+        }
+      </Carousel>
+    </div>
+  </section>
+</Site>

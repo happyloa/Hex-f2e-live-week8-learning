@@ -1,0 +1,24 @@
+---
+import { Image } from "astro:assets";
+import polygon from "@/assets/images/deco/polygon-2.png";
+import Clover from "./Clover.astro";
+
+interface Props {
+  title: string;
+  text?: string;
+}
+
+const { title, text } = Astro.props;
+---
+
+{/* 說明類頁面共用的淺灰橫幅，裝飾與課程列表頁相同 */}
+<section class="relative isolate overflow-hidden bg-neutral-10">
+  <Clover class="absolute -top-24 left-[calc(50%-63.0625rem)] -z-1 size-140 text-primary-10 max-lg:hidden" />
+  <Clover class="absolute top-0 left-50 -z-1 size-60 text-primary-10 lg:top-10 lg:left-[calc(50%+23.5rem)] lg:size-140" />
+  <Image src={polygon} alt="" width={44} height={44} class="absolute top-12 left-[calc(50%+34.25rem)] -z-1 size-11 animate-sway max-lg:hidden" />
+  <div class="shell py-12 lg:py-20">
+    <h1 class="text-h3 lg:text-h1">{title}</h1>
+    {text && <p class="mt-4 max-w-160">{text}</p>}
+    <slot />
+  </div>
+</section>

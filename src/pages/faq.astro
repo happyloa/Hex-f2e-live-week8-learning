@@ -1,0 +1,31 @@
+---
+import Icon from "@/components/ui/Icon.astro";
+import PageBanner from "@/components/ui/PageBanner.astro";
+import SectionTitle from "@/components/ui/SectionTitle.astro";
+import { faq } from "@/data/faq";
+import Site from "@/layouts/Site.astro";
+---
+
+<Site title="常見問題" description="付款、發票、退款、募資與上課的常見問題。">
+  <PageBanner title="常見問題" />
+  <div class="shell grid max-w-4xl gap-12 py-10 lg:gap-16 lg:py-20">
+    {
+      faq.map(({ title, items }, group) => (
+        <section aria-labelledby={`faq-${group}`}>
+          <SectionTitle id={`faq-${group}`} compact>{title}</SectionTitle>
+          <div class="mt-6 grid gap-4">
+            {items.map(({ question, answer }, index) => (
+              <details class="group rounded-lg border border-neutral-40 bg-white" open={group === 0 && index === 0}>
+                <summary class="flex list-none items-center justify-between gap-4 rounded-lg p-4 transition-colors hover:bg-primary-10 lg:px-6">
+                  <h3 class="text-body leading-normal">{question}</h3>
+                  <Icon name="chevron-down" class="chevron size-6 shrink-0 text-black transition-transform duration-300" />
+                </summary>
+                <p class="px-4 pt-2 pb-4 lg:px-6 lg:pb-6">{answer}</p>
+              </details>
+            ))}
+          </div>
+        </section>
+      ))
+    }
+  </div>
+</Site>

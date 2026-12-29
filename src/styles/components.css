@@ -1,0 +1,436 @@
+/* 會同時用在 Astro 與 Svelte 的基礎元件，只用設計變數。 */
+
+@utility btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 3.5rem;
+  padding-inline: 2rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius-lg);
+  font-weight: 600;
+  white-space: nowrap;
+  transition:
+    background-color 0.2s,
+    border-color 0.2s,
+    color 0.2s,
+    transform 0.2s var(--ease-out);
+
+  &:active:not(:disabled) {
+    transform: scale(0.98);
+  }
+  &:disabled {
+    border-color: transparent;
+    background: var(--color-neutral-40);
+    color: var(--color-neutral-60);
+  }
+}
+
+@utility btn-primary {
+  background: var(--color-primary);
+  color: var(--color-white);
+
+  &:hover:not(:disabled) {
+    background: var(--color-primary-120);
+  }
+}
+
+@utility btn-outline {
+  border-color: var(--color-primary);
+  background: var(--color-white);
+  color: var(--color-primary);
+
+  &:hover:not(:disabled) {
+    background: var(--color-primary-10);
+  }
+}
+
+@utility btn-plain {
+  border-color: var(--color-neutral-40);
+  background: var(--color-white);
+  color: var(--color-neutral-80);
+  font-weight: 400;
+
+  &:hover:not(:disabled) {
+    border-color: var(--color-primary-40);
+    background: var(--color-primary-10);
+  }
+}
+
+/* 56px 的方形圖示按鈕：輪播箭頭、加入購物車 */
+@utility btn-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  flex-shrink: 0;
+  border: 1px solid transparent;
+  border-radius: var(--radius-lg);
+  background: var(--color-white);
+  color: var(--color-primary);
+  transition:
+    background-color 0.2s,
+    color 0.2s;
+
+  &:hover:not(:disabled) {
+    background: var(--color-primary-10);
+  }
+}
+
+@utility chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  height: 3rem;
+  padding-inline: calc(1rem - 1px);
+  border: 1px solid var(--color-neutral-40);
+  letter-spacing: 0;
+  border-radius: var(--radius-lg);
+  background: var(--color-white);
+  white-space: nowrap;
+  transition:
+    background-color 0.2s,
+    border-color 0.2s,
+    color 0.2s;
+
+  &:hover {
+    border-color: var(--color-primary-40);
+    background: var(--color-primary-10);
+  }
+  &[aria-pressed="true"],
+  &[aria-current="true"] {
+    border-color: var(--color-primary);
+    background: var(--color-primary);
+    color: var(--color-white);
+  }
+}
+
+/* 圖片左上角的膠囊標籤 */
+@utility tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  height: 2.3125rem;
+  padding-inline: 0.75rem;
+  border-radius: 999px;
+  background: var(--color-primary-10);
+  color: var(--color-primary);
+  font-size: var(--text-body2);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+@utility tag-alert {
+  background: var(--color-alert-10);
+  color: var(--color-alert);
+}
+
+/* 灰底的分類標籤 */
+@utility badge {
+  display: inline-flex;
+  align-items: center;
+  height: 1.8125rem;
+  padding-inline: 0.75rem;
+  border-radius: 999px;
+  background: var(--color-neutral-40);
+  font-size: var(--text-body2);
+  white-space: nowrap;
+}
+
+@utility field {
+  width: 100%;
+  height: 3.5rem;
+  padding-inline: 1rem;
+  border: 1px solid var(--color-neutral-40);
+  border-radius: var(--radius-lg);
+  background: var(--color-white);
+  color: var(--color-black);
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
+
+  &::placeholder {
+    color: var(--color-neutral-60);
+    opacity: 1;
+  }
+  &:hover {
+    border-color: var(--color-primary-40);
+  }
+  &:focus {
+    border-color: var(--color-primary);
+    outline: none;
+    box-shadow: 0 0 0 3px var(--color-primary-10);
+  }
+  &[aria-invalid="true"] {
+    border-color: var(--color-alert);
+  }
+}
+
+@utility check {
+  appearance: none;
+  display: inline-grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  flex-shrink: 0;
+  border: 1px solid var(--color-neutral-40);
+  border-radius: var(--radius-sm);
+  background: var(--color-white) center / 1.125rem no-repeat;
+  transition:
+    background-color 0.15s,
+    border-color 0.15s;
+
+  &:hover {
+    border-color: var(--color-primary);
+  }
+  &:checked {
+    border-color: var(--color-primary);
+    background-color: var(--color-primary);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='white'%3E%3Cpath d='M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z'/%3E%3C/svg%3E");
+  }
+}
+
+@utility radio {
+  appearance: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  flex-shrink: 0;
+  border: 1px solid var(--color-neutral-60);
+  border-radius: 999px;
+  background: var(--color-white);
+  transition:
+    border-width 0.15s,
+    border-color 0.15s;
+
+  &:hover {
+    border-color: var(--color-primary);
+  }
+  &:checked {
+    border: 0.5rem solid var(--color-primary);
+  }
+}
+
+/* 底線 tab：選中時藍字與 32px 的藍線 */
+@utility tab {
+  position: relative;
+  display: inline-block;
+  padding: 1rem 0.5rem;
+  white-space: nowrap;
+  transition: color 0.2s;
+
+  &::after {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    width: 2rem;
+    height: 3px;
+    border-radius: 999px;
+    background: var(--color-primary);
+    content: "";
+    transform: translateX(-50%) scaleX(0);
+    transition: transform 0.3s var(--ease-out);
+  }
+  &:hover {
+    color: var(--color-primary);
+  }
+  &[aria-current="true"],
+  &[aria-current="page"],
+  &[aria-selected="true"] {
+    color: var(--color-primary);
+    font-weight: 600;
+  }
+  &[aria-current="true"]::after,
+  &[aria-current="page"]::after,
+  &[aria-selected="true"]::after {
+    transform: translateX(-50%);
+  }
+}
+
+@utility link {
+  color: var(--color-primary);
+  text-underline-offset: 0.25em;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+/* 不放進 layer，才能蓋過 btn-icon 的底色 */
+/* 輪播箭頭跨在容器邊緣，可以按的那一側是藍底 */
+.carousel-arrow {
+  position: absolute;
+  top: var(--arrow-top, 50%);
+  z-index: 1;
+  box-shadow: var(--shadow-float);
+  transform: translate(var(--arrow-shift, -50%), -50%);
+}
+.carousel-arrow:is([data-next], [data-hero-next]) {
+  --arrow-shift: 50%;
+}
+.carousel-arrow[data-next]:not(:disabled) {
+  background: var(--color-primary);
+  color: var(--color-white);
+}
+.carousel-arrow[data-next]:not(:disabled):hover {
+  background: var(--color-primary-120);
+}
+.carousel-arrow:disabled {
+  color: var(--color-neutral-60);
+}
+
+/* 圓點看起來是 8px，按鈕本身高 24px，比較好點。 */
+.dot {
+  display: grid;
+  align-items: center;
+  width: 0.5rem;
+  height: 1.5rem;
+  margin-block: -0.5rem;
+  transition: width 0.3s var(--ease-out);
+}
+.dot::before {
+  content: "";
+  height: 0.5rem;
+  border-radius: 999px;
+  background: var(--dot-color, var(--color-neutral-40));
+  transition: background-color 0.3s;
+}
+.dot[aria-current="true"] {
+  width: 1.5rem;
+}
+.dot[aria-current="true"]::before {
+  background: var(--color-primary);
+}
+
+@layer components {
+  .menu-panel {
+    position: absolute;
+    top: calc(100% + 0.75rem);
+    border-radius: var(--radius-lg);
+    background: var(--color-white);
+    box-shadow: var(--shadow-card);
+    transition:
+      opacity 0.2s,
+      transform 0.25s var(--ease-out),
+      display 0.2s allow-discrete;
+  }
+  .menu-panel[hidden] {
+    opacity: 0;
+    transform: translateY(-0.5rem);
+  }
+  @starting-style {
+    .menu-panel:not([hidden]) {
+      opacity: 0;
+      transform: translateY(-0.5rem);
+    }
+  }
+}
+
+.pagination {
+  display: flex;
+  justify-content: center;
+  gap: 0.5rem;
+}
+.pagination[hidden] {
+  display: none;
+}
+.page {
+  display: grid;
+  width: 2rem;
+  height: 2rem;
+  place-items: center;
+  border: 1px solid #d9d9d9;
+  border-radius: var(--radius-md);
+  background: var(--color-white);
+  transition:
+    background-color 0.2s,
+    border-color 0.2s,
+    color 0.2s;
+}
+.page svg {
+  width: 1.5rem;
+}
+button.page:hover:not(:disabled, [aria-current]) {
+  border-color: var(--color-primary-40);
+  background: var(--color-primary-10);
+}
+.page[aria-current] {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+  color: var(--color-white);
+}
+.page:disabled {
+  border-color: transparent;
+  background: var(--color-neutral-40);
+  color: var(--color-neutral-60);
+}
+@media (width >= 48rem) {
+  .page {
+    width: 3rem;
+    height: 3rem;
+  }
+}
+
+/* 手風琴展開動畫，不支援的瀏覽器會直接展開 */
+details {
+  interpolate-size: allow-keywords;
+}
+details::details-content {
+  overflow: hidden;
+  height: 0;
+  transition:
+    height 0.3s var(--ease-out),
+    content-visibility 0.3s allow-discrete;
+}
+details[open]::details-content {
+  height: auto;
+}
+details[open] > summary .chevron {
+  transform: rotate(180deg);
+}
+
+/* 下拉選單：支援 base-select 的瀏覽器套用設計稿的選單樣式，其他沿用系統選單。 */
+select.field {
+  appearance: none;
+  background: var(--color-white)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23000'%3E%3Cpath d='M16.590 8.590 12 13.170 7.410 8.590 6 10l6 6 6-6z'/%3E%3C/svg%3E")
+    right 0.75rem center / 1.5rem no-repeat;
+  padding-right: 2.75rem;
+  text-overflow: ellipsis;
+}
+@supports (appearance: base-select) {
+  select.field,
+  select.field::picker(select) {
+    appearance: base-select;
+  }
+  select.field {
+    align-items: center;
+  }
+  select.field::picker-icon {
+    display: none;
+  }
+  select.field::picker(select) {
+    margin-block: 0.25rem;
+    padding: 0.5rem;
+    border: 1px solid var(--color-neutral-40);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-card);
+  }
+  select.field option {
+    padding: 0.75rem 1rem;
+    border-radius: var(--radius-md);
+  }
+  select.field option::checkmark {
+    display: none;
+  }
+  select.field option:hover,
+  select.field option:focus {
+    outline: none;
+    background: var(--color-neutral-10);
+  }
+  select.field option:checked {
+    background: var(--color-primary-10);
+    color: var(--color-primary);
+    font-weight: 600;
+  }
+}

@@ -1,0 +1,91 @@
+---
+import { getCategory } from "@/data/categories";
+import type { Course } from "@/data/courses";
+import { getTeacher } from "@/data/teachers";
+import { paths } from "@/lib/paths";
+import CourseCard from "./CourseCard.astro";
+
+interface Props {
+  courses: Course[];
+  /** 沒有篩選時顯示的名稱 */
+  label: string;
+}
+
+const { courses, label } = Astro.props;
+const PAGE_SIZE = 16;
+const sorts = [
+  { id: "new", label: "最新課程" },
+  { id: "popular", label: "最高人氣" },
+  { id: "price", label: "最低價格" },
+];
+
+/** 搜尋時比對的文字：課名、分類、主題與講師 */
+const keywords = (course: Course) =>
+  [
+    course.title,
+    getCategory(course.category).name,
+    getCategory(course.category).label,
+    course.badge ?? "",
+    ...course.topics,
+    getTeacher(course.teacher).name,
+    course.summary,
+  ]
+    .join(" ")
+    .toLowerCase();
+---
+
+{/* 課程全部寫在 HTML 裡，篩選、排序與分頁由 scripts/results.ts 處理。 */}
+<section
+  id="results"
+  class="shell scroll-mt-10 pt-10 lg:pt-20"
+  aria-labelledby="results-title"
+  data-results
+  data-label={label}
+>
+  <div class="flex flex-wrap items-center justify-between gap-4 max-lg:justify-center">
+    <h2 id="results-title" class="text-h5 max-lg:w-full lg:text-h3" aria-live="polite">
+      查看 <span data-count>{courses.length}</span> 筆與「 <span class="text-primary" data-keyword>{label}</span> 」的相關課程
+    </h2>
+    <div role="group" aria-label="排序" class="flex divide-x divide-neutral-40">
+      {
+        sorts.map(({ id, label: text }) => (
+          <button
+            type="button"
+            class="px-4 transition-colors hover:text-primary aria-pressed:font-semibold aria-pressed:text-primary"
+            data-sort={id}
+            aria-pressed={id === "popular" ? "true" : "false"}
+          >
+            {text}
+          </button>
+        ))
+      }
+    </div>
+  </div>
+  <ul class="mt-6 grid gap-6 sm:max-lg:grid-cols-2 lg:mt-10 lg:grid-cols-[repeat(auto-fill,minmax(17rem,1fr))] xl:grid-cols-4" data-list>
+    {
+      courses.map((course, index) => (
+        <li
+          hidden={index >= PAGE_SIZE}
+          data-topics={course.topics.join("|")}
+          data-keywords={keywords(course)}
+          data-price={course.price}
+          data-order={index}
+          class="max-lg:border-b max-lg:border-neutral-40 max-lg:pb-6"
+        >
+          <CourseCard course={course} compact />
+        </li>
+      ))
+    }
+  </ul>
+  <div data-empty hidden class="grid justify-items-center gap-6 py-20 text-center">
+    <p class="text-h6 font-semibold text-black">找不到符合的課程</p>
+    <p>換個關鍵字，或看看其他分類。</p>
+    <a href={paths.courses} class="btn btn-primary">查看所有課程</a>
+  </div>
+  <nav class="pagination mt-10 lg:justify-end" aria-label="課程分頁" data-pagination></nav>
+</section>
+
+<script>
+  import { startResults } from "@/scripts/results";
+  startResults();
+</script>

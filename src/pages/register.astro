@@ -1,0 +1,9 @@
+---
+import AuthForm from "@/islands/AuthForm.svelte";
+import Auth from "@/layouts/Auth.astro";
+import { providers } from "@/lib/providers";
+---
+
+<Auth title="註冊" heading="歡迎加入 Learning">
+  <AuthForm client:load mode="register" providers={await providers()} />
+</Auth>

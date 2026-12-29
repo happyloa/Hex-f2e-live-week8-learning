@@ -1,0 +1,17 @@
+@import "@fontsource/poppins/latin-400.css";
+@import "@fontsource/poppins/latin-600.css";
+
+/* 由 npm run font:subset 產生，只含網站用到的字；其他字由系統字型補上。 */
+@font-face {
+  font-family: "Learning Sans TC";
+  src: url("../assets/fonts/noto-sans-tc.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Learning Punctuation";
+  src: url("../assets/fonts/punctuation.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+  unicode-range: U+3001-3002, U+FF01, U+FF0C, U+FF1B, U+FF1F;
+}

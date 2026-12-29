@@ -1,0 +1,51 @@
+---
+import Icon from "@/components/ui/Icon.astro";
+import type { Chapter } from "@/data/course-content";
+
+interface Props {
+  chapters: Chapter[];
+}
+
+const { chapters } = Astro.props;
+---
+
+<ol class="grid gap-4" data-chapters>
+  {
+    chapters.map(({ title, count, length, units }, index) => (
+      <li>
+        <details class="group overflow-hidden rounded-md bg-white" open={index === 0}>
+          <summary class="flex min-h-14 list-none items-center gap-2 bg-neutral-40 px-4 py-3 transition-colors hover:bg-[#e2e2e2] lg:min-h-18 lg:px-6">
+            <span class="grid size-6 shrink-0 place-items-center rounded-sm bg-neutral-80 text-body2 font-semibold text-white">
+              {index + 1}
+            </span>
+            <h3 class="mr-auto text-body leading-normal">{title}</h3>
+            <span class="flex shrink-0 items-center gap-2 text-body2 max-lg:hidden">
+              {count} 個單元
+              <span class="size-1.5 rounded-full bg-neutral-60" />
+              {length}
+            </span>
+            <Icon name="chevron-down" class="chevron ml-2 size-6 text-black transition-transform duration-300" />
+          </summary>
+          <ul class="py-4">
+            {units.map(({ title: unit, duration, kind, trial }) => (
+              <li class="flex min-h-14 items-center gap-3 px-4 py-2 transition-colors hover:bg-primary-10 lg:px-6">
+                <Icon name={kind === "video" ? "video" : "book"} class="size-6" />
+                <span class="mr-auto">{unit}</span>
+                {trial && (
+                  <button
+                    type="button"
+                    data-open-dialog="trial"
+                    class="h-6.75 rounded-md bg-primary px-2 text-tiny text-white transition-colors hover:bg-primary-120"
+                  >
+                    試看單元
+                  </button>
+                )}
+                <time class="ml-1 text-body2">{duration}</time>
+              </li>
+            ))}
+          </ul>
+        </details>
+      </li>
+    ))
+  }
+</ol>

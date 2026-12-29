@@ -1,0 +1,33 @@
+---
+import Icon from "@/components/ui/Icon.astro";
+import { notifications } from "@/data/navigation";
+---
+
+<ul data-notifications>
+  {
+    notifications.map(({ id, kind, title, text, time, href }) => (
+      <li>
+        <a
+          href={href}
+          data-notification={id}
+          class="flex gap-3 rounded-md bg-neutral-10 p-2 transition-colors hover:bg-primary-10 data-read:bg-white data-read:hover:bg-primary-10"
+        >
+          <span
+            class:list={[
+              "grid size-10 shrink-0 place-items-center rounded-full",
+              kind === "system" ? "bg-info-10 text-info-120" : "bg-alert-10 text-alert",
+            ]}
+          >
+            <Icon name={kind === "system" ? "campaign" : "bell-ring"} class="size-5" />
+          </span>
+          <span class="min-w-0 text-body2">
+            <span class="line-clamp-2 text-black">
+              {title}：{text}
+            </span>
+            <span class="text-tiny text-neutral-60">{time}</span>
+          </span>
+        </a>
+      </li>
+    ))
+  }
+</ul>

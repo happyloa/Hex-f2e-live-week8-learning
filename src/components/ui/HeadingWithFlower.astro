@@ -1,0 +1,21 @@
+---
+import Flower from "./Flower.astro";
+
+interface Props {
+  id: string;
+  sub: string;
+  /** 副標 20px 或 16px */
+  large?: boolean;
+}
+
+const { id, sub, large = false } = Astro.props;
+---
+
+{/* 48px 標題，左上角疊一朵淡藍小花 */}
+<div class="lg:text-center" data-reveal>
+  <h2 id={id} class="relative inline-block text-h1 leading-[1.225] max-lg:leading-[1.38]">
+    <Flower class="absolute -top-8 -left-7 -z-1 size-15 text-petal lg:-top-6 lg:-left-6" />
+    <slot />
+  </h2>
+  <p class:list={["mt-2 text-h6 leading-normal", !large && "lg:text-body lg:leading-normal"]}>{sub}</p>
+</div>

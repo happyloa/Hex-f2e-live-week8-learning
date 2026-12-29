@@ -1,0 +1,197 @@
+---
+import CourseCard from "@/components/course/CourseCard.astro";
+import FundingCard from "@/components/course/FundingCard.astro";
+import TeacherCard from "@/components/course/TeacherCard.astro";
+import Breadcrumb from "@/components/ui/Breadcrumb.astro";
+import Icon from "@/components/ui/Icon.astro";
+import PageBanner from "@/components/ui/PageBanner.astro";
+import Rating from "@/components/ui/Rating.astro";
+import SectionTitle from "@/components/ui/SectionTitle.astro";
+import SocialLinks from "@/components/ui/SocialLinks.astro";
+import { getCourse } from "@/data/courses";
+import { icons, type IconName } from "@/data/icons";
+import { getTeacher } from "@/data/teachers";
+import Site from "@/layouts/Site.astro";
+import { paths } from "@/lib/paths";
+
+const palettes = [
+  { name: "Primary", colors: ["primary-120", "primary", "primary-80", "primary-60", "primary-40", "primary-10"] },
+  { name: "Neutral", colors: ["black", "ink", "neutral-80", "neutral-60", "neutral-40", "neutral-10", "white"] },
+  { name: "Success", colors: ["success-120", "success", "success-20", "success-10"] },
+  { name: "Info", colors: ["info-120", "info", "info-20", "info-10"] },
+  { name: "Alert", colors: ["alert-120", "alert", "alert-20", "alert-10"] },
+];
+const type = [
+  ["h1", "H1", "48px / 1.2"],
+  ["h2", "H2", "40px / 1.2"],
+  ["h3", "H3", "32px / 1.2"],
+  ["h4", "H4", "28px / 1.2"],
+  ["h5", "H5", "24px / 1.2"],
+  ["h6", "H6", "20px / 1.2"],
+  ["body", "Body", "16px / 1.5"],
+  ["body2", "Body 2", "14px / 1.5"],
+  ["tiny", "Tiny", "12px / 1.5"],
+];
+const radii = ["sm", "md", "lg", "xl", "card", "tile", "panel"];
+const shadows = ["nav", "card", "float", "tile"];
+const iconNames = Object.keys(icons) as IconName[];
+---
+
+<Site title="UI Kit" description="Learning 線上課程網站的色彩、字級、圓角、陰影與元件。">
+  <PageBanner title="UI Kit" text="網站用到的設計變數與元件，數值定義在 src/styles/global.css 的 @theme。" />
+  <div class="shell grid grid-cols-1 gap-16 py-10 lg:gap-20 lg:py-20">
+    <section aria-labelledby="kit-color">
+      <SectionTitle id="kit-color">色彩</SectionTitle>
+      <div class="mt-6 grid gap-6">
+        {
+          palettes.map(({ name, colors }) => (
+            <div>
+              <h3 class="mb-3 text-body leading-normal">{name}</h3>
+              <ul class="grid grid-cols-2 gap-4 sm:grid-cols-4 lg:grid-cols-7">
+                {colors.map((color) => (
+                  <li>
+                    <span
+                      class="block h-20 rounded-lg border border-neutral-40"
+                      style={`background:var(--color-${color})`}
+                    />
+                    <span class="mt-2 block text-body2">{color}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))
+        }
+      </div>
+    </section>
+
+    <section aria-labelledby="kit-type">
+      <SectionTitle id="kit-type">字級</SectionTitle>
+      <ul class="mt-6 divide-y divide-neutral-40">
+        {
+          type.map(([size, name, spec], index) => (
+            <li class="flex flex-wrap items-baseline gap-x-8 gap-y-1 py-4">
+              <span class="w-36 shrink-0 text-body2 text-neutral-60">
+                {name}　{spec}
+              </span>
+              <span
+                class:list={["text-black", index < 6 && "font-semibold"]}
+                style={`font-size:var(--text-${size});line-height:var(--text-${size}--line-height)`}
+              >
+                線上課程 Learning 123
+              </span>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <section aria-labelledby="kit-shape">
+      <SectionTitle id="kit-shape">圓角與陰影</SectionTitle>
+      <ul class="mt-6 flex flex-wrap gap-6">
+        {
+          radii.map((radius) => (
+            <li class="text-center text-body2">
+              <span class="mb-2 block size-24 border border-primary-40 bg-primary-10" style={`border-radius:min(var(--radius-${radius}),50%)`} />
+              {radius}
+            </li>
+          ))
+        }
+      </ul>
+      <ul class="mt-10 flex flex-wrap gap-10">
+        {
+          shadows.map((shadow) => (
+            <li class="text-center text-body2">
+              <span class="mb-6 block h-24 w-40 rounded-lg bg-white" style={`box-shadow:var(--shadow-${shadow})`} />
+              {shadow}
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <section aria-labelledby="kit-button">
+      <SectionTitle id="kit-button">按鈕與標籤</SectionTitle>
+      <div class="mt-6 flex flex-wrap items-center gap-4">
+        <button type="button" class="btn btn-primary">主要按鈕</button>
+        <button type="button" class="btn btn-outline">次要按鈕</button>
+        <button type="button" class="btn btn-plain">一般按鈕</button>
+        <button type="button" class="btn btn-primary" disabled>無法使用</button>
+        <button type="button" class="btn-icon border-primary" aria-label="圖示按鈕"><Icon name="cart-add" /></button>
+      </div>
+      <div class="mt-6 flex flex-wrap items-center gap-4">
+        <button type="button" class="chip" aria-pressed="true">已選分類</button>
+        <button type="button" class="chip" aria-pressed="false">分類</button>
+        <span class="tag">優惠倒數 10 天</span>
+        <span class="tag tag-alert">限時 8 折</span>
+        <span class="badge">程式開發</span>
+        <Rating value={4} reviews={333} />
+      </div>
+      <div class="mt-6 flex gap-2 border-b border-neutral-40">
+        <button type="button" class="tab" aria-current="true">目前頁籤</button>
+        <button type="button" class="tab">其他頁籤</button>
+      </div>
+    </section>
+
+    <section aria-labelledby="kit-form">
+      <SectionTitle id="kit-form">表單</SectionTitle>
+      <div class="mt-6 grid max-w-3xl gap-x-4 gap-y-6 sm:grid-cols-2">
+        <label>一般欄位<input class="field mt-2" type="text" placeholder="請輸入文字" /></label>
+        <label>錯誤狀態<input class="field mt-2" type="text" value="jessica" aria-invalid="true" /></label>
+        <label>
+          下拉選單
+          <select class="field mt-2">
+            <option>電子發票</option>
+            <option>統編發票</option>
+          </select>
+        </label>
+        <div class="flex items-end gap-6 sm:pb-4">
+          <label class="flex items-center gap-2"><input type="checkbox" class="check" checked />勾選</label>
+          <label class="flex items-center gap-2"><input type="radio" class="radio" name="kit" checked />選項一</label>
+          <label class="flex items-center gap-2"><input type="radio" class="radio" name="kit" />選項二</label>
+        </div>
+      </div>
+    </section>
+
+    <section aria-labelledby="kit-icon">
+      <SectionTitle id="kit-icon">圖示</SectionTitle>
+      <ul class="mt-6 grid grid-cols-3 gap-4 text-center text-tiny sm:grid-cols-6 lg:grid-cols-10">
+        {
+          iconNames.map((name) => (
+            <li class="grid justify-items-center gap-2 rounded-lg border border-neutral-40 px-1 py-4">
+              <Icon name={name} />
+              <span class="max-w-full truncate">{name}</span>
+            </li>
+          ))
+        }
+      </ul>
+      <SocialLinks class="mt-6 text-neutral-80" />
+    </section>
+
+    <section aria-labelledby="kit-navigation">
+      <SectionTitle id="kit-navigation">導覽</SectionTitle>
+      <div class="mt-6">
+        <Breadcrumb items={[{ label: "首頁", href: paths.home }, { label: "所有課程", href: paths.courses }, { label: "目前頁面" }]} />
+      </div>
+    </section>
+
+    <section aria-labelledby="kit-card">
+      <SectionTitle id="kit-card">卡片</SectionTitle>
+      <div class="mt-6 grid items-start gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-[19.125rem_26rem_19.125rem]">
+        <CourseCard course={getCourse("python-basics")} />
+        <FundingCard course={getCourse("creative-writing")} />
+        <TeacherCard teacher={getTeacher("jenny-cooper")} />
+      </div>
+    </section>
+
+    <section aria-labelledby="kit-selection">
+      <SectionTitle id="kit-selection">反白與捲軸</SectionTitle>
+      <div class="mt-6 grid gap-6 sm:grid-cols-2">
+        <p class="rounded-lg border border-neutral-40 p-6">選取這段文字，會看到藍底白字。</p>
+        <p class="rounded-lg bg-primary p-6 text-white">在藍色背景上選取，會變成白底藍字。</p>
+      </div>
+      <div class="mt-6 h-28 overflow-y-auto rounded-lg border border-neutral-40 p-6" tabindex="0" role="group" aria-label="捲軸範例">
+        {["網頁開發", "資料科學", "行動版開發", "程式語言", "遊戲開發", "軟體測試", "網站架設"].map((text) => <p>{text}</p>)}
+      </div>
+    </section>
+  </div>
+</Site>

@@ -1,0 +1,19 @@
+---
+import MyCourses from "@/components/course/MyCourses.astro";
+import Account from "@/layouts/Account.astro";
+---
+
+<Account title="我的課程">
+  <h1 class="sr-only">我的課程</h1>
+  <MyCourses
+    source="purchased"
+    label="我的課程"
+    empty="這裡還沒有課程"
+    tabs={[
+      { label: "所有課程", value: "" },
+      { label: "正在上課中", value: "active" },
+      { label: "等待開課", value: "waiting" },
+      { label: "已完課", value: "finished" },
+    ]}
+  />
+</Account>

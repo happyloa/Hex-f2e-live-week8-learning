@@ -1,0 +1,318 @@
+---
+import type { ImageMetadata } from "astro";
+import { getImage, Image, Picture } from "astro:assets";
+import ChapterList from "@/components/course/ChapterList.astro";
+import CourseRow from "@/components/course/CourseRow.astro";
+import PurchaseCard from "@/components/course/PurchaseCard.astro";
+import Avatar from "@/components/ui/Avatar.astro";
+import Breadcrumb from "@/components/ui/Breadcrumb.astro";
+import Icon from "@/components/ui/Icon.astro";
+import SectionTitle from "@/components/ui/SectionTitle.astro";
+import { getCategory } from "@/data/categories";
+import { getCourseContent } from "@/data/course-content";
+import { courses, type Course } from "@/data/courses";
+import { getTeacher } from "@/data/teachers";
+import Questions from "@/islands/Questions.svelte";
+import Site from "@/layouts/Site.astro";
+import { formatNumber, formatRating } from "@/lib/format";
+import { courseImage, teacherAvatar } from "@/lib/images";
+import { paths } from "@/lib/paths";
+
+export function getStaticPaths() {
+  return courses.map((course) => ({ params: { slug: course.slug }, props: { course } }));
+}
+
+interface Props {
+  course: Course;
+}
+
+const { course } = Astro.props;
+const category = getCategory(course.category);
+const teacher = getTeacher(course.teacher);
+const content = getCourseContent(course);
+const isDesign = course.slug === "html-css-website";
+
+const detailImages = import.meta.glob<{ default: ImageMetadata }>(
+  "@/assets/images/course-detail/*.png",
+  { eager: true },
+);
+const detail = (name: string) => detailImages[`/src/assets/images/course-detail/${name}.png`]!.default;
+const cover = content.cover ? detail(content.cover) : courseImage(course.image);
+
+const teacherCourses = courses.filter((item) => item.teacher === course.teacher).length;
+const teacherStats = isDesign
+  ? ["2 堂課程", "1,567 個學生", "1,034 則評論"]
+  : [
+      `${teacherCourses} 堂課程`,
+      `${formatNumber(teacher.students)} 個學生`,
+      `${formatNumber(teacher.reviews)} 則評論`,
+    ];
+
+const avatarUrl = async (name: string) =>
+  (await getImage({ src: teacherAvatar(name), width: 120, height: 120, fit: "cover", format: "webp" })).src;
+const questions = await Promise.all(
+  content.questions.map(async (question) => ({
+    ...question,
+    avatar: question.avatar && (await avatarUrl(question.avatar)),
+    reply: question.reply && { ...question.reply, author: question.reply.author || teacher.name },
+  })),
+);
+
+const tabs = [
+  { id: "intro", label: "課程介紹" },
+  { id: "units", label: "預計單元" },
+  { id: "teacher", label: "關於講師" },
+  { id: "questions", label: "購課前問答" },
+];
+const related = courses
+  .filter((item) => item.category === course.category && item.slug !== course.slug)
+  .slice(0, 4);
+---
+
+<Site title={course.title} description={course.summary} body="bg-neutral-10" autoHideHeader>
+  <div class="relative">
+    <div
+      class="absolute inset-x-0 -z-1 bg-linear-to-b from-neutral-10 from-20% to-[#e6f5ff] max-lg:hidden lg:-top-38 lg:h-[calc(100%+9.5rem-4.25rem)] lg:rounded-b-[15rem]"
+    >
+    </div>
+    <section class="pt-5.5 pb-10 max-lg:bg-linear-to-b max-lg:from-white max-lg:from-50% max-lg:to-[#e6f5ff] lg:pt-20 lg:pb-0">
+      <div class="shell"><Breadcrumb
+        items={[
+          { label: "所有課程", href: paths.courses },
+          { label: category.name, href: paths.category(category.id) },
+          { label: content.topic, href: paths.topic(category.id, content.topic) },
+        ]}
+      />
+      <div class="mt-6 grid gap-6 lg:mt-12 lg:grid-cols-[46.625rem_1fr] max-xl:lg:grid-cols-2">
+        <Picture
+          src={cover}
+          alt=""
+          widths={[480, 746, 1492]}
+          sizes="(min-width: 80rem) 746px, (min-width: 64rem) 50vw, 94vw"
+          formats={["avif", "webp"]}
+          loading="eager"
+          fetchpriority="high"
+          class="h-105 w-full rounded-tile object-cover max-lg:object-[54%_center]"
+        />
+        <div class="flex flex-col">
+          <ul class="flex flex-wrap gap-2">
+            {content.tags.map((tag) => <li class="tag">{tag}</li>)}
+          </ul>
+          <h1 class="mt-4 text-h3 lg:mt-6 lg:text-h1">{course.title}</h1>
+          <p class="mt-2 text-body2 lg:mt-4 lg:text-body">{course.summary}</p>
+          <p class="mt-2 text-body2 lg:mt-4 lg:text-body">
+            <b class="font-semibold text-black">{formatNumber(course.students)} 人</b> 已註冊
+          </p>
+          <div class="mt-auto flex gap-2 pt-6 max-lg:*:grow">
+            <button type="button" class="btn btn-outline min-h-12 px-3.75" data-favorite={course.slug} aria-pressed="false">
+              <Icon name="bookmark" class="size-6" /><span data-favorite-label>收藏課程</span>
+            </button>
+            <button type="button" class="btn min-h-12 bg-white px-3.75 hover:text-primary" data-share>
+              <Icon name="share" class="size-6" />分享課程
+            </button>
+          </div>
+        </div>
+      </div></div>
+    </section>
+
+    <div class="mx-auto max-lg:mt-4 max-lg:w-[calc(100%-3rem)] lg:shell">
+      <dl
+        class="grid gap-12 rounded-card bg-white p-10 shadow-card lg:mt-23 lg:h-33.5 lg:grid-cols-4 lg:items-center lg:gap-0 lg:divide-x lg:divide-neutral-40 lg:px-6 lg:py-0 lg:*:grid lg:*:h-22.5 lg:*:content-center lg:*:px-6"
+      >
+        <div>
+          <dt class="flex items-center gap-1.5 font-semibold text-black lg:text-h6">
+            <Avatar id={teacher.id} size={20} />{teacher.name}
+          </dt>
+          <dd class="mt-2 text-body2 lg:text-body">{isDesign ? "高雄最大線上程式開發學習單位" : teacher.title}</dd>
+        </div>
+        <div>
+          <dt class="flex items-center gap-1 font-semibold text-black lg:text-h6">
+            <Icon name="star" class="size-5 text-star" />{formatRating(course.rating)}
+          </dt>
+          <dd class="mt-2 text-body2 lg:text-body">{formatNumber(course.reviews)} 條評論</dd>
+        </div>
+        <div>
+          <dt class="font-semibold text-black lg:text-h6">{content.stats.duration}</dt>
+          <dd class="mt-2 text-body2 lg:text-body">{content.stats.units}</dd>
+        </div>
+        <div>
+          <dt class="tag w-fit">{content.stats.ranking}</dt>
+          <dd class="mt-2 text-body2 lg:text-body">{formatNumber(course.students)} 人已註冊</dd>
+        </div>
+      </dl>
+    </div>
+  </div>
+
+  <div data-tabs-sentinel class="h-7 lg:h-18"></div>
+  <nav
+    aria-label="課程內容"
+    data-course-tabs
+    class="course-tabs sticky z-10 border-b border-neutral-40 bg-neutral-10 transition-[top,background-color] duration-300 data-stuck:bg-white"
+  >
+    <ul class="shell flex gap-2 max-lg:justify-between lg:gap-4">
+      {
+        tabs.map(({ id, label }, index) => (
+          <li>
+            <a href={`#${id}`} class="tab max-lg:px-0" aria-current={index === 0 ? "true" : undefined}>
+              {label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
+
+  <div class="shell grid grid-cols-1 pt-10 pb-30 lg:grid-cols-[1fr_26rem] lg:items-start lg:gap-x-12 lg:pt-20 lg:pb-40">
+    <div class="grid min-w-0 gap-10 lg:gap-12">
+      <section id="intro" aria-labelledby="intro-title" class="course-section">
+        <SectionTitle id="intro-title" compact>課程介紹</SectionTitle>
+        <div
+          class:list={["intro relative mt-4 overflow-hidden bg-white p-4 max-lg:-mx-3 lg:mt-6 lg:rounded-card lg:px-8 lg:py-6", isDesign && "h-192 lg:h-300"]}
+          data-intro
+        >
+          {
+            content.intro.map(async ({ image, heading, text }) => (
+              <div class="not-first:mt-8 lg:not-first:mt-12">
+                {image && (
+                  <picture>
+                    <source
+                      media="(width < 48rem)"
+                      srcset={(await getImage({ src: detail(`${image.name}-sm`), format: "webp" })).src}
+                    />
+                    <Image
+                      src={detail(image.name)}
+                      alt={image.alt}
+                      width={768}
+                      class:list={[
+                        "mb-6 w-full lg:object-cover",
+                        image.name === "path" ? "lg:mb-8 lg:h-150" : "lg:mb-12 lg:h-42",
+                      ]}
+                    />
+                  </picture>
+                )}
+                <h3 class="border-l-3 border-primary pl-2 text-body leading-normal">{heading}</h3>
+                <p class="mt-3 tracking-normal whitespace-pre-line lg:mt-4">{text}</p>
+              </div>
+            ))
+          }
+          {
+            isDesign && (
+              <div
+                class="absolute inset-x-0 bottom-0 flex justify-center bg-linear-to-b from-white/0 via-white via-70% to-white pt-32 pb-4 lg:pt-40 lg:pb-6"
+                data-intro-more
+              >
+                <button type="button" class="btn btn-primary w-66" aria-expanded="false">展開更多</button>
+              </div>
+            )
+          }
+        </div>
+      </section>
+
+      <section id="units" aria-labelledby="units-title" class="course-section" data-units>
+        <div class="mb-6 flex items-center justify-between gap-4">
+          <div>
+            <SectionTitle id="units-title" compact>預計單元</SectionTitle>
+            <p class="mt-2">{content.totals}</p>
+          </div>
+          <button type="button" class="link font-semibold" data-expand-all>全部展開</button>
+        </div>
+        <ChapterList chapters={content.chapters} />
+      </section>
+
+      <section id="teacher" aria-labelledby="teacher-title" class="course-section">
+        <SectionTitle id="teacher-title">關於講師</SectionTitle>
+        <div class="mt-4 rounded-card bg-white p-4 lg:mt-6 lg:p-8">
+          <div class="grid grid-cols-[auto_1fr] items-center gap-x-4 lg:items-start">
+            <Avatar id={teacher.id} size={80} class="max-lg:!size-14 lg:row-span-2" />
+            <div>
+              <h3 class="text-body lg:text-h6">{teacher.name}</h3>
+              <p class="mt-2 text-body2 lg:text-body">
+                {isDesign ? "打破線上課程售後不理，我們在線上等你！帶你學到會的線上課程。" : teacher.title}
+              </p>
+            </div>
+            <ul class="mt-4 flex divide-x divide-neutral-40 text-body2 max-lg:col-span-2 lg:text-body">
+              {teacherStats.map((item) => <li class="px-3 first:pl-0 lg:px-4">{item}</li>)}
+            </ul>
+          </div>
+          <div class="mt-6 grid gap-4 border-t border-neutral-40 pt-6 text-body2 lg:mt-10 lg:pt-10 lg:text-body">
+            {teacher.bio.map((text) => <p>{isDesign ? text.replace("六角學院 是", "六角學院是") : text}</p>)}
+          </div>
+          <a href={paths.teacher(teacher.id)} class="link mt-6 ml-auto flex w-fit items-center gap-1 lg:mt-10">
+            了解更多講師履歷<Icon name="chevron-right" class="size-6" />
+          </a>
+        </div>
+      </section>
+
+      <section id="questions" aria-labelledby="questions-title" class="course-section">
+        <SectionTitle id="questions-title">購課前問答</SectionTitle>
+        <div class="mt-4 lg:mt-6">
+          <Questions
+            client:idle
+            course={course.slug}
+            items={questions}
+            memberAvatar={await avatarUrl("jessica")}
+            loginUrl={`${paths.login}?next=${encodeURIComponent(paths.course(course.slug))}`}
+          />
+        </div>
+      </section>
+    </div>
+
+    <PurchaseCard course={course} />
+  </div>
+
+  {
+    !isDesign && related.length > 0 && (
+      <section class="shell pb-20 lg:pb-30" aria-labelledby="related-title">
+        <SectionTitle id="related-title">更多{category.label}課程</SectionTitle>
+        <div class="mt-6">
+          <CourseRow courses={related} label={`更多${category.label}課程`} />
+        </div>
+      </section>
+    )
+  }
+
+  <dialog
+    id="trial"
+    data-dismissible
+    aria-labelledby="trial-title"
+    class="w-[min(100%-1.5rem,45rem)] rounded-card bg-white p-4 shadow-card lg:p-6"
+  >
+    <div class="mb-4 flex items-center justify-between gap-4">
+      <h2 id="trial-title" class="text-h6">試看單元：課程說明</h2>
+      <button type="button" data-close-dialog aria-label="關閉" class="grid size-10 place-items-center rounded-lg hover:bg-neutral-10">
+        <Icon name="close" />
+      </button>
+    </div>
+    <Image src={cover} alt="" width={746} loading="lazy" class="aspect-video w-full rounded-lg object-cover" />
+    <p class="mt-4">{course.summary}</p>
+    <p class="mt-2 text-body2 text-neutral-60">這是切版練習，沒有附上實際的課程影片。</p>
+  </dialog>
+</Site>
+
+<script>
+  import { startCoursePage } from "@/scripts/course";
+  startCoursePage();
+</script>
+
+<style is:global>
+  .course-tabs {
+    top: 4rem;
+  }
+  html[data-header-hidden] .course-tabs {
+    top: 0;
+  }
+  .course-section {
+    scroll-margin-top: 6.5rem;
+  }
+  @media (width >= 64rem) {
+    .course-tabs {
+      top: 9rem;
+    }
+    .purchase-card {
+      top: 15rem;
+    }
+    html[data-header-hidden] .purchase-card {
+      top: 6.125rem;
+    }
+  }
+</style>

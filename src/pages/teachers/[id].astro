@@ -1,0 +1,99 @@
+---
+import { getImage, Image } from "astro:assets";
+import banner from "@/assets/images/hero/teacher.png";
+import bannerSmall from "@/assets/images/hero/teacher-sm.png";
+import CourseRow from "@/components/course/CourseRow.astro";
+import Avatar from "@/components/ui/Avatar.astro";
+import SchoolLogo from "@/components/ui/SchoolLogo.astro";
+import SectionTitle from "@/components/ui/SectionTitle.astro";
+import SocialLinks from "@/components/ui/SocialLinks.astro";
+import { courses, featuredSlugs, pickCourses } from "@/data/courses";
+import { teachers, type Teacher } from "@/data/teachers";
+import Site from "@/layouts/Site.astro";
+import { formatNumber } from "@/lib/format";
+import { teacherPortrait } from "@/lib/images";
+
+export function getStaticPaths() {
+  return teachers.map((teacher) => ({ params: { id: teacher.id }, props: { teacher } }));
+}
+
+interface Props {
+  teacher: Teacher;
+}
+
+const { teacher } = Astro.props;
+const portrait = teacherPortrait(teacher.id);
+const isSchool = teacher.id === "hexschool";
+// 設計稿的六角學院頁列出這四堂課。
+const list = isSchool
+  ? [...pickCourses(...featuredSlugs), ...courses.filter((course) => course.teacher === teacher.id)]
+  : courses.filter((course) => course.teacher === teacher.id);
+const stats = [
+  { value: String(isSchool ? 4 : list.length), label: "堂課" },
+  { value: isSchool ? "8463" : formatNumber(teacher.favorites), label: "收藏數" },
+  { value: formatNumber(teacher.students), label: "個學生" },
+];
+const small = await getImage({ src: bannerSmall, format: "webp" });
+---
+
+<Site title={teacher.name} description={teacher.bio[0]}>
+  <picture>
+    <source media="(width < 48rem)" srcset={small.src} />
+    <Image
+      src={banner}
+      alt=""
+      width={1920}
+      loading="eager"
+      fetchpriority="high"
+      class="h-50 w-full bg-neutral-10 object-cover lg:h-100"
+    />
+  </picture>
+
+  <div class="shell flex flex-col max-lg:items-center lg:flex-row lg:gap-20">
+    {
+      isSchool ? (
+        <div class="relative -mt-10 size-20 shrink-0 rounded-full bg-white p-3.5 lg:-mt-20 lg:size-60 lg:p-7.5">
+          <SchoolLogo class="size-full" title="六角學院標誌" />
+        </div>
+      ) : portrait ? (
+        <Image
+          src={portrait}
+          alt={`${teacher.name} 的照片`}
+          width={240}
+          height={240}
+          densities={[1, 2]}
+          loading="eager"
+          class="relative -mt-10 size-20 shrink-0 rounded-full border-4 border-white bg-white object-cover object-top lg:-mt-20 lg:size-60 lg:border-8"
+        />
+      ) : (
+        // 只有小頭像素材的講師，照原尺寸顯示，不放大。
+        <div class="relative -mt-10 grid size-20 shrink-0 place-items-center rounded-full border-4 border-white bg-primary-10 lg:-mt-20 lg:size-60 lg:border-8">
+          <Avatar id={teacher.id} size={72} class="lg:ring-8 lg:ring-white" />
+        </div>
+      )
+    }
+    <div class="w-full max-lg:mt-6 lg:pt-20">
+      <h1 class="text-h3 max-lg:text-center lg:text-h1">{teacher.name}</h1>
+      <ul class="mt-4 flex divide-x divide-neutral-60 max-lg:justify-center lg:mt-6">
+        {
+          stats.map(({ value, label }) => (
+            <li class="px-3 leading-6 max-lg:text-body2 lg:px-6 lg:first:pl-0">
+              <b class="text-body font-semibold text-primary lg:text-h6">{value}</b> {label}
+            </li>
+          ))
+        }
+      </ul>
+      <div class="mt-3.5 text-body2 lg:mt-6 lg:text-body">
+        {teacher.bio.map((text) => <p>{text}</p>)}
+      </div>
+      <SocialLinks class="mt-3.5 text-neutral-80 max-lg:justify-center lg:mt-6" />
+    </div>
+  </div>
+
+  <section class="shell pt-12.5 pb-16 lg:pt-25 lg:pb-25" aria-labelledby="teacher-courses">
+    <SectionTitle id="teacher-courses" compact>{teacher.name} 開的課</SectionTitle>
+    <div class="mt-6">
+      <CourseRow courses={list} label={`${teacher.name} 開的課`} />
+    </div>
+  </section>
+</Site>

@@ -1,0 +1,48 @@
+---
+import { Image } from "astro:assets";
+import SectionTitle from "@/components/ui/SectionTitle.astro";
+import { getCourse } from "@/data/courses";
+import { works } from "@/data/learning";
+import Account from "@/layouts/Account.astro";
+import { formatDate } from "@/lib/format";
+import { courseImage } from "@/lib/images";
+import { paths } from "@/lib/paths";
+---
+
+<Account title="作品成果">
+  <div class="pt-10 lg:pt-15"><SectionTitle as="h1" compact>作品成果</SectionTitle></div>
+  <ul class="grid grid-cols-1 gap-6 pt-6 pb-20 sm:grid-cols-2 lg:grid-cols-3 lg:pt-10 lg:pb-30">
+    {
+      works.map(({ title, course, image, date, note }, index) => (
+        <li data-reveal style={`--delay:${(index % 3) * 0.08}s`}>
+          <article class="group relative flex h-full flex-col overflow-hidden rounded-card bg-white shadow-card">
+            <div class="h-50 overflow-hidden">
+              <Image
+                src={courseImage(image)}
+                alt=""
+                width={416}
+                height={200}
+                fit="cover"
+                densities={[1, 2]}
+                class="size-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+              />
+            </div>
+            <div class="flex grow flex-col p-4">
+              <h2 class="text-h6">{title}</h2>
+              <p class="mt-2 mb-4 text-body2">{note}</p>
+              <p class="mt-auto flex justify-between gap-4 border-t border-neutral-40 pt-4 text-body2">
+                <a
+                  href={paths.course(course)}
+                  class="truncate text-primary hover:underline after:absolute after:inset-0 after:content-['']"
+                >
+                  {getCourse(course).title}
+                </a>
+                <time datetime={date} class="shrink-0 text-neutral-60">{formatDate(date)}</time>
+              </p>
+            </div>
+          </article>
+        </li>
+      ))
+    }
+  </ul>
+</Account>

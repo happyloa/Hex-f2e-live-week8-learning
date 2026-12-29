@@ -1,0 +1,14 @@
+---
+interface Props {
+  class?: string;
+}
+
+const { class: className = "size-6" } = Astro.props;
+const petals = [0, 72, 144, 216, 288];
+---
+
+<svg class={`shrink-0 ${className}`} viewBox="-51 -51 102 102" fill="none" aria-hidden="true">
+  <g stroke="currentColor" stroke-width="29" stroke-linecap="round">
+    {petals.map((angle) => <path d="M0 0v-35" transform={`rotate(${angle})`} />)}
+  </g>
+</svg>

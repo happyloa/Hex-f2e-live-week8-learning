@@ -1,0 +1,33 @@
+---
+import { Image } from "astro:assets";
+import { teacherAvatar } from "@/lib/images";
+import SchoolLogo from "./SchoolLogo.astro";
+
+interface Props {
+  id: string;
+  size: number;
+  class?: string;
+}
+
+const { id, size, class: className = "" } = Astro.props;
+const style = `width:${size / 16}rem;height:${size / 16}rem`;
+---
+
+{
+  id === "hexschool" ? (
+    <span class:list={["shrink-0", className]} style={style}>
+      <SchoolLogo class="size-full" />
+    </span>
+  ) : (
+    <Image
+      src={teacherAvatar(id)}
+      alt=""
+      width={size}
+      height={size}
+      fit="cover"
+      densities={[1, 2]}
+      class:list={["shrink-0 rounded-full object-cover object-top", className]}
+      style={style}
+    />
+  )
+}

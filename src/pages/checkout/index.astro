@@ -1,0 +1,35 @@
+---
+import type { ImageMetadata } from "astro";
+import { getImage } from "astro:assets";
+import jcb from "@/assets/images/payment/jcb.png";
+import jkopay from "@/assets/images/payment/jkopay.png";
+import linePay from "@/assets/images/payment/line-pay.png";
+import mastercard from "@/assets/images/payment/mastercard.png";
+import visa from "@/assets/images/payment/visa.png";
+import Steps from "@/components/ui/Steps.astro";
+import Checkout from "@/islands/Checkout.svelte";
+import Site from "@/layouts/Site.astro";
+import { brandImage, getCatalog } from "@/lib/images";
+
+const url = async (src: ImageMetadata) => (await getImage({ src, format: "webp" })).src;
+const icon = async (src: ImageMetadata, alt: string, width: number) => ({ src: await url(src), alt, width });
+---
+
+<Site title="結帳" membersOnly body="bg-neutral-10" main="max-lg:pb-22">
+  <h1 class="sr-only">填寫訂單資訊</h1>
+  <Steps current={2} />
+  <div class="pb-4 lg:pb-40">
+    <Checkout
+      client:load
+      catalog={await getCatalog()}
+      logo={await url(brandImage("logo"))}
+      icons={{
+        visa: await icon(visa, "Visa", 24),
+        mastercard: await icon(mastercard, "Mastercard", 24),
+        jcb: await icon(jcb, "JCB", 24),
+        linePay: await icon(linePay, "", 69),
+        jkopay: await icon(jkopay, "", 50),
+      }}
+    />
+  </div>
+</Site>

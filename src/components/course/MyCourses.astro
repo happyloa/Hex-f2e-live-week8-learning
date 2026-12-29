@@ -1,0 +1,88 @@
+---
+import CourseRow from "./CourseRow.astro";
+import { finishedSlugs } from "@/data/learning";
+import { courses, getCourse } from "@/data/courses";
+import { favorites, purchased } from "@/lib/store";
+import { paths } from "@/lib/paths";
+
+interface Props {
+  source: "purchased" | "favorites";
+  label: string;
+  empty: string;
+  tabs?: { label: string; value: string }[];
+}
+
+const { source, label, empty, tabs = [] } = Astro.props;
+// 預設清單排最前面，其餘先隱藏，由下方 script 依瀏覽器裡的資料切換。
+const initial = { purchased, favorites }[source].initial;
+const sorted = [...initial.map(getCourse), ...courses.filter(({ slug }) => !initial.includes(slug))];
+const waiting = courses.filter((course) => course.funding).map(({ slug }) => slug);
+---
+
+<section
+  aria-label={label}
+  data-my-courses={source}
+  data-finished={finishedSlugs.join(" ")}
+  data-waiting={waiting.join(" ")}
+>
+  <h2 class="sr-only">課程列表</h2>
+  {
+    tabs.length > 0 && (
+      <div class="scroll-row gap-5 pt-6.5 max-lg:-mx-3 max-lg:px-3 lg:gap-8 lg:pt-10.5" role="group" aria-label="課程狀態">
+        {tabs.map(({ label: text, value }, index) => (
+          <button type="button" class="tab px-0" data-state={value} aria-current={index === 0 ? "true" : undefined}>
+            {text}
+            {index === 0 && <span data-all>&nbsp;({initial.length})</span>}
+          </button>
+        ))}
+      </div>
+    )
+  }
+  <div class="pt-9.5 pb-16 lg:pb-26" data-row>
+    <CourseRow courses={sorted} label={label} hiddenFrom={initial.length} />
+  </div>
+  <div data-empty hidden class="grid justify-items-center gap-6 py-20 text-center lg:py-30">
+    <p class="text-h6 font-semibold text-black">{empty}</p>
+    <a href={paths.courses} class="btn btn-primary">逛逛課程</a>
+  </div>
+</section>
+
+<script>
+  import { favorites, purchased } from "@/lib/store";
+
+  document.querySelectorAll<HTMLElement>("[data-my-courses]").forEach((root) => {
+    const store = root.dataset.myCourses === "favorites" ? favorites : purchased;
+    const finished = root.dataset.finished!.split(" ");
+    const waiting = root.dataset.waiting!.split(" ");
+    const cards = [...root.querySelectorAll<HTMLElement>("[data-course]")];
+    const tabs = [...root.querySelectorAll<HTMLElement>("[data-state]")];
+    const all = root.querySelector("[data-all]");
+    let state = "";
+
+    const stateOf = (slug: string) =>
+      finished.includes(slug) ? "finished" : waiting.includes(slug) ? "waiting" : "active";
+    const render = () => {
+      const owned = store.get();
+      let shown = 0;
+      cards.forEach((card) => {
+        const slug = card.dataset.course!;
+        const visible = owned.includes(slug) && (!state || stateOf(slug) === state);
+        if (card.hidden === visible) card.hidden = !visible;
+        if (visible) shown++;
+      });
+      if (all) all.textContent = ` (${owned.length})`;
+      root.querySelector<HTMLElement>("[data-row]")!.hidden = !shown;
+      root.querySelector<HTMLElement>("[data-empty]")!.hidden = shown > 0;
+    };
+    tabs.forEach((tab) =>
+      tab.addEventListener("click", () => {
+        state = tab.dataset.state!;
+        tabs.forEach((item) =>
+          item === tab ? item.setAttribute("aria-current", "true") : item.removeAttribute("aria-current"),
+        );
+        render();
+      }),
+    );
+    store.subscribe(render);
+  });
+</script>

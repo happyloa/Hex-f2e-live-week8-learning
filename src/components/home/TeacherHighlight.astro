@@ -1,0 +1,35 @@
+---
+import { Image } from "astro:assets";
+import Rating from "@/components/ui/Rating.astro";
+import type { Teacher } from "@/data/teachers";
+import { teacherPortrait } from "@/lib/images";
+import { paths } from "@/lib/paths";
+
+interface Props {
+  teacher: Teacher;
+}
+
+const { teacher } = Astro.props;
+---
+
+<article class="flex h-full flex-col">
+  <Image
+    src={teacherPortrait(teacher.id)!}
+    alt={`${teacher.name} 的照片`}
+    width={336}
+    height={400}
+    densities={[1, 1.5]}
+    class="ml-auto h-89 w-73 rounded-card object-cover lg:h-100 lg:w-84"
+  />
+  <div class="relative -mt-14 flex w-82 grow flex-col rounded-card bg-white p-6 shadow-card lg:-mt-25 lg:w-96">
+    <h3 class="text-h6">{teacher.name}</h3>
+    <p class="mt-6 flex items-center gap-2">
+      <b class="badge h-9.25 font-semibold">{teacher.field}</b>
+      <Rating value={teacher.rating} reviews={teacher.reviews} class="text-body2 max-lg:text-body" />
+    </p>
+    <p class="mt-2 mb-6 text-body2 lg:text-body">{teacher.bio[0]}</p>
+    <a href={paths.teacher(teacher.id)} class="btn btn-primary mt-auto w-full px-2">
+      探索 {teacher.name} 的教學課程
+    </a>
+  </div>
+</article>

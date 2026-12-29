@@ -1,0 +1,73 @@
+---
+import { Image } from "astro:assets";
+import avatar from "@/assets/images/avatars/member.png";
+import Icon from "@/components/ui/Icon.astro";
+import { works } from "@/data/learning";
+import { paths } from "@/lib/paths";
+import Site from "./Site.astro";
+
+interface Props {
+  title: string;
+}
+
+const { title } = Astro.props;
+const tabs = [
+  { label: "我的課程", href: paths.account, icon: "folder" },
+  { label: "我的收藏", href: paths.favorites, icon: "bookmark" },
+  { label: "作品成果", href: paths.works, icon: "edit" },
+] as const;
+const stats = [
+  { label: "我的課程", value: 4, key: "purchased" },
+  { label: "我的收藏", value: 2, key: "favorites" },
+  { label: "作品成果", value: works.length },
+];
+---
+
+<Site title={title} membersOnly main="bg-white">
+  <section class="bg-neutral-10 pt-9.75 pb-10 lg:-mt-38 lg:h-110.25 lg:pt-59 lg:pb-0">
+    <div class="shell flex flex-wrap justify-between gap-y-7.5 lg:flex-nowrap">
+      <div class="grid w-full grid-cols-[auto_minmax(0,1fr)] items-center gap-x-2 gap-y-6 lg:w-auto lg:gap-x-6 lg:gap-y-0">
+        <Image src={avatar} alt="" width={100} height={100} densities={[1, 2]} loading="eager" class="size-20 rounded-full lg:row-span-2 lg:-mt-1.5 lg:size-25" />
+        <p class="truncate text-h3 font-semibold text-black lg:mb-4.25 lg:text-h1 lg:leading-[1.1]" data-member-name>Jessica</p>
+        <nav class="scroll-row min-w-0 max-lg:col-span-2 max-lg:gap-2 lg:gap-4" aria-label="會員頁">
+          {
+            tabs.map(({ label, href, icon }) => (
+              <a
+                href={href}
+                aria-current={Astro.url.pathname === href ? "page" : undefined}
+                class="inline-flex h-9.5 items-center gap-2 rounded-md px-3 font-semibold whitespace-nowrap text-neutral-60 transition-colors max-lg:text-body2 hover:text-primary aria-[current=page]:bg-primary-10 aria-[current=page]:text-primary lg:h-14 lg:rounded-lg lg:px-8"
+              >
+                <Icon name={icon} class="size-5" />
+                {label}
+              </a>
+            ))
+          }
+        </nav>
+      </div>
+      <dl class="grid grow grid-cols-3 max-lg:-mx-3 lg:mt-4.5 lg:flex lg:grow-0 lg:gap-10">
+        {
+          stats.map(({ label, value, key }) => (
+            <div class="text-center">
+              <dt class="max-lg:text-body2">{label}</dt>
+              <dd class="mt-1.5 text-h1 lg:mt-1 leading-[1.2] font-semibold text-black" data-total={key}>
+                {value}
+              </dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+  </section>
+  <div class="shell"><slot /></div>
+</Site>
+
+<script>
+  import { favorites, purchased } from "@/lib/store";
+
+  const stores = { purchased, favorites };
+  for (const [key, store] of Object.entries(stores))
+    store.subscribe((list) => {
+      const total = document.querySelector(`[data-total="${key}"]`);
+      if (total) total.textContent = String(list.length);
+    });
+</script>

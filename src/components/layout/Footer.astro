@@ -1,0 +1,29 @@
+---
+import SocialLinks from "@/components/ui/SocialLinks.astro";
+import { footerLinks } from "@/data/navigation";
+import { paths } from "@/lib/paths";
+import Logo from "./Logo.astro";
+---
+
+<footer class="rounded-t-[3rem] bg-ink text-white lg:rounded-t-panel">
+  <div
+    class="shell grid gap-10 py-12 text-body2 max-lg:px-3 lg:h-71.25 lg:grid-cols-[1fr_auto] lg:content-start lg:gap-x-8 lg:gap-y-4 lg:px-2 lg:pt-25 lg:pb-0"
+  >
+    <a href={paths.home} aria-label="Learning 首頁" class="w-fit">
+      <Logo tone="white" class="h-8 w-50" />
+    </a>
+    <ul class="grid gap-6 [&_a]:tracking-normal lg:flex lg:gap-8 lg:pt-2.75">
+      {
+        footerLinks.map(({ label, href }) => (
+          <li>
+            <a href={href} class="transition-colors hover:text-primary-40">{label}</a>
+          </li>
+        ))
+      }
+    </ul>
+    <SocialLinks class="lg:col-start-2 lg:justify-end" />
+    <p class="text-white/75 lg:col-start-1 lg:row-start-2 lg:mt-4.5">
+      copyright © 2024 <span class="max-lg:hidden">LEARNING </span>課程網站<span class="max-lg:hidden"> </span> All Rights Reserved.
+    </p>
+  </div>
+</footer>

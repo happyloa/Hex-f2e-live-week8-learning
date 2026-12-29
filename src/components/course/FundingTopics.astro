@@ -1,0 +1,52 @@
+---
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+const topics = [
+  { name: "烹飪料理", emoji: "🍽️" },
+  { name: "數據分析", emoji: "📊" },
+  { name: "音樂製作", emoji: "🎼" },
+  { name: "創意寫作", emoji: "📝" },
+  { name: "語言學習", emoji: "💬" },
+  { name: "藝術創作", emoji: "🖌️" },
+];
+---
+
+<div
+  role="group"
+  aria-label="募資課程類別"
+  class:list={["scroll-row -mx-3 gap-2 px-3 scroll-px-3 lg:mx-0 lg:flex-wrap lg:gap-3 lg:overflow-visible lg:px-0", className]}
+>
+  <button type="button" class="chip" data-topic-filter="" aria-pressed="true">全部</button>
+  {
+    topics.map(({ name, emoji }) => (
+      <button type="button" class="chip" data-topic-filter={name} aria-pressed="false">
+        <span aria-hidden="true" class="-mr-0.5 w-4 text-[0.8125rem]">{emoji}</span>
+        {name}
+      </button>
+    ))
+  }
+</div>
+
+<script>
+  /** 篩選同一區塊裡的募資課程；首頁最多顯示四張，募資頁顯示全部。 */
+  document.querySelectorAll<HTMLElement>("[data-funding]").forEach((root) => {
+    const buttons = [...root.querySelectorAll<HTMLElement>("[data-topic-filter]")];
+    const cards = [...root.querySelectorAll<HTMLElement>("[data-funding-topic]")];
+    const limit = root.dataset.funding === "all" ? Infinity : 4;
+    buttons.forEach((button) =>
+      button.addEventListener("click", () => {
+        buttons.forEach((item) => item.setAttribute("aria-pressed", String(item === button)));
+        let shown = 0;
+        cards.forEach((card) => {
+          const match =
+            !button.dataset.topicFilter || card.dataset.fundingTopic === button.dataset.topicFilter;
+          card.hidden = !match || shown >= limit;
+          if (match) shown++;
+        });
+      }),
+    );
+  });
+</script>

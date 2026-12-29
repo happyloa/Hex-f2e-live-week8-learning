@@ -1,0 +1,32 @@
+---
+import Icon from "./Icon.astro";
+
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+const links = [
+  { name: "LINE", icon: "line", href: "https://line.me/" },
+  { name: "YouTube", icon: "youtube", href: "https://www.youtube.com/" },
+  { name: "Facebook", icon: "facebook", href: "https://www.facebook.com/" },
+] as const;
+---
+
+<ul class:list={["flex gap-4", className]}>
+  {
+    links.map(({ name, icon, href }) => (
+      <li>
+        <a
+          href={href}
+          target="_blank"
+          rel="noreferrer"
+          aria-label={`${name}（另開新視窗）`}
+          class="grid size-10 place-items-center rounded-full border border-current transition-colors hover:border-primary hover:bg-primary hover:text-white"
+        >
+          <Icon name={icon} class="size-5" />
+        </a>
+      </li>
+    ))
+  }
+</ul>

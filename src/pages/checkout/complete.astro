@@ -1,0 +1,46 @@
+---
+import CourseRow from "@/components/course/CourseRow.astro";
+import Icon from "@/components/ui/Icon.astro";
+import SectionTitle from "@/components/ui/SectionTitle.astro";
+import { featuredSlugs, pickCourses } from "@/data/courses";
+import Site from "@/layouts/Site.astro";
+import { paths } from "@/lib/paths";
+---
+
+<Site title="購買完成" membersOnly body="bg-neutral-10">
+  <section class="flex flex-col bg-white px-6 pt-9 pb-10 lg:shell lg:mt-20 lg:h-111 lg:items-center lg:justify-center lg:rounded-card lg:py-0">
+    <div class="flex items-center gap-4 lg:gap-10">
+      <span class="complete-icon grid size-8 shrink-0 place-items-center rounded-full bg-success text-white lg:size-14">
+        <Icon name="check" class="size-5 lg:size-10" />
+      </span>
+      <h1 class="text-h3 leading-[1.4] lg:text-h1 lg:leading-[1.375]">
+        恭喜，<span data-member-name>Jessica</span>！<br />您已購買完成
+      </h1>
+    </div>
+    <p class="mt-9 text-body2 lg:mt-10 lg:text-body">
+      感謝您在 Learning 購買了課程，我們已將訂單相關資訊發送至您的電子信箱。
+    </p>
+    <div class="mt-10 flex flex-col-reverse gap-4 lg:flex-row">
+      <a href={paths.account} class="btn btn-outline lg:w-64.5">立即前往上課</a>
+      <a href={paths.orders} class="btn btn-primary lg:w-64.5">查看訂單記錄</a>
+    </div>
+  </section>
+  <section class="shell pt-10 pb-6 lg:pt-25 lg:pb-25" aria-labelledby="more-title">
+    <SectionTitle id="more-title" compact>更多程式學習相關課程</SectionTitle>
+    <div class="mt-6">
+      <CourseRow courses={pickCourses(...featuredSlugs)} label="更多程式學習相關課程" />
+    </div>
+  </section>
+</Site>
+
+<style>
+  .complete-icon {
+    animation: pop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) both 0.15s;
+  }
+  @keyframes pop {
+    from {
+      opacity: 0;
+      transform: scale(0.3);
+    }
+  }
+</style>

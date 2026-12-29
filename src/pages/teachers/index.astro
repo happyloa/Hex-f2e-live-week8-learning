@@ -1,0 +1,15 @@
+---
+import ListBanner from "@/components/course/ListBanner.astro";
+import TeacherCard from "@/components/course/TeacherCard.astro";
+import { teachers } from "@/data/teachers";
+import Site from "@/layouts/Site.astro";
+import { paths } from "@/lib/paths";
+---
+
+<Site title="所有講師" description="認識 Learning 的線上課程講師，看看他們的專長、評價與開設的課程。">
+  <ListBanner title="所有講師" crumbs={[{ label: "首頁", href: paths.home }, { label: "所有講師" }]} />
+  <h2 class="sr-only">講師列表</h2>
+  <ul class="shell grid gap-6 py-10 sm:grid-cols-2 lg:grid-cols-3 lg:py-20 xl:grid-cols-4">
+    {teachers.map((teacher) => <li data-reveal><TeacherCard teacher={teacher} /></li>)}
+  </ul>
+</Site>

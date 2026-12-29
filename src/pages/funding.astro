@@ -1,0 +1,47 @@
+---
+import FundingCard from "@/components/course/FundingCard.astro";
+import FundingTopics from "@/components/course/FundingTopics.astro";
+import PageBanner from "@/components/ui/PageBanner.astro";
+import { fundingCourses } from "@/data/courses";
+import Site from "@/layouts/Site.astro";
+
+const steps = [
+  { title: "募資期間", text: "講師先公開大綱，現在購買享有最低價。" },
+  { title: "達標開課", text: "進度到 100% 就確定開課，並公布上線日期。" },
+  { title: "未達標退款", text: "期限內沒有達標時，款項會退回原付款方式。" },
+];
+---
+
+<Site title="募資課程" description="看看正在募資的線上課程，在開課前用最優惠的價格購買。">
+  <div data-funding="all">
+    <PageBanner title="火熱募資課程" text="現在購買最優惠，達標後就會開課。">
+      <FundingTopics class="mt-8 lg:mt-10" />
+    </PageBanner>
+    <h2 class="sr-only">募資中的課程</h2>
+    <ul class="shell grid gap-6 py-10 sm:grid-cols-2 lg:grid-cols-3 lg:py-20">
+      {
+        fundingCourses.map((course) => (
+          <li class="lg:h-123" data-funding-topic={course.funding!.topic}>
+            <FundingCard course={course} />
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+  <section class="mb-20 bg-neutral-10 py-10 lg:mb-30 lg:py-20" aria-labelledby="how-title">
+    <div class="shell">
+      <h2 id="how-title" class="text-center text-h5 lg:text-h3">募資怎麼進行</h2>
+      <ol class="mt-6 grid gap-6 lg:mt-10 lg:grid-cols-3">
+        {
+          steps.map(({ title, text }, index) => (
+            <li class="rounded-card bg-white p-6" data-reveal style={`--delay:${index * 0.1}s`}>
+              <span class="grid size-8 place-items-center rounded-full bg-primary font-semibold text-white">{index + 1}</span>
+              <h3 class="mt-4 text-h6">{title}</h3>
+              <p class="mt-2">{text}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+</Site>

@@ -1,0 +1,52 @@
+---
+import { Image } from "astro:assets";
+import polygon from "@/assets/images/deco/polygon-2.png";
+import Breadcrumb from "@/components/ui/Breadcrumb.astro";
+import Clover from "@/components/ui/Clover.astro";
+import Icon from "@/components/ui/Icon.astro";
+
+interface Props {
+  title: string;
+  crumbs: { label: string; href?: string }[];
+  /** 第一個是「所有…」，其餘為子分類 */
+  topics?: { label: string; value: string }[];
+}
+
+const { title, crumbs, topics = [] } = Astro.props;
+---
+
+<section class="relative isolate overflow-hidden bg-neutral-10">
+  <Clover class="absolute -top-24 left-[calc(50%-63.0625rem)] -z-1 size-140 text-primary-10 max-lg:hidden" />
+  <Clover
+    class="absolute top-0 left-50 -z-1 size-60 text-primary-10 lg:top-25 lg:left-[calc(50%+23.5rem)] lg:size-140"
+  />
+  <Image src={polygon} alt="" width={44} height={44} class="absolute top-22 left-[calc(50%-50.125rem)] -z-1 size-11 animate-sway max-lg:top-11 max-lg:left-5 max-lg:size-8" />
+  <Image src={polygon} alt="" width={44} height={44} class="absolute top-12 left-[calc(50%+34.25rem)] -z-1 size-11 animate-sway max-lg:hidden" />
+  <div class="shell py-10 lg:py-20">
+    <Breadcrumb items={crumbs} class="text-body" />
+    <h1 class="mt-4 text-h3 lg:mt-10 lg:text-h1" data-list-title>{title}</h1>
+    {
+      topics.length > 0 && (
+        <div class="mt-10 flex items-center gap-7 lg:mt-10" data-carousel="page">
+          <ul class="scroll-row grow gap-2 max-lg:-mx-3 max-lg:px-3 max-lg:scroll-px-3" data-track aria-label="子分類">
+            {topics.map(({ label, value }, index) => (
+              <li>
+                <button type="button" class="chip" data-topic-chip={value} aria-pressed={index === 0 ? "true" : "false"}>
+                  {label}
+                </button>
+              </li>
+            ))}
+          </ul>
+          <div class="flex shrink-0 max-lg:hidden">
+            <button type="button" data-prev aria-label="前面的分類" class="grid size-6 place-items-center hover:text-primary disabled:hidden">
+              <Icon name="chevron-left" />
+            </button>
+            <button type="button" data-next aria-label="更多分類" class="grid size-6 place-items-center hover:text-primary disabled:hidden">
+              <Icon name="chevron-right" />
+            </button>
+          </div>
+        </div>
+      )
+    }
+  </div>
+</section>

@@ -1,0 +1,38 @@
+---
+import { Picture } from "astro:assets";
+import Logo from "@/components/layout/Logo.astro";
+import { brandImage } from "@/lib/images";
+import { paths } from "@/lib/paths";
+import Site from "./Site.astro";
+
+interface Props {
+  title: string;
+  heading: string;
+}
+
+const { title, heading } = Astro.props;
+---
+
+<Site title={title} bare noindex>
+  <div class="flex min-h-svh">
+    <a href={paths.home} class="sticky top-0 shrink-0 self-start p-10 max-lg:hidden" aria-label="回到 Learning 首頁">
+      <Picture
+        src={brandImage("login")}
+        alt="Learning：你的線上專屬學習課，隨時隨地、想上就上"
+        width={728}
+        height={1000}
+        formats={["avif", "webp"]}
+        loading="eager"
+        fetchpriority="high"
+        class="aspect-[728/1000] h-[min(100svh-5rem,62.5rem)] w-auto max-w-[45vw] rounded-[2.5rem] object-cover"
+      />
+    </a>
+    <div class="relative flex grow flex-col justify-center px-6 py-15 lg:px-16">
+      <div class="mx-auto w-full max-w-135">
+        <a href={paths.home} class="absolute top-5 left-6 lg:hidden" aria-label="回到首頁"><Logo class="h-5 w-31" /></a>
+        <h1 class="mb-6 text-h3 lg:mb-10 lg:text-h1">{heading}</h1>
+        <slot />
+      </div>
+    </div>
+  </div>
+</Site>

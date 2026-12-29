@@ -1,0 +1,68 @@
+---
+import { Picture } from "astro:assets";
+import photo from "@/assets/images/courses/nodejs.png";
+import TeacherCard from "@/components/course/TeacherCard.astro";
+import PageBanner from "@/components/ui/PageBanner.astro";
+import { categories } from "@/data/categories";
+import { courses } from "@/data/courses";
+import { getTeacher, teachers } from "@/data/teachers";
+import Site from "@/layouts/Site.astro";
+import { paths } from "@/lib/paths";
+
+const numbers = [
+  { value: courses.length, label: "堂課程" },
+  { value: teachers.length, label: "位講師" },
+  { value: categories.length, label: "個分類" },
+];
+---
+
+<Site title="關於我們" description="Learning 是線上課程網站，收錄程式、設計、音樂、攝影與語言等課程。">
+  <PageBanner title="關於我們" text="隨時隨地、想上就上。" />
+  <section class="shell grid items-center gap-8 py-10 lg:grid-cols-2 lg:gap-20 lg:py-20">
+    <Picture
+      src={photo}
+      alt="三個人圍著筆電討論"
+      width={616}
+      height={400}
+      fit="cover"
+      densities={[1, 2]}
+      formats={["avif", "webp"]}
+      class="aspect-[616/400] w-full rounded-card object-cover"
+    />
+    <div>
+      <h2 class="text-h4 lg:text-h3">把想學的事，排進平常的日子</h2>
+      <p class="mt-6">
+        Learning 收錄程式、設計、音樂、攝影、語言和理財課程。每堂課都拆成短單元，通勤或午休時就能看完一段，下次再接著上。
+      </p>
+      <p class="mt-4">講師會先公開大綱和試看單元，也會在購課前問答回覆問題。你可以先確認內容適不適合，再決定要不要買。</p>
+      <dl class="mt-8 flex gap-10">
+        {
+          numbers.map(({ value, label }) => (
+            <div class="flex flex-col-reverse">
+              <dt>{label}</dt>
+              <dd class="text-h2 font-semibold text-primary">{value}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+  </section>
+  <section class="bg-neutral-10 py-10 lg:py-20" aria-labelledby="team-title">
+    <div class="shell">
+      <h2 id="team-title" class="text-center text-h5 lg:text-h2">認識講師</h2>
+      <ul class="mt-6 grid gap-6 sm:grid-cols-2 lg:mt-10 xl:grid-cols-4">
+        {
+          ["jenny-cooper", "annie-lin", "k-lee", "kelly-beck"].map((id) => (
+            <li>
+              <TeacherCard teacher={getTeacher(id)} />
+            </li>
+          ))
+        }
+      </ul>
+      <p class="mt-10 text-center"><a href={paths.teachers} class="btn btn-primary">所有講師</a></p>
+    </div>
+  </section>
+  <p class="shell py-10 text-center text-body2 lg:py-20">
+    本站是六角學院切版直播班的練習作品，課程、價格與講師資料都是示範內容。
+  </p>
+</Site>

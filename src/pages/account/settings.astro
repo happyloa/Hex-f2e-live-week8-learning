@@ -1,0 +1,78 @@
+---
+import SectionTitle from "@/components/ui/SectionTitle.astro";
+import Account from "@/layouts/Account.astro";
+import { paths } from "@/lib/paths";
+
+const options = [
+  { id: "course", label: "課程公告", text: "買過的課程有新單元或開課時通知我", checked: true },
+  { id: "reply", label: "問答回覆", text: "講師回覆我的提問時通知我", checked: true },
+  { id: "promotion", label: "優惠消息", text: "收藏的課程降價時通知我", checked: false },
+];
+---
+
+<Account title="帳號設定">
+  <div class="pt-10 pb-20 lg:pt-15 lg:pb-30">
+    <SectionTitle as="h1" compact>帳號設定</SectionTitle>
+    <div class="mt-6 grid max-w-3xl gap-10 lg:mt-10">
+      <fieldset data-settings>
+        <legend class="font-semibold text-black">通知</legend>
+        <div class="mt-4 divide-y divide-neutral-40 rounded-card border border-neutral-40">
+          {
+            options.map(({ id, label, text, checked }) => (
+              <label class="flex items-center justify-between gap-6 p-4 lg:px-6">
+                <span>
+                  <span class="block text-black">{label}</span>
+                  <span class="text-body2">{text}</span>
+                </span>
+                <input type="checkbox" class="check" name={id} checked={checked} />
+              </label>
+            ))
+          }
+        </div>
+      </fieldset>
+      <section aria-labelledby="password-title">
+        <h2 id="password-title" class="text-body leading-normal">密碼</h2>
+        <p class="mt-1 mb-4">我們會寄重設連結到你的電子信箱。</p>
+        <a href={paths.forgot} class="btn btn-outline">重設密碼</a>
+      </section>
+      <section aria-labelledby="reset-title">
+        <h2 id="reset-title" class="text-body leading-normal">示範資料</h2>
+        <p class="mt-1 mb-4">購物車、收藏、訂單與登入狀態都存在這個瀏覽器。清除後會登出，並回到預設內容。</p>
+        <button type="button" class="btn btn-plain" data-open-dialog="reset">清除示範資料</button>
+      </section>
+    </div>
+  </div>
+  <dialog id="reset" data-dismissible aria-labelledby="reset-dialog" class="w-[min(100%-3rem,27.5rem)] rounded-card bg-white p-6 shadow-card">
+    <h2 id="reset-dialog" class="text-h5">清除示範資料？</h2>
+    <p class="mt-4">你在這個瀏覽器加入的購物車、收藏、訂單與提問都會刪除，無法復原。</p>
+    <div class="mt-8 flex justify-end gap-4">
+      <button type="button" class="btn btn-plain" data-close-dialog>取消</button>
+      <button type="button" class="btn btn-primary" data-reset>清除</button>
+    </div>
+  </dialog>
+</Account>
+
+<script>
+  import { paths } from "@/lib/paths";
+  import { showToast } from "@/lib/toast";
+
+  const KEY = "learning:settings";
+  const inputs = [...document.querySelectorAll<HTMLInputElement>("[data-settings] input")];
+  const saved = JSON.parse(localStorage.getItem(KEY) ?? "{}") as Record<string, boolean>;
+  inputs.forEach((input) => {
+    input.checked = saved[input.name] ?? input.checked;
+    input.addEventListener("change", () => {
+      localStorage.setItem(
+        KEY,
+        JSON.stringify(Object.fromEntries(inputs.map(({ name, checked }) => [name, checked]))),
+      );
+      showToast("已更新通知設定");
+    });
+  });
+  document.querySelector("[data-reset]")?.addEventListener("click", () => {
+    Object.keys(localStorage)
+      .filter((key) => key.startsWith("learning:"))
+      .forEach((key) => localStorage.removeItem(key));
+    location.assign(paths.home);
+  });
+</script>

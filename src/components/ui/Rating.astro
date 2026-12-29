@@ -1,0 +1,19 @@
+---
+import { formatNumber, formatRating } from "@/lib/format";
+import Icon from "./Icon.astro";
+
+interface Props {
+  value: number;
+  reviews: number;
+  class?: string;
+}
+
+const { value, reviews, class: className = "text-body2" } = Astro.props;
+---
+
+<span class:list={["inline-flex items-center gap-1 whitespace-nowrap", className]}>
+  <Icon name="star" class="size-[1em] text-star" />
+  <span class="sr-only">評分</span>
+  <b class="font-semibold text-black">{formatRating(value)}</b>
+  <span class="text-neutral-60">({formatNumber(reviews)})</span>
+</span>
