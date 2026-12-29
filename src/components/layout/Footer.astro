@@ -16,13 +16,13 @@ import Logo from "./Logo.astro";
       {
         footerLinks.map(({ label, href }) => (
           <li>
-            <a href={href} class="transition-colors hover:text-primary-40">{label}</a>
+            <a href={href} class="block transition-colors hover:text-primary-40 max-lg:leading-5">{label}</a>
           </li>
         ))
       }
     </ul>
     <SocialLinks class="lg:col-start-2 lg:justify-end" />
-    <p class="text-white/75 lg:col-start-1 lg:row-start-2 lg:mt-4.5">
+    <p class="text-white/75 max-lg:-mt-2 max-lg:text-tiny lg:col-start-1 lg:row-start-2 lg:mt-4.5">
       copyright © 2024 <span class="max-lg:hidden">LEARNING </span>課程網站<span class="max-lg:hidden"> </span> All Rights Reserved.
     </p>
   </div>

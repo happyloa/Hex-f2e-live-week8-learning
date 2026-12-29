@@ -172,7 +172,7 @@ const related = courses
         >
           {
             content.intro.map(async ({ image, heading, text }) => (
-              <div class="not-first:mt-8 lg:not-first:mt-12">
+              <div class="not-first:mt-6 lg:not-first:mt-12">
                 {image && (
                   <picture>
                     <source
@@ -184,14 +184,14 @@ const related = courses
                       alt={image.alt}
                       width={768}
                       class:list={[
-                        "mb-6 w-full lg:object-cover",
-                        image.name === "path" ? "lg:mb-8 lg:h-150" : "lg:mb-12 lg:h-42",
+                        "w-full lg:object-cover",
+                        image.name === "path" ? "mb-7 lg:mb-8 lg:h-150" : "mb-6 lg:mb-12 lg:h-42",
                       ]}
                     />
                   </picture>
                 )}
                 <h3 class="border-l-3 border-primary pl-2 text-body leading-normal">{heading}</h3>
-                <p class="mt-3 tracking-normal whitespace-pre-line lg:mt-4">{text}</p>
+                <p class="mt-2 tracking-normal whitespace-pre-line lg:mt-4">{text}</p>
               </div>
             ))
           }
@@ -209,10 +209,10 @@ const related = courses
       </section>
 
       <section id="units" aria-labelledby="units-title" class="course-section" data-units>
-        <div class="mb-6 flex items-center justify-between gap-4">
+        <div class="mb-4 flex items-center justify-between gap-4 pt-2 lg:mb-6 lg:pt-0">
           <div>
             <SectionTitle id="units-title" compact>預計單元</SectionTitle>
-            <p class="mt-2">{content.totals}</p>
+            <p class="mt-2 max-lg:text-body2">{content.totals}</p>
           </div>
           <button type="button" class="link font-semibold" data-expand-all>全部展開</button>
         </div>

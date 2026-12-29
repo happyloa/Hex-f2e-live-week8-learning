@@ -14,8 +14,8 @@ const { chapters } = Astro.props;
     chapters.map(({ title, count, length, units }, index) => (
       <li>
         <details class="group overflow-hidden rounded-md bg-white" open={index === 0}>
-          <summary class="flex min-h-14 list-none items-center gap-2 bg-neutral-40 px-4 py-3 transition-colors hover:bg-[#e2e2e2] lg:min-h-18 lg:px-6">
-            <span class="grid size-6 shrink-0 place-items-center rounded-sm bg-neutral-80 text-body2 font-semibold text-white">
+          <summary class="flex min-h-14 list-none items-center gap-2 bg-neutral-40 px-4 py-3 max-lg:py-4 max-lg:group-open:min-h-18 max-lg:group-open:px-6 transition-colors hover:bg-[#e2e2e2] lg:min-h-18 lg:px-6">
+            <span class="grid size-6 shrink-0 max-lg:self-start max-lg:group-open:self-center place-items-center rounded-sm bg-neutral-80 text-body2 font-semibold text-white">
               {index + 1}
             </span>
             <h3 class="mr-auto text-body leading-normal">{title}</h3>
@@ -28,8 +28,8 @@ const { chapters } = Astro.props;
           </summary>
           <ul class="py-4">
             {units.map(({ title: unit, duration, kind, trial }) => (
-              <li class="flex min-h-14 items-center gap-3 px-4 py-2 transition-colors hover:bg-primary-10 lg:px-6">
-                <Icon name={kind === "video" ? "video" : "book"} class="size-6" />
+              <li class="flex min-h-14 items-center gap-3 px-6 py-2 transition-colors hover:bg-primary-10 max-lg:py-4">
+                <Icon name={kind === "video" ? "video" : "book"} class="size-6 max-lg:self-start" />
                 <span class="mr-auto">{unit}</span>
                 {trial && (
                   <button

@@ -71,7 +71,7 @@
 {/snippet}
 
 <div class="grid gap-4 lg:w-205" bind:this={list} style="scroll-margin-top:6rem">
-  <section class="question" aria-label="提出問題">
+  <section class="question ask" aria-label="提出問題">
     {#if current.current}
       {@render avatar(current.current.name, memberAvatar)}
       <b class="self-center font-semibold text-black lg:self-start">{current.current.name}</b>
@@ -81,7 +81,7 @@
           id="question"
           bind:value={text}
           maxlength="500"
-          class="field block h-25 resize-none rounded-xl py-3"
+          class="field block h-25 resize-none rounded-xl py-3 max-lg:px-2 max-lg:py-1.5 max-lg:text-body2"
           placeholder="上課前有什麼疑問嗎？ 在這裡盡情詢問講師！"
         ></textarea>
         <div class="mt-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
@@ -108,11 +108,11 @@
         <h3 class="text-body leading-normal">{question.author}</h3>
         <time class="mt-1 block text-body2 text-neutral-60">{question.date}</time>
       </header>
-      <div class="body mt-4">
+      <div class="body mt-4 max-lg:mt-6 max-lg:text-body2">
         <p class="break-words whitespace-pre-line">{question.text}</p>
         {#if question.reply}
           <div class="mt-4 rounded-xl bg-neutral-10 p-4">
-            <p class="flex items-center gap-2 font-semibold text-black">
+            <p class="flex items-center gap-2 text-body font-semibold text-black">
               {question.reply.author}
               <span class="rounded-md border border-primary px-2 py-1 text-tiny leading-4 font-normal text-primary">
                 授課老師
@@ -126,7 +126,7 @@
     </article>
   {/each}
 </div>
-<nav class={["pagination mt-6 lg:justify-end", total > 1 && "min-h-8 lg:min-h-12"]} aria-label="問答分頁" {@attach pagination}></nav>
+<nav class={["pagination mt-4 lg:mt-6 lg:justify-end", total > 1 && "min-h-8 lg:min-h-12"]} aria-label="問答分頁" {@attach pagination}></nav>
 
 <style>
   .question {
@@ -140,6 +140,10 @@
   .question :global(.avatar) {
     width: 2.75rem;
     height: 2.75rem;
+  }
+  .ask :global(.avatar) {
+    width: 2rem;
+    height: 2rem;
   }
   .body {
     grid-column: 1 / -1;
@@ -165,7 +169,8 @@
       column-gap: 1.5rem;
       padding: 2rem;
     }
-    .question :global(.avatar) {
+    .question :global(.avatar),
+    .ask :global(.avatar) {
       width: 3.75rem;
       height: 3.75rem;
       grid-row: 1 / span 2;
