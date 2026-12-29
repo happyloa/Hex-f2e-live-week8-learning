@@ -8,7 +8,7 @@ import { paths } from "@/lib/paths";
 ---
 
 <Site title="購買完成" membersOnly body="bg-neutral-10">
-  <section class="flex flex-col bg-white px-6 pt-9 pb-10 lg:shell lg:mt-20 lg:h-111 lg:items-center lg:justify-center lg:rounded-card lg:py-0">
+  <section class="flex flex-col bg-white px-6 pt-9.5 pb-10 lg:shell lg:mt-20 lg:h-111 lg:items-center lg:rounded-card lg:pt-19 lg:pb-0">
     <div class="flex items-center gap-4 lg:gap-10">
       <span class="complete-icon grid size-8 shrink-0 place-items-center rounded-full bg-success text-white lg:size-14">
         <Icon name="check" class="size-5 lg:size-10" />
@@ -17,7 +17,7 @@ import { paths } from "@/lib/paths";
         恭喜，<span data-member-name>Jessica</span>！<br />您已購買完成
       </h1>
     </div>
-    <p class="mt-9 text-body2 lg:mt-10 lg:text-body">
+    <p class="mt-9 text-body2 lg:mt-9 lg:text-body">
       感謝您在 Learning 購買了課程，我們已將訂單相關資訊發送至您的電子信箱。
     </p>
     <div class="mt-10 flex flex-col-reverse gap-4 lg:flex-row">
@@ -25,7 +25,7 @@ import { paths } from "@/lib/paths";
       <a href={paths.orders} class="btn btn-primary lg:w-64.5">查看訂單記錄</a>
     </div>
   </section>
-  <section class="shell pt-10 pb-6 lg:pt-25 lg:pb-25" aria-labelledby="more-title">
+  <section class="shell pt-10 pb-6 lg:pt-25 lg:pb-36" aria-labelledby="more-title">
     <SectionTitle id="more-title" compact>更多程式學習相關課程</SectionTitle>
     <div class="mt-6">
       <CourseRow courses={pickCourses(...featuredSlugs)} label="更多程式學習相關課程" />

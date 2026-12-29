@@ -13,6 +13,6 @@ const { id, as: Heading = "h2", compact = false } = Astro.props;
 
 {/* 藍色小花＋24px 標題，課程介紹、講師與購買完成頁共用 */}
 <Heading id={id} class:list={["flex items-center", compact ? "gap-1.5 text-h6 lg:gap-2 lg:text-h5" : "gap-2 text-h5"]}>
-  <Flower class={[compact ? "size-4 lg:size-6" : "size-6", "text-primary"].join(" ")} />
+  <Flower class={[compact ? "size-4 lg:size-6" : "size-6", "text-primary lg:translate-y-px"].join(" ")} />
   <slot />
 </Heading>

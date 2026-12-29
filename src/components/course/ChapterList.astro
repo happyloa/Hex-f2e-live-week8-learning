@@ -26,9 +26,9 @@ const { chapters } = Astro.props;
             </span>
             <Icon name="chevron-down" class="chevron ml-2 size-6 text-black transition-transform duration-300" />
           </summary>
-          <ul class="py-4">
+          <ul class="py-4 lg:pt-4.25">
             {units.map(({ title: unit, duration, kind, trial }) => (
-              <li class="flex min-h-14 items-center gap-3 px-6 py-2 transition-colors hover:bg-primary-10 max-lg:py-4">
+              <li class:list={["flex min-h-14 items-center gap-3 px-6 py-2 transition-colors hover:bg-primary-10 max-lg:py-4", trial && "lg:min-h-14.25 lg:pb-2.25"]}>
                 <Icon name={kind === "video" ? "video" : "book"} class="size-6 max-lg:self-start" />
                 <span class="mr-auto">{unit}</span>
                 {trial && (

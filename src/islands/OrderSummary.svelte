@@ -20,8 +20,8 @@
     <span>{count} 項課程小計</span>
     <span class="font-semibold">{formatPrice(total)}</span>
   </div>
-  <div class="mt-8 flex items-end justify-between">
-    <span>總計</span>
+  <div class="mt-8 flex items-end lg:mt-8.25 justify-between">
+    <span class="lg:mb-0.5">總計</span>
     <b class="text-h3 font-semibold text-black">{formatPrice(total)}</b>
   </div>
 {/snippet}
@@ -40,7 +40,7 @@
 </aside>
 
 <div
-  class="fixed inset-x-0 bottom-0 z-20 flex items-center justify-between border-t border-neutral-40 bg-white px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:hidden"
+  class="sticky bottom-0 z-20 flex items-center justify-between border-t border-neutral-40 bg-white px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:hidden"
 >
   <div>
     <button
@@ -51,7 +51,7 @@
     >
       展開明細<Icon name="up" class="size-4" />
     </button>
-    <b class="text-h6 font-semibold text-black">{formatPrice(total)}</b>
+    <b class="mt-1 block text-h6 font-semibold text-black">{formatPrice(total)}</b>
   </div>
   <button type="button" class="btn btn-primary" {disabled} onclick={onaction}>{label}</button>
 </div>

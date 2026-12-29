@@ -7,6 +7,8 @@ export interface Category {
   /** 課程卡片與搜尋結果用的分類名稱 */
   label: string;
   topics: string[];
+  /** 導覽選單優先列出的主題與順序，其餘接在後面 */
+  menu?: string[];
   /** 列表頁「熱門主題」，數字為設計稿的示範值 */
   popular?: { name: string; count: number }[];
 }
@@ -43,6 +45,18 @@ export const categories = [
       "網頁後端",
       "網站架設",
       "資訊安全",
+      "人工智慧",
+      "量化分析",
+    ],
+    menu: [
+      "程式入門",
+      "網頁前端",
+      "網頁後端",
+      "網站架設",
+      "資訊安全",
+      "程式語言",
+      "遊戲開發",
+      "資料科學",
       "人工智慧",
       "量化分析",
     ],
@@ -140,4 +154,8 @@ export const categoryTiles: {
   { id: "data", label: "數據分析", count: 395, icon: "robot", color: "#54dff2" },
   { id: "finance", label: "投資理財", count: 486, icon: "card", color: "#4be4b6" },
   { id: "music", label: "音樂創作", count: 283, icon: "headphones", color: "#ce94fa" },
+];
+
+export const menuTopics = ({ topics, menu = [] }: Pick<Category, "topics" | "menu">) => [
+  ...new Set([...menu, ...topics]),
 ];

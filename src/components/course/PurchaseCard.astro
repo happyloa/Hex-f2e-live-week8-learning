@@ -17,7 +17,7 @@ const { slug, price, original, students, discount, funding } = course;
   class="purchase-card rounded-card bg-white py-6 pl-4 shadow-card transition-[top] duration-300 max-lg:hidden lg:sticky"
 >
   <h2 class="border-b border-neutral-40 pb-4 text-body leading-normal text-neutral-80">購買本堂課</h2>
-  <div class="mt-6 pr-4">
+  <div class="mt-5.75 pr-4">
     {
       funding ? (
         <span class="tag">募資優惠倒數 {funding.days} 天</span>
@@ -53,12 +53,12 @@ const { slug, price, original, students, discount, funding } = course;
 <div
   class="fixed inset-x-0 bottom-0 z-20 flex items-center gap-2 rounded-t-card bg-white p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-0.5rem_2rem_rgb(0_0_0/0.1)] lg:hidden"
 >
-  <p class="mr-auto text-body2">
+  <p class="mr-auto text-body2 whitespace-nowrap max-[22.5rem]:text-tiny">
     <b class="block text-h6 font-semibold text-black">{formatPrice(price)}</b>
     {formatNumber(students)} 人已註冊
   </p>
   <button type="button" class="btn-icon !border-primary" data-add-cart={slug} aria-label="加入購物車">
     <Icon name="cart-add" />
   </button>
-  <button type="button" class="btn btn-primary" data-buy={slug}>立即購買</button>
+  <button type="button" class="btn btn-primary max-[22.5rem]:px-4" data-buy={slug}>立即購買</button>
 </div>

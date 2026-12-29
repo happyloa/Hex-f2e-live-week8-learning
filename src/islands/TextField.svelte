@@ -33,7 +33,7 @@
 </script>
 
 <div class={className}>
-  <label for={id} class="block">{label} <span class="text-alert" aria-hidden="true">*</span></label>
+  <label for={id} class="block">{label} <span class="-ml-px text-alert" aria-hidden="true">*</span></label>
   <div class="relative mt-2">
     <input
       {...rest}
@@ -50,7 +50,7 @@
     {#if type === "password" && value}
       <button
         type="button"
-        class="absolute top-1/2 right-3 grid size-8 -translate-y-1/2 place-items-center text-neutral-60 hover:text-primary"
+        class="absolute top-1/2 right-3 -mt-px grid size-8 -translate-y-1/2 place-items-center text-neutral-60 hover:text-primary"
         aria-label={visible ? "隱藏密碼" : "顯示密碼"}
         aria-pressed={visible}
         onclick={() => (visible = !visible)}

@@ -4,14 +4,14 @@ interface Props {
   class?: string;
 }
 
-const { items, class: className = "text-body2 lg:text-body" } = Astro.props;
+const { items, class: className = "text-body2 [--gap:0.755rem] lg:text-body lg:[--gap:0.7rem]" } = Astro.props;
 ---
 
 <nav aria-label="麵包屑">
-  <ol class:list={["flex flex-wrap items-center gap-x-2.75 gap-y-1", className]}>
+  <ol class:list={["flex flex-wrap items-center gap-x-[var(--gap,0.7rem)] gap-y-1", className]}>
     {
       items.map(({ label, href }, index) => (
-        <li class="flex items-center gap-2.75">
+        <li class="flex items-center gap-[var(--gap,0.7rem)]">
           {index > 0 && <span class="text-neutral-60" aria-hidden="true">/</span>}
           {href ? (
             <a href={href} class="transition-colors hover:text-primary">{label}</a>

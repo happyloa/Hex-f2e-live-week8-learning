@@ -145,7 +145,7 @@
   }
 </script>
 
-<div class="lg:shell grid grid-cols-1 items-start gap-6 lg:grid-cols-[1fr_26rem]">
+<div class="lg:shell flex flex-col gap-4 lg:grid lg:grid-cols-[1fr_26rem] lg:items-start lg:gap-6">
   <form class="grid gap-4 lg:gap-8" onsubmit={(event) => { event.preventDefault(); pay(); }}>
     <section class="panel" aria-labelledby="items-title">
       <div class="head flex items-baseline gap-4">
@@ -182,7 +182,7 @@
             {#if payment === id}
               <div class="mt-4 ml-8 rounded-xl bg-neutral-10 p-3 lg:p-6">
                 {#if id === "card"}
-                  <div class="relative">
+                  <div class="group relative">
                     <div class="grid max-w-120 grid-cols-2 gap-x-4 gap-y-2.5">
                       <TextField
                         class="col-span-2"
@@ -210,7 +210,8 @@
                         error={cardErrors.cvc}
                       />
                     </div>
-                    <p class="mt-4 rounded-lg bg-primary-10 p-3 text-body2 text-primary-120 lg:absolute lg:top-6 lg:right-0 lg:mt-0 lg:w-54">
+                    <!-- 填寫卡片時才出現，平常不影響版面 -->
+                    <p class="pointer-events-none absolute rounded-lg bg-primary-10 p-3 text-body2 text-primary-120 opacity-0 transition-opacity group-focus-within:opacity-100 max-lg:inset-x-0 max-lg:bottom-full max-lg:mb-2 max-lg:shadow-card lg:top-6 lg:right-0 lg:w-54">
                       這是切版練習，不會扣款，也不會送出或儲存卡片資料。請用任意 16 碼測試，不要輸入真的卡號。
                     </p>
                   </div>
@@ -227,7 +228,7 @@
       </div>
     </section>
 
-    <section class="panel" aria-labelledby="invoice-title">
+    <section class="panel max-lg:-mt-px" aria-labelledby="invoice-title">
       <div class="head invoice"><h2 id="invoice-title">發票選項</h2></div>
       <div class="px-6 py-4">
         <button type="button" class="btn btn-outline" onclick={fillLastInvoice}>帶入上次結帳資料</button>
@@ -249,7 +250,7 @@
           />
           <div>
             <label for="invoice-type">發票類型 <span class="text-alert" aria-hidden="true">*</span></label>
-            <select id="invoice-type" class="field mt-1.5" bind:value={invoice.type}>
+            <select id="invoice-type" class="field mt-1.25" bind:value={invoice.type}>
               <option value="personal">電子發票</option>
               <option value="company">統編發票</option>
             </select>
@@ -260,7 +261,7 @@
               <label for="invoice-delivery">領取方式 <span class="text-alert" aria-hidden="true">*</span></label>
               <select
                 id="invoice-delivery"
-                class="field mt-1.5"
+                class="field mt-1.25"
                 bind:value={invoice.delivery}
                 onchange={() => (invoice.carrier = "")}
               >
@@ -325,17 +326,17 @@
   bind:this={processing}
   aria-label="正在處理您的訂單"
   oncancel={(event) => event.preventDefault()}
-  class="processing w-[min(100%-3rem,27.5rem)] rounded-card bg-white py-18 shadow-card"
+  class="processing w-[min(100%-3rem,27.5rem)] rounded-card bg-white pt-19.75 pb-19.5 shadow-card outline-none"
 >
-  <div class="grid justify-items-center gap-10" role="status">
+  <div class="grid justify-items-center gap-14.5" role="status">
     <div class="flex gap-4" aria-hidden="true">
       {#each [0, 0.15, 0.3] as delay (delay)}
-        <span class="size-3 animate-dot rounded-full bg-black" style="animation-delay:{delay}s"></span>
+        <span class="size-3 animate-dot rounded-full bg-black" style="animation-delay:{delay}s;opacity:{1 - delay * 1.8}"></span>
       {/each}
     </div>
     <div class="grid justify-items-center gap-4">
       <img src={logo} alt="Learning" width="200" height="32" />
-      <p class="font-semibold text-black">正在處理您的訂單</p>
+      <p class="text-h6 font-semibold text-black">正在處理您的訂單</p>
     </div>
   </div>
 </dialog>
@@ -345,7 +346,7 @@
     background: var(--color-white);
   }
   .head {
-    padding: 1rem 0.75rem;
+    padding: 1rem 0.75rem 0.9375rem;
     border-bottom: 1px solid var(--color-neutral-40);
   }
   .head h2 {
@@ -353,7 +354,7 @@
     line-height: 1.5;
   }
   .invoice {
-    padding: 0.9375rem 1.5rem;
+    padding: 1rem 1.5rem 0.875rem;
   }
   .invoice h2 {
     font-size: var(--text-h5);

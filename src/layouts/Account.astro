@@ -24,11 +24,11 @@ const stats = [
 ---
 
 <Site title={title} membersOnly main="bg-white">
-  <section class="bg-neutral-10 pt-9.75 pb-10 lg:-mt-38 lg:h-110.25 lg:pt-59 lg:pb-0">
-    <div class="shell flex flex-wrap justify-between gap-y-7.5 lg:flex-nowrap">
-      <div class="grid w-full grid-cols-[auto_minmax(0,1fr)] items-center gap-x-2 gap-y-6 lg:w-auto lg:gap-x-6 lg:gap-y-0">
-        <Image src={avatar} alt="" width={100} height={100} densities={[1, 2]} loading="eager" class="size-20 rounded-full lg:row-span-2 lg:-mt-1.5 lg:size-25" />
-        <p class="truncate text-h3 font-semibold text-black lg:mb-4.25 lg:text-h1 lg:leading-[1.1]" data-member-name>Jessica</p>
+  <section class="bg-neutral-10 pt-10 pb-9.5 lg:-mt-38 lg:h-110.25 lg:pt-59 lg:pb-0">
+    <div class="shell flex flex-wrap justify-between gap-y-8.25 lg:flex-nowrap">
+      <div class="grid w-full grid-cols-[auto_minmax(0,1fr)] items-center gap-x-2 gap-y-5.75 lg:w-auto lg:gap-x-6 lg:gap-y-0">
+        <Image src={avatar} alt="" width={100} height={100} densities={[1, 2]} loading="eager" class="size-20 rounded-full lg:row-span-2 lg:-mt-0.75 lg:size-25" />
+        <p class="truncate text-h3 font-semibold text-black lg:-mt-px lg:mb-4.5 lg:text-h1 lg:leading-[1.1]" data-member-name>Jessica</p>
         <nav class="scroll-row min-w-0 max-lg:col-span-2 max-lg:gap-2 lg:gap-4" aria-label="會員頁">
           {
             tabs.map(({ label, href, icon }) => (
@@ -44,12 +44,12 @@ const stats = [
           }
         </nav>
       </div>
-      <dl class="grid grow grid-cols-3 max-lg:-mx-3 lg:mt-4.5 lg:flex lg:grow-0 lg:gap-10">
+      <dl class="grid grow grid-cols-3 max-lg:-mx-2 lg:mt-4.5 lg:flex lg:grow-0 lg:gap-10">
         {
           stats.map(({ label, value, key }) => (
             <div class="text-center">
               <dt class="max-lg:text-body2">{label}</dt>
-              <dd class="mt-1.5 text-h1 lg:mt-1 leading-[1.2] font-semibold text-black" data-total={key}>
+              <dd class="mt-1 text-h1 lg:mt-1 leading-[1.2] font-semibold text-black" data-total={key}>
                 {value}
               </dd>
             </div>

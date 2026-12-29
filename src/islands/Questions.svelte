@@ -81,12 +81,12 @@
           id="question"
           bind:value={text}
           maxlength="500"
-          class="field block h-25 resize-none rounded-xl py-3 max-lg:px-2 max-lg:py-1.5 max-lg:text-body2"
+          class="field block h-25 resize-none rounded-xl py-3.75 max-lg:px-2 max-lg:py-1.5 max-lg:text-body2"
           placeholder="上課前有什麼疑問嗎？ 在這裡盡情詢問講師！"
         ></textarea>
         <div class="mt-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-          <p class="hint max-lg:w-full">提問之前也別忘了看看其他同學有沒有跟你有相同的問題哦</p>
-          <button class="btn btn-primary min-h-12 px-4 max-lg:w-full" disabled={!text.trim()}>送出</button>
+          <p class="hint max-lg:w-full lg:pb-0.5">提問之前也別忘了看看其他同學有沒有跟你有相同的問題哦</p>
+          <button class="btn btn-primary min-h-12 px-3.75 max-lg:w-full" disabled={!text.trim()}>送出</button>
         </div>
       </form>
     {:else}
@@ -106,13 +106,13 @@
       {@render avatar(question.author, question.avatar)}
       <header class="self-center lg:self-start">
         <h3 class="text-body leading-normal">{question.author}</h3>
-        <time class="mt-1 block text-body2 text-neutral-60">{question.date}</time>
+        <time class="block text-body2 text-neutral-60 lg:mt-1">{question.date}</time>
       </header>
       <div class="body mt-4 max-lg:mt-6 max-lg:text-body2">
         <p class="break-words whitespace-pre-line">{question.text}</p>
         {#if question.reply}
           <div class="mt-4 rounded-xl bg-neutral-10 p-4">
-            <p class="flex items-center gap-2 text-body font-semibold text-black">
+            <p class="flex items-center gap-1.75 text-body font-semibold lg:gap-1.5 text-black">
               {question.reply.author}
               <span class="rounded-md border border-primary px-2 py-1 text-tiny leading-4 font-normal text-primary">
                 授課老師

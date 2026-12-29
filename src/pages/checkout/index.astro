@@ -15,10 +15,10 @@ const url = async (src: ImageMetadata) => (await getImage({ src, format: "webp" 
 const icon = async (src: ImageMetadata, alt: string, width: number) => ({ src: await url(src), alt, width });
 ---
 
-<Site title="結帳" membersOnly body="bg-neutral-10" main="max-lg:pb-22">
+<Site title="結帳" membersOnly body="bg-neutral-10">
   <h1 class="sr-only">填寫訂單資訊</h1>
   <Steps current={2} />
-  <div class="pb-4 lg:pb-40">
+  <div class="lg:pb-39.75">
     <Checkout
       client:load
       catalog={await getCatalog()}

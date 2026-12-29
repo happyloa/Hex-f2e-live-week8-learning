@@ -13,6 +13,8 @@ interface Props {
 }
 
 const { autoHide = false } = Astro.props;
+const memberRow =
+  "group flex h-12 items-center gap-2 rounded-lg px-6 transition-colors hover:bg-primary hover:text-white";
 const iconButton =
   "relative grid size-12 place-items-center rounded-lg transition-colors hover:bg-neutral-10 hover:text-primary aria-expanded:bg-neutral-10 aria-expanded:text-primary";
 ---
@@ -28,7 +30,7 @@ const iconButton =
   data-auto-hide={autoHide ? "" : undefined}
 >
   <div
-    class="flex h-16 items-center bg-white pr-3.5 pl-3 max-lg:border-b max-lg:border-transparent lg:shell lg:relative lg:h-24 lg:rounded-full lg:px-10 lg:shadow-nav"
+    class="flex h-16 items-center bg-white pr-3.25 pl-3 max-lg:border-b max-lg:border-transparent lg:shell lg:relative lg:h-24 lg:rounded-full lg:px-10 lg:shadow-nav"
   >
     <a href={paths.home} aria-label="Learning 首頁" class="shrink-0">
       <Logo class="h-5 w-31 lg:h-8 lg:w-50" />
@@ -36,7 +38,7 @@ const iconButton =
 
     <a
       href={paths.courses}
-      class="ml-12 flex items-center gap-1 py-3 whitespace-nowrap transition-colors hover:text-primary aria-expanded:text-primary max-lg:hidden"
+      class="ml-12 flex items-center gap-1.25 py-3 whitespace-nowrap transition-colors hover:text-primary aria-expanded:text-primary max-lg:hidden"
       data-menu="explore"
       aria-expanded="false"
       aria-controls="menu-explore"
@@ -48,7 +50,7 @@ const iconButton =
     <form
       action={paths.courses}
       role="search"
-      class="relative mr-auto ml-7 w-full max-w-106 max-lg:hidden"
+      class="relative mr-auto ml-[1.71875rem] w-full max-w-106 max-lg:hidden"
     >
       <Icon
         name="search"
@@ -61,9 +63,9 @@ const iconButton =
         type="search"
         required
         placeholder="搜尋各種音樂、數學、程式及設計課程"
-        class="field h-16 rounded-xl pr-20 pl-9.5 tracking-normal text-ellipsis placeholder:tracking-normal [&::-webkit-search-cancel-button]:hidden"
+        class="field h-16 rounded-xl pr-20 pl-9.75 tracking-normal text-ellipsis placeholder:tracking-normal [&::-webkit-search-cancel-button]:hidden"
       />
-      <button class="btn btn-primary absolute top-1/2 right-2 min-h-12 -translate-y-1/2 px-4 active:!transform-none">
+      <button class="btn btn-primary absolute top-1/2 right-2 min-h-12 -translate-y-1/2 px-3.75 active:!transform-none">
         搜尋
       </button>
     </form>
@@ -84,13 +86,13 @@ const iconButton =
         <Icon name="cart" />
         <span
           data-cart-count
-          class="absolute top-2 right-1.5 grid h-4 min-w-4 place-items-center rounded-full bg-primary px-0.5 text-tiny leading-none text-white"
+          class="absolute top-2 right-2 grid h-4 min-w-4 place-items-center rounded-full bg-primary px-0.5 text-tiny leading-none text-white"
           >3</span
         >
       </a>
       <button
         type="button"
-        class="grid size-12 place-items-center lg:hidden"
+        class="-ml-1 grid size-12 place-items-center lg:hidden"
         aria-label="開啟選單"
         data-open-dialog="mobile-menu"
       >
@@ -99,12 +101,12 @@ const iconButton =
       <a href={paths.login} class="guest-only btn btn-primary max-lg:hidden">登入 / 註冊</a>
       <button
         type="button"
-        class="member-only ml-0.5 flex items-center gap-2.5 font-semibold transition-colors hover:text-primary aria-expanded:text-primary max-lg:hidden"
+        class="member-only flex items-center gap-2 font-semibold transition-colors hover:text-primary aria-expanded:text-primary max-lg:hidden"
         data-menu="member"
         aria-expanded="false"
         aria-controls="menu-member"
       >
-        <Avatar id="member" size={40} />
+        <Avatar id="member" size={44} />
         <span data-member-name class="max-w-32 truncate">Jessica</span>
       </button>
     </div>
@@ -131,24 +133,21 @@ const iconButton =
       <a href="/notifications/" class="link mt-2 block py-2 text-center text-body2">查看所有通知</a>
     </div>
 
-    <div id="menu-member" class="menu-panel right-0 w-59 p-3" hidden>
-      <a href={paths.account} class="mb-2 flex items-center gap-3 rounded-md p-2 hover:bg-neutral-10">
-        <Avatar id="member" size={40} />
+    <div id="menu-member" class="menu-panel right-0 w-59.25 px-3 pt-5.75 pb-6" hidden>
+      <a href={paths.account} class="flex items-center gap-2 border-b border-neutral-40 pb-4 hover:text-primary">
+        <Avatar id="member" size={44} />
         <span class="min-w-0">
-          <b data-member-name class="block truncate font-semibold text-black">Jessica</b>
-          <span class="text-body2 text-neutral-60">學習初心者</span>
+          <b data-member-name class="block truncate leading-normal font-semibold text-black">Jessica</b>
+          <span class="block text-body2 text-neutral-60">學習初心者</span>
         </span>
       </a>
       {
         memberLinks.map((group) => (
-          <ul class="border-t border-neutral-40 py-2">
+          <ul class="border-b border-neutral-40 pt-4 pb-3.75">
             {group.map(({ label, href, icon }) => (
               <li>
-                <a
-                  href={href}
-                  class="flex h-12 items-center gap-3 rounded-lg px-3 transition-colors hover:bg-primary hover:text-white"
-                >
-                  <Icon name={icon} class="size-5" />
+                <a href={href} class={memberRow}>
+                  <Icon name={icon} class="size-6 text-neutral-60 transition-colors group-hover:text-white" />
                   {label}
                 </a>
               </li>
@@ -156,15 +155,9 @@ const iconButton =
           </ul>
         ))
       }
-      <div class="border-t border-neutral-40 pt-2">
-        <button
-          type="button"
-          data-logout
-          class="flex h-12 w-full items-center gap-3 rounded-lg px-3 transition-colors hover:bg-primary hover:text-white"
-        >
-          <Icon name="logout" class="size-5" />登出
-        </button>
-      </div>
+      <button type="button" data-logout class={`${memberRow} mt-4 w-full`}>
+        <Icon name="logout" class="size-6 text-neutral-60 transition-colors group-hover:text-white" />登出
+      </button>
     </div>
   </div>
 </header>

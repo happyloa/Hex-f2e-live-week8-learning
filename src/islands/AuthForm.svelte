@@ -55,7 +55,7 @@
 <div class="grid gap-4">
   {#each providers as { name, icon } (name)}
     <button type="button" class="btn btn-plain relative w-full" onclick={() => signIn("jessicadesigner@gmail.com")}>
-      <img src={icon} alt="" width="24" height="24" class="absolute left-4" />
+      <img src={icon} alt="" width="24" height="24" class="absolute left-3.75" />
       <span class="-ml-4">使用 {name} 帳號登入</span>
     </button>
   {/each}
@@ -99,11 +99,11 @@
       <a href={paths.forgot} class="transition-colors hover:text-primary">忘記密碼？</a>
     </div>
   {/if}
-  <button class="btn btn-primary mt-6 w-full lg:mt-10" disabled={!valid}>立即{action}</button>
+  <button class={["btn btn-primary w-full lg:mt-10", mode === "login" ? "mt-6" : "mt-4"]} disabled={!valid}>立即{action}</button>
 </form>
 
 {#if mode === "register"}
-  <p class="mt-4 text-body2">
+  <p class="mt-4 text-body2 max-lg:-mr-2 max-lg:[word-spacing:-0.27em] min-[22.5rem]:whitespace-nowrap">
     建立帳號即表示您同意我們的 <a href={paths.terms} class="underline underline-offset-2 hover:text-primary">服務條款</a>
     及 <a href={paths.privacy} class="underline underline-offset-2 hover:text-primary">隱私權政策</a>
   </p>
@@ -112,7 +112,7 @@
   {mode === "login" ? "沒有 Learning 帳號嗎？" : "已經有 Learning 帳號了嗎？"}
   <a
     href={`${mode === "login" ? paths.register : paths.login}${search}`}
-    class="ml-1 font-semibold text-primary underline underline-offset-2 hover:text-primary-120"
+    class="ml-0.75 font-semibold text-primary underline underline-offset-2 hover:text-primary-120"
   >
     {mode === "login" ? "立即註冊" : "立即登入"}
   </a>

@@ -11,17 +11,18 @@ interface Props {
   dots?: boolean;
   /** 從第幾張開始先隱藏（會員頁依瀏覽器資料顯示） */
   hiddenFrom?: number;
+  class?: string;
 }
 
-const { courses, label, bleed = false, dots = false, hiddenFrom = Infinity } = Astro.props;
+const { courses, label, bleed = false, dots = false, hiddenFrom = Infinity, class: className = "[--arrow-top:14.5rem]" } = Astro.props;
 ---
 
 {/* 一列四張課程卡，手機可以左右滑。上下多留空間給陰影。 */}
 <Carousel
   label={label}
   dots={dots}
-  class="[--arrow-top:14.5rem]"
-  track={`-mx-3 -mt-4 gap-4 px-3 pt-4 pb-14 scroll-px-3 lg:gap-6 ${
+  class={className}
+  track={`-mx-3 -mt-4 px-3 pt-4 pb-14 scroll-px-3 lg:gap-6 ${bleed ? "gap-6" : "gap-4"} ${
     bleed
       ? "lg:-mr-[calc((100vw-min(100vw-4rem,81rem))/2)] lg:-ml-[calc((100vw-min(100vw-4rem,81rem))/2)] lg:px-[calc((100vw-min(100vw-4rem,81rem))/2)] lg:scroll-px-[calc((100vw-min(100vw-4rem,81rem))/2)]"
       : "lg:-mx-6 lg:px-6 lg:scroll-px-6"

@@ -44,9 +44,9 @@ const slides = [
           >
             <span class="tag shrink-0">
               熱銷課程
-              <span aria-hidden="true" class="-ml-1">🔥</span>
+              <span aria-hidden="true" class="-ml-1 w-4.5">🔥</span>
             </span>
-            <span class="text-body2 transition-colors group-hover:text-primary max-lg:tracking-normal lg:text-h6">{course.title}</span>
+            <span class="text-body2 transition-colors group-hover:text-primary max-lg:translate-y-px max-lg:tracking-normal lg:text-h6">{course.title}</span>
           </a>
         </article>
       ))
@@ -61,7 +61,7 @@ const slides = [
       <button type="button" class="btn-icon carousel-arrow right-0 !bg-white !text-primary hover:!bg-primary-10 max-lg:hidden" data-hero-next aria-label="下一張">
         <Icon name="arrow-right" />
       </button>
-      <div class="absolute inset-x-0 bottom-4 flex justify-center gap-1 lg:hidden">
+      <div class="absolute inset-x-0 bottom-3 flex justify-center gap-1 lg:hidden">
         {
           slides.map((_, index) => (
             <button
@@ -123,6 +123,7 @@ const slides = [
   .hero-cta {
     display: flex;
     height: 3.0625rem;
+    padding-top: 2px;
     align-items: center;
     justify-content: center;
     gap: 1rem;
@@ -168,10 +169,10 @@ const slides = [
     }
     .hero :global(.hero-flower) {
       position: absolute;
-      top: -36.2%;
-      left: -16.3%;
+      top: -39.1%;
+      left: -18.1%;
       display: block;
-      width: 47.5%;
+      width: 49.7%;
     }
     .hero-cta {
       position: absolute;
@@ -179,7 +180,7 @@ const slides = [
       left: calc((100% - var(--width)) / 2);
       height: 7rem;
       gap: 1.25rem;
-      padding-inline: 7.5rem 5rem;
+      padding: 0 5rem 0 7.5rem;
       border-radius: 0 var(--radius-panel) 0 var(--radius-panel);
       font-size: clamp(var(--text-h4), 2.1vw, var(--text-h2));
     }

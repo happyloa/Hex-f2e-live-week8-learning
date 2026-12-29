@@ -109,7 +109,7 @@ const htmlCssWebsite: CourseContent = {
     chapter("2020 CSS 常用語法", 9, 37),
     chapter("2020 使用 CSS 變更 HTML 標籤特性", 13, 52),
     chapter("Flex 網頁排版技巧", 13, 26),
-    chapter("Flex 精神時光屋", 8, 75, "1 小時 15 分"),
+    chapter("Flex 精神時光屋", 8, 75, "1 小時 15 分鐘"),
     chapter("章節說明", 1, 1, "少於 1 分鐘"),
     chapter("網頁排版技巧 Part II", 7, 24),
     chapter("切圖技巧", 12, 35),

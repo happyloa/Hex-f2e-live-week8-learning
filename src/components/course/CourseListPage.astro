@@ -38,7 +38,7 @@ const row = courses.slice(0, 12);
   <ListBanner title={title} crumbs={crumbs} topics={topics} />
 
   <div data-discovery>
-    <section class="shell pt-10" aria-label="推薦課程" data-highlights>
+    <section class="shell pt-10.25" aria-label="推薦課程" data-highlights>
       <h2 class="sr-only">推薦課程</h2>
       <div class="flex gap-2 border-b border-neutral-40 max-lg:-mx-3 max-lg:gap-6 max-lg:px-3" role="group" aria-label="推薦方式">
         {
@@ -49,12 +49,12 @@ const row = courses.slice(0, 12);
           ))
         }
       </div>
-      <div class="pt-10 lg:pt-20">
+      <div class="pt-9.5 lg:pt-19.5">
         <CourseRow courses={row} label="推薦課程" />
       </div>
     </section>
 
-    <section class="shell pb-10 max-lg:-mt-2.5 lg:pt-6 lg:pb-20" aria-labelledby="topics-title" data-carousel="page">
+    <section class="shell pb-9.75 max-lg:-mt-2 lg:pt-6.25 lg:pb-19.75" aria-labelledby="topics-title" data-carousel="page">
       <div class="flex items-center justify-between">
         <h2 id="topics-title" class="text-h6 lg:text-h3">熱門主題</h2>
         <div class="flex mr-2 gap-7 text-primary">
@@ -66,13 +66,13 @@ const row = courses.slice(0, 12);
           </button>
         </div>
       </div>
-      <ul class="scroll-row mt-12 gap-4 max-lg:-mx-3 max-lg:px-3 max-lg:scroll-px-3 lg:mt-10.5 lg:gap-6" data-track aria-label="熱門主題">
+      <ul class="scroll-row mt-12.25 gap-4 max-lg:-mx-3 max-lg:px-3 max-lg:scroll-px-3 lg:mt-10.5 lg:gap-6" data-track aria-label="熱門主題">
         {
           popular.map(({ name, count, href }) => (
             <li>
               <a
                 href={href}
-                class="grid h-26 w-49 place-content-center gap-2.5 rounded-lg border border-neutral-40 bg-white text-center transition-colors hover:border-primary-40 hover:bg-primary-10"
+                class="grid h-26 w-49 place-content-center gap-2 rounded-lg pb-0.5 border border-neutral-40 bg-white text-center transition-colors hover:border-primary-40 hover:bg-primary-10"
               >
                 <b class="text-h6 font-semibold text-black">{name}</b>
                 {formatNumber(count)} 個課程
@@ -95,7 +95,7 @@ const row = courses.slice(0, 12);
   </div>
 
   <CourseResults courses={courses} label={label} />
-  <div class="py-20 lg:py-30"><CategoryPanel /></div>
+  <div class="py-20 lg:pt-50 lg:pb-30"><CategoryPanel /></div>
 </Site>
 
 <script>

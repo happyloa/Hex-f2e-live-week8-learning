@@ -91,7 +91,7 @@ function setupExplore(panel: HTMLElement) {
     group.querySelectorAll<HTMLElement>("[data-topic]").forEach((item) =>
       item.toggleAttribute("data-active", item === link),
     );
-    group.querySelector("[data-heading]")!.textContent = `熱門${heading}課程`;
+    group.querySelector("[data-panel-title]")!.textContent = `熱門${heading}課程`;
     let shown = 0;
     group.querySelectorAll<HTMLElement>("[data-topics]").forEach((item) => {
       const match = !topic || item.dataset.topics!.split("|").includes(topic);
@@ -120,7 +120,7 @@ function setupExplore(panel: HTMLElement) {
     purchased.get().forEach((slug) =>
       panel.querySelectorAll(`[data-price="${slug}"]`).forEach((price) => {
         price.textContent = "已購買";
-        price.classList.add("text-success-120");
+        price.classList.replace("text-primary", "text-neutral-60");
       }),
     );
 }
