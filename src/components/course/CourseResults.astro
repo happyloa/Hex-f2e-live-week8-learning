@@ -13,6 +13,8 @@ interface Props {
 
 const { courses, label } = Astro.props;
 const PAGE_SIZE = 16;
+/** 手機版排版前先保留的高度（rem）：標題 5.25、每堂課 14.5，超過一頁 20 堂時再加分頁 7.125。 */
+const height = 5.25 + Math.min(courses.length, 20) * 14.5 + (courses.length > 20 ? 7.125 : 0);
 const sorts = [
   { id: "new", label: "最新課程" },
   { id: "popular", label: "最高人氣" },
@@ -37,8 +39,9 @@ const keywords = (course: Course) =>
 {/* 課程全部寫在 HTML 裡，篩選、排序與分頁由 scripts/results.ts 處理。 */}
 <section
   id="results"
-  class="shell scroll-mt-10 pt-10 lg:pt-19.75"
+  class="shell defer-layout scroll-mt-10 pt-10 lg:pt-19.75"
   aria-labelledby="results-title"
+  style={`--height:${height}rem`}
   data-results
   data-label={label}
 >

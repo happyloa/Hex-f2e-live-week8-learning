@@ -58,6 +58,11 @@ const questions = await Promise.all(
   })),
 );
 
+/** 手機版各區塊的高度（rem），排版前先保留。設計稿那堂課的內容比較長。 */
+const heights = isDesign
+  ? { units: 112.5, teacher: 27.9375, questions: 115.4375 }
+  : { units: 44, teacher: 25.5, questions: 50.6875 };
+
 const tabs = [
   { id: "intro", label: "課程介紹" },
   { id: "units", label: "預計單元" },
@@ -210,7 +215,7 @@ const related = courses
         </div>
       </section>
 
-      <section id="units" aria-labelledby="units-title" class="course-section" data-units>
+      <section id="units" aria-labelledby="units-title" class="course-section defer-layout" style={`--height:${heights.units}rem`} data-units>
         <div class="mb-4 flex items-center justify-between gap-4 lg:mb-6">
           <div>
             <SectionTitle id="units-title" compact>預計單元</SectionTitle>
@@ -221,7 +226,7 @@ const related = courses
         <ChapterList chapters={content.chapters} />
       </section>
 
-      <section id="teacher" aria-labelledby="teacher-title" class="course-section">
+      <section id="teacher" aria-labelledby="teacher-title" class="course-section defer-layout" style={`--height:${heights.teacher}rem`}>
         <SectionTitle id="teacher-title">關於講師</SectionTitle>
         <div class="mt-4 rounded-card bg-white p-4 lg:mt-6.25 lg:p-8">
           <div class="grid grid-cols-[auto_1fr] items-center gap-x-3 lg:items-start lg:gap-x-4">
@@ -245,11 +250,11 @@ const related = courses
         </div>
       </section>
 
-      <section id="questions" aria-labelledby="questions-title" class="course-section">
+      <section id="questions" aria-labelledby="questions-title" class="course-section defer-layout" style={`--height:${heights.questions}rem`}>
         <SectionTitle id="questions-title">購課前問答</SectionTitle>
         <div class="mt-4 lg:mt-6">
           <Questions
-            client:idle
+            client:visible={{ rootMargin: "800px" }}
             course={course.slug}
             items={questions}
             memberAvatar={await avatarUrl("jessica")}
@@ -264,7 +269,7 @@ const related = courses
 
   {
     !isDesign && related.length > 0 && (
-      <section class="shell pb-20 lg:pb-30" aria-labelledby="related-title">
+      <section class="shell defer-layout [--height:33.875rem] pb-20 lg:pb-30" aria-labelledby="related-title">
         <SectionTitle id="related-title">更多{category.label}課程</SectionTitle>
         <div class="mt-6">
           <CourseRow courses={related} label={`更多${category.label}課程`} />
@@ -305,6 +310,10 @@ const related = courses
   }
   .course-section {
     scroll-margin-top: 6.5rem;
+  }
+  /* 點章節導覽時，前面的區塊要先排版，才會停在正確的位置。 */
+  :has(> :target) > .course-section {
+    content-visibility: visible;
   }
   @media (width >= 64rem) {
     .course-tabs {

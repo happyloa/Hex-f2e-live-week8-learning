@@ -4,8 +4,8 @@
  *   npm run font:subset   文案新增用字後重新產生（會從 google/fonts 下載原始字型）
  *   npm run font:check    只檢查有沒有漏字，不需要網路
  *
- * 字型分成兩份：首頁用到的字（home.txt，取自 dist/index.html）每頁都載入，
- * 其餘的字用 unicode-range 標示，頁面真的用到才下載。
+ * 字型分成三份，依 dist 裡各頁的用字決定：首頁用到的字（home.txt）、至少四頁用到的字（common.txt）
+ * 和其餘的字。後兩份用 unicode-range 標示，畫面上真的出現才下載。
  *
  * 設計稿的「，。、」落在字框左下角，是日文版字形的位置，所以標點另外取自 Noto Sans JP。
  */
@@ -15,7 +15,9 @@ const source = new URL("../src/", import.meta.url);
 const output = new URL("assets/fonts/", source);
 const manifest = new URL("characters.txt", output);
 const homeManifest = new URL("home.txt", output);
-const homePage = new URL("../dist/index.html", import.meta.url);
+const commonManifest = new URL("common.txt", output);
+const dist = new URL("../dist/", import.meta.url);
+const COMMON_PAGES = 4;
 const styles = new URL("styles/noto-sans-tc.css", source);
 const remote = "https://raw.githubusercontent.com/google/fonts/main/ofl/";
 const punctuation = "，。、！？；";
@@ -36,29 +38,44 @@ async function collect(directory, found = new Set()) {
   return found;
 }
 
-/** 後面的 @font-face 優先，所以只有補充的那一份需要列出範圍。 */
-function fontFaces(rest) {
-  const face = (name, range = "") => `@font-face {
-  font-family: "Learning Sans TC";
-  src: url("../assets/fonts/${name}.woff2") format("woff2");
-  font-weight: 400 700;
-  font-display: swap;
-  /* 價格以它為主字型，調整的理由見 fonts.css */
-  ascent-override: 120%;
-  descent-override: 28.8%;${range}
+/** 首頁用字與共用字。還沒建置過時，沿用上次的結果。 */
+async function groupCharacters() {
+  const read = async (location) => new Set((await readFile(location, "utf8")).match(pattern));
+  let pages;
+  try {
+    pages = (await readdir(dist, { recursive: true })).filter((path) => path.endsWith(".html"));
+  } catch {
+    return { home: await read(homeManifest), common: await read(commonManifest) };
+  }
+  const home = await read(new URL("index.html", dist));
+  const counts = new Map();
+  for (const path of pages)
+    for (const character of await read(new URL(path.replaceAll("\\", "/"), dist)))
+      counts.set(character, (counts.get(character) ?? 0) + 1);
+  const common = new Set([...counts.keys()].filter((key) => counts.get(key) >= COMMON_PAGES));
+  return { home, common };
 }
-`;
-  const codes = [...rest].map((character) => character.codePointAt(0)).sort((a, b) => a - b);
+
+/** 後面的 @font-face 優先，所以首頁那一份不用列出範圍。 */
+function fontFace(name, characters = "") {
   const ranges = [];
-  for (const code of codes) {
+  for (const code of [...characters].map((item) => item.codePointAt(0)).sort((a, b) => a - b)) {
     const last = ranges.at(-1);
     if (last?.[1] === code - 1) last[1] = code;
     else ranges.push([code, code]);
   }
   const hex = (code) => code.toString(16).toUpperCase();
   const list = ranges.map(([from, to]) => `U+${hex(from)}${to > from ? `-${hex(to)}` : ""}`);
-  return `/* 由 npm run font:subset 產生，請勿手動修改。 */
-${face("noto-sans-tc-home")}${face("noto-sans-tc-rest", `\n  unicode-range: ${list.join(", ")};`)}`;
+  return `@font-face {
+  font-family: "Learning Sans TC";
+  src: url("../assets/fonts/noto-sans-tc-${name}.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+  /* 價格以它為主字型，調整的理由見 fonts.css */
+  ascent-override: 120%;
+  descent-override: 28.8%;${list.length ? `\n  unicode-range: ${list.join(", ")};` : ""}
+}
+`;
 }
 
 const used = await collect(source);
@@ -95,17 +112,22 @@ if (process.argv.includes("--check")) {
   };
   // 課程卡片的價格用思源黑體，所以數字也要收進來。
   const characters = [...used].sort().join("");
-  // 還沒建置過時，沿用上次的首頁用字。
-  const page = await readFile(homePage, "utf8").catch(() => readFile(homeManifest, "utf8"));
-  const onHome = new Set(page.match(pattern));
-  const home = [...characters].filter((character) => onHome.has(character)).join("");
-  const rest = [...characters].filter((character) => !onHome.has(character)).join("");
+  const groups = await groupCharacters();
+  const pick = (test) => [...characters].filter(test).join("");
+  const home = pick((item) => groups.home.has(item));
+  const common = pick((item) => !groups.home.has(item) && groups.common.has(item));
+  const rest = pick((item) => !groups.home.has(item) && !groups.common.has(item));
   await Promise.all([
     build("NotoSansTC.ttf", home + "NT$0123456789,. ", "noto-sans-tc-home.woff2"),
+    build("NotoSansTC.ttf", common, "noto-sans-tc-common.woff2"),
     build("NotoSansTC.ttf", rest, "noto-sans-tc-rest.woff2"),
     build("NotoSansJP.ttf", punctuation, "punctuation.woff2"),
   ]);
   await writeFile(manifest, characters);
   await writeFile(homeManifest, home);
-  await writeFile(styles, fontFaces(rest));
+  await writeFile(commonManifest, common);
+  await writeFile(
+    styles,
+    `/* 由 npm run font:subset 產生，請勿手動修改。 */\n${fontFace("home")}${fontFace("common", common)}${fontFace("rest", rest)}`,
+  );
 }

@@ -39,7 +39,7 @@ const waiting = courses.filter((course) => course.funding).map(({ slug }) => slu
     )
   }
   <div class="pt-9.75 pb-16 lg:pt-9.75 lg:pb-26" data-row>
-    <CourseRow courses={sorted} label={label} hiddenFrom={initial.length} />
+    <CourseRow courses={sorted} label={label} hiddenFrom={initial.length} priority />
   </div>
   <div data-empty hidden class="grid justify-items-center gap-6 py-20 text-center lg:py-30">
     <p class="text-h6 font-semibold text-black">{empty}</p>

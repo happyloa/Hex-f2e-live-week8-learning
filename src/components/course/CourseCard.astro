@@ -13,6 +13,7 @@ interface Props {
   course: Course;
   /** 搜尋結果在手機改為橫式條列 */
   compact?: boolean;
+  /** 圖片優先下載，用在一進頁面就看得到的那一張 */
   priority?: boolean;
 }
 
@@ -45,6 +46,7 @@ const teacher = getTeacher(course.teacher);
       fit="cover"
       densities={[1, 2]}
       loading={priority ? "eager" : "lazy"}
+      fetchpriority={priority ? "high" : undefined}
       class="size-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
     />
     {

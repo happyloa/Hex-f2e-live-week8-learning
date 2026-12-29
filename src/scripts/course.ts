@@ -55,5 +55,9 @@ function startTabs() {
     },
     { passive: true },
   );
-  update();
+  // 第一次等瀏覽器排版完再讀位置，避免開頁時多排版一次。
+  new IntersectionObserver((_, observer) => {
+    observer.disconnect();
+    update();
+  }).observe(sentinel);
 }

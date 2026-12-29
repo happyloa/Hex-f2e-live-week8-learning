@@ -54,7 +54,7 @@
         全選
       </label>
       <ul class="px-3 lg:px-6">
-        {#each items as item (item.slug)}
+        {#each items as item, index (item.slug)}
           <li
             class="grid grid-cols-[1.5rem_1fr] gap-x-4 border-b border-neutral-40 py-4 last:border-0 lg:not-last:pb-7.75 lg:grid-cols-[1.5rem_12.5rem_minmax(0,18rem)_1fr_auto] lg:items-center lg:gap-x-3 lg:py-8"
           >
@@ -71,6 +71,7 @@
                 alt=""
                 width="400"
                 height="224"
+                fetchpriority={index === 0 ? "high" : "auto"}
                 class="aspect-[311/174] w-full rounded-lg object-cover lg:aspect-auto lg:h-28"
               />
             </a>

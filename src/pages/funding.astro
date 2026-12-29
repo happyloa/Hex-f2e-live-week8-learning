@@ -20,9 +20,9 @@ const steps = [
     <h2 class="sr-only">募資中的課程</h2>
     <ul class="shell grid gap-6 py-10 sm:grid-cols-2 lg:grid-cols-3 lg:py-20">
       {
-        fundingCourses.map((course) => (
+        fundingCourses.map((course, index) => (
           <li class="lg:h-123" data-funding-topic={course.funding!.topic}>
-            <FundingCard course={course} />
+            <FundingCard course={course} priority={index === 0} />
           </li>
         ))
       }

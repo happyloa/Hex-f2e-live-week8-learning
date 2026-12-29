@@ -1,5 +1,5 @@
 ---
-import { Image } from "astro:assets";
+import { Picture } from "astro:assets";
 import Avatar from "@/components/ui/Avatar.astro";
 import type { Course } from "@/data/courses";
 import { getTeacher } from "@/data/teachers";
@@ -9,9 +9,11 @@ import { paths } from "@/lib/paths";
 
 interface Props {
   course: Course;
+  /** 圖片優先下載，用在一進頁面就看得到的那一張 */
+  priority?: boolean;
 }
 
-const { course } = Astro.props;
+const { course, priority = false } = Astro.props;
 const teacher = getTeacher(course.teacher);
 const { progress, days } = course.funding!;
 // 設計稿的創意寫作卡在募資區顯示 521 人，其餘與課程人數相同。
@@ -22,13 +24,18 @@ const backers = course.slug === "creative-writing" ? 521 : course.students;
   class="group relative flex h-full flex-col rounded-card bg-white shadow-card transition-transform duration-300 ease-out lg:hover:-translate-y-1"
 >
   <div class="relative h-68 overflow-hidden rounded-t-card">
-    <Image
+    <Picture
       src={courseImage(course.image)}
       alt=""
       width={416}
       height={272}
       fit="cover"
       densities={[1, 2]}
+      formats={["avif"]}
+      fallbackFormat="webp"
+      pictureAttributes={{ class: "contents" }}
+      loading={priority ? "eager" : "lazy"}
+      fetchpriority={priority ? "high" : undefined}
       class="size-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
     />
     <span class="tag absolute top-4 left-4">優惠倒數 {days} 天</span>

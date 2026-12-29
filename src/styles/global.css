@@ -140,6 +140,8 @@
   @media (width < 64rem) {
     content-visibility: auto;
     contain-intrinsic-block-size: auto var(--height);
+    /* 陰影和貼齊畫面邊緣的捲動列會超出區塊 */
+    overflow-clip-margin: 1rem;
   }
 }
 

@@ -147,7 +147,7 @@
 </script>
 
 <div class="lg:shell flex flex-col gap-4 lg:grid lg:grid-cols-[1fr_26rem] lg:items-start lg:gap-6">
-  <form class="grid gap-4 lg:gap-8" novalidate onsubmit={(event) => { event.preventDefault(); pay(); }}>
+  <form class="grid grid-cols-1 gap-4 lg:gap-8" novalidate onsubmit={(event) => { event.preventDefault(); pay(); }}>
     <section class="panel" aria-labelledby="items-title">
       <div class="head flex items-baseline gap-4">
         <h2 id="items-title">商品明細</h2>
@@ -233,7 +233,7 @@
       <div class="head invoice"><h2 id="invoice-title">發票選項</h2></div>
       <div class="px-6 py-4">
         <button type="button" class="btn btn-outline" onclick={fillLastInvoice}>帶入上次結帳資料</button>
-        <div class="mt-6 grid gap-x-4 gap-y-6 lg:grid-cols-2">
+        <div class="mt-6 grid grid-cols-1 gap-x-4 gap-y-6 lg:grid-cols-2">
           <TextField
             label="姓名"
             placeholder="請填寫真實姓名"
