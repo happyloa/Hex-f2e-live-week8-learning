@@ -23,7 +23,7 @@
 | 樣式 | Tailwind CSS 4 |
 | 語言 | TypeScript 6 |
 | 字型 | 自行提供 Poppins，以及只包含網站用字的 Noto Sans TC |
-| 部署 | Cloudflare Workers Static Assets，以 Wrangler 4 部署 |
+| 部署 | Cloudflare Workers Static Assets，以 Wrangler 4 部署。找不到的網址由一支小 Worker 回應 |
 | 型別檢查 | `@astrojs/check` 與 `svelte-check` |
 
 ## 頁面與流程
@@ -87,6 +87,7 @@ npm run font:subset
 | `src/scripts/` | 選單、輪播、列表篩選與進場動畫 |
 | `src/styles/` | 設計變數、字型與共用元件樣式 |
 | `src/assets/` | 課程素材與字型 |
+| `worker/index.ts` | 找不到檔案時回應 404 頁，並禁止快取 |
 | `public/_headers` | 靜態資源的快取設定 |
 
 ## 設計與實作說明
