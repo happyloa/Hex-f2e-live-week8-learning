@@ -61,7 +61,7 @@
   {/each}
 </div>
 
-<form class="mt-6 lg:mt-10" onsubmit={submit}>
+<form class="mt-6 lg:mt-10" novalidate onsubmit={submit}>
   <p class="mb-4 font-semibold text-black">或使用 Learning 帳號{action}</p>
   <div class="grid gap-4">
     <TextField
@@ -99,7 +99,7 @@
       <a href={paths.forgot} class="transition-colors hover:text-primary">忘記密碼？</a>
     </div>
   {/if}
-  <button class={["btn btn-primary w-full lg:mt-10", mode === "login" ? "mt-6" : "mt-4"]} disabled={!valid}>立即{action}</button>
+  <button type="submit" class={["btn btn-primary w-full lg:mt-10", mode === "login" ? "mt-6" : "mt-4"]} disabled={!valid}>立即{action}</button>
 </form>
 
 {#if mode === "register"}

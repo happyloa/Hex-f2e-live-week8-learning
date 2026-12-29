@@ -23,7 +23,8 @@ const slides = [
         <article
           class="hero-slide"
           data-slide
-          data-position={["current", "next", "previous"][index]}
+          data-current={index === 0 ? "" : undefined}
+          style={`--offset:${[0, 1, -1][index]}`}
           aria-roledescription="投影片"
           aria-label={`${index + 1} / ${slides.length}`}
           inert={index > 0}
@@ -31,7 +32,7 @@ const slides = [
           <Image
             src={image}
             alt=""
-            widths={[640, 960, 1600]}
+            widths={[640, 960, 1280, 1600]}
             quality={60}
             sizes="(min-width: 64rem) min(83vw, 1600px), 700px"
             loading={index === 0 ? "eager" : "lazy"}
@@ -89,20 +90,29 @@ const slides = [
 
 <style>
   .hero {
-    --gap: 2.5rem;
+    --gap: 0rem;
     --width: min(83.333vw, 100rem);
   }
   .hero-slide {
     position: absolute;
     inset: 0;
     overflow: hidden;
-    opacity: 0;
+    transform: translateX(calc((100% + var(--gap)) * var(--offset) + var(--drag, 0px)));
+    touch-action: pan-y;
     transition:
-      opacity 0.6s,
-      transform 0.7s var(--ease-out);
+      opacity 0.7s var(--ease-slide),
+      transform 0.7s var(--ease-slide);
   }
-  .hero-slide[data-position="current"] {
-    opacity: 1;
+  /* 從一側換到另一側的那張在畫面外直接換位置；拖曳時緊跟手指 */
+  .hero-slide[data-wrap],
+  .hero[data-dragging] .hero-slide {
+    transition: none;
+  }
+  /* 手機一次只看得到一張，其他張等頁面載入完再下載 */
+  @media (width < 64rem) {
+    .hero:not([data-ready]) .hero-slide:not([data-current]) :global(img) {
+      display: none;
+    }
   }
   .hero-frame,
   .hero-controls {
@@ -138,6 +148,9 @@ const slides = [
   }
 
   @media (width >= 64rem) {
+    .hero {
+      --gap: 2.5rem;
+    }
     .hero > div {
       aspect-ratio: 2;
       width: var(--width);
@@ -147,24 +160,13 @@ const slides = [
     .hero-frame {
       border-radius: var(--radius-panel);
     }
-    .hero-slide {
-      transform: translateX(calc((100% + var(--gap)) * var(--offset, 0)));
+    .hero-slide:not([data-current]) {
       opacity: 0.4;
-    }
-    .hero-slide[data-position="next"] {
-      --offset: 1;
-    }
-    .hero-slide[data-position="previous"] {
-      --offset: -1;
-    }
-    /* 從一側繞到另一側的那張不要橫越畫面 */
-    .hero-slide[data-wrap] {
-      transition: none;
     }
     .hero-slide .hero-label {
       transition: opacity 0.3s;
     }
-    .hero-slide:not([data-position="current"]) .hero-label {
+    .hero-slide:not([data-current]) .hero-label {
       opacity: 0;
     }
     .hero :global(.hero-flower) {

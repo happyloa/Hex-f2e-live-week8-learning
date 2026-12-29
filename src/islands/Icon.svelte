@@ -1,6 +1,7 @@
 <script lang="ts">
   /** 元件只帶進用到的路徑，不載入整份圖示。 */
   const paths = {
+    check: "M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z",
     down: "M16.59 8.59 12 13.17 7.41 8.59 6 10l6 6 6-6-1.41-1.41z",
     up: "m12 8-6 6 1.41 1.41L12 10.83l4.59 4.58L18 14l-6-6z",
     close:
@@ -10,12 +11,14 @@
       "M2.6 8.2 1 9.4c.9 1.2 2 2.200 3.200 3L2.700 15l1.700 1 1.600-2.700c1.100.500 2.300.800 3.500 1l.300 3h2.400l.300-3c1.200-.200 2.400-.500 3.500-1l1.600 2.700 1.700-1-1.500-2.600c1.200-.800 2.300-1.800 3.200-3l-1.600-1.200C17.700 10.800 15 12.300 12 12.300S5.300 10.800 2.600 8.200z",
   } as const;
 
+  import type { ClassValue } from "svelte/elements";
+
   let {
     name,
     class: className = "size-6",
-  }: { name: keyof typeof paths; class?: string } = $props();
+  }: { name: keyof typeof paths; class?: ClassValue } = $props();
 </script>
 
-<svg class="shrink-0 {className}" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+<svg class={["shrink-0", className]} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
   <path d={paths[name]} />
 </svg>

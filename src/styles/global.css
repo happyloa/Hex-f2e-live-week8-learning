@@ -80,6 +80,7 @@
   --shadow-tile: 0 0.75rem 2rem rgb(0 34 105 / 0.14);
 
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-slide: cubic-bezier(0.4, 0, 0.15, 1);
   --animate-dot: dot 1.2s infinite ease-in-out;
   --animate-sway: sway 9s infinite ease-in-out;
 
@@ -121,12 +122,24 @@
   scroll-snap-type: x proximity;
   scrollbar-width: none;
 
+  /* 按箭頭或圓點時滑動 */
+  @media (prefers-reduced-motion: no-preference) {
+    scroll-behavior: smooth;
+  }
   &::-webkit-scrollbar {
     display: none;
   }
   & > * {
     flex-shrink: 0;
     scroll-snap-align: start;
+  }
+}
+
+/* 手機捲到附近才排版的區塊，--height 是排版前先保留的內容高度（不含內距）。 */
+@utility defer-layout {
+  @media (width < 64rem) {
+    content-visibility: auto;
+    contain-intrinsic-block-size: auto var(--height);
   }
 }
 
@@ -171,8 +184,7 @@
   button,
   [role="button"],
   summary,
-  label:has(input),
-  select {
+  label:has(input) {
     cursor: pointer;
   }
   :disabled {

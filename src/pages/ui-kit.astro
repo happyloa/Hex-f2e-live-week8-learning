@@ -6,11 +6,13 @@ import Breadcrumb from "@/components/ui/Breadcrumb.astro";
 import Icon from "@/components/ui/Icon.astro";
 import PageBanner from "@/components/ui/PageBanner.astro";
 import Rating from "@/components/ui/Rating.astro";
+import SearchField from "@/components/ui/SearchField.astro";
 import SectionTitle from "@/components/ui/SectionTitle.astro";
 import SocialLinks from "@/components/ui/SocialLinks.astro";
 import { getCourse } from "@/data/courses";
 import { icons, type IconName } from "@/data/icons";
 import { getTeacher } from "@/data/teachers";
+import Select from "@/islands/Select.svelte";
 import Site from "@/layouts/Site.astro";
 import { paths } from "@/lib/paths";
 
@@ -137,15 +139,23 @@ const iconNames = Object.keys(icons) as IconName[];
       <div class="mt-6 grid max-w-3xl gap-x-4 gap-y-6 sm:grid-cols-2">
         <label>一般欄位<input class="field mt-2" type="text" placeholder="請輸入文字" /></label>
         <label>錯誤狀態<input class="field mt-2" type="text" value="jessica" aria-invalid="true" /></label>
-        <label>
-          下拉選單
-          <select class="field mt-2">
-            <option>電子發票</option>
-            <option>統編發票</option>
-          </select>
-        </label>
-        <div class="flex items-end gap-6 sm:pb-4">
+        <Select
+          client:visible
+          label="下拉選單"
+          value="personal"
+          options={[
+            { value: "personal", label: "電子發票" },
+            { value: "company", label: "統編發票" },
+          ]}
+        />
+        <div>
+          搜尋
+          <SearchField id="kit-search" placeholder="搜尋課程" class="mt-2" inputClass="pr-11 pl-11" />
+        </div>
+        <div class="flex flex-wrap items-center gap-6 sm:col-span-2">
           <label class="flex items-center gap-2"><input type="checkbox" class="check" checked />勾選</label>
+          <label class="flex items-center gap-2"><input type="checkbox" class="check" data-partial />部分選取</label>
+          <label class="flex items-center gap-2"><input type="checkbox" role="switch" class="switch" checked />開關</label>
           <label class="flex items-center gap-2"><input type="radio" class="radio" name="kit" checked />選項一</label>
           <label class="flex items-center gap-2"><input type="radio" class="radio" name="kit" />選項二</label>
         </div>
@@ -195,3 +205,7 @@ const iconNames = Object.keys(icons) as IconName[];
     </section>
   </div>
 </Site>
+
+<script>
+  document.querySelector<HTMLInputElement>("[data-partial]")!.indeterminate = true;
+</script>

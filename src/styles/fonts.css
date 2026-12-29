@@ -1,3 +1,5 @@
+@import "./noto-sans-tc.css";
+
 /* 行高由主字型 Poppins 的 ascent、descent 決定。Chrome 會把半行距無條件捨去，
    文字比 Figma 高約 1px；調整這兩個值後，各級字的基線才會落在設計稿的位置。 */
 @font-face {
@@ -19,16 +21,7 @@
   line-gap-override: 0%;
 }
 
-/* 由 npm run font:subset 產生，只含網站用到的字；其他字由系統字型補上。 */
-@font-face {
-  font-family: "Learning Sans TC";
-  src: url("../assets/fonts/noto-sans-tc.woff2") format("woff2");
-  font-weight: 400 700;
-  font-display: swap;
-  /* 價格以它為主字型，理由同上 */
-  ascent-override: 120%;
-  descent-override: 28.8%;
-}
+/* 標點同樣由 npm run font:subset 產生 */
 @font-face {
   font-family: "Learning Punctuation";
   src: url("../assets/fonts/punctuation.woff2") format("woff2");

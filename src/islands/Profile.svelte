@@ -22,7 +22,7 @@
   }
 </script>
 
-<form class="grid max-w-135 gap-6" onsubmit={save}>
+<form class="grid max-w-135 gap-6" novalidate onsubmit={save}>
   <TextField label="顯示名稱" autocomplete="nickname" maxlength={20} bind:value={name} />
   <TextField
     label="電子信箱"
@@ -31,5 +31,5 @@
     bind:value={email}
     error={isEmail(email) ? "" : "電子信箱格式不正確"}
   />
-  <button class="btn btn-primary mt-4 w-full sm:w-fit" disabled={!valid}>儲存</button>
+  <button type="submit" class="btn btn-primary mt-4 w-full sm:w-fit" disabled={!valid}>儲存</button>
 </form>

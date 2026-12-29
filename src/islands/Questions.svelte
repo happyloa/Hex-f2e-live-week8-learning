@@ -75,18 +75,25 @@
     {#if current.current}
       {@render avatar(current.current.name, memberAvatar)}
       <b class="self-center font-semibold text-black lg:self-start">{current.current.name}</b>
-      <form class="body mt-4" onsubmit={submit}>
+      <form class="body mt-4" novalidate onsubmit={submit}>
         <label for="question" class="sr-only">你的問題</label>
+        <div class="relative">
         <textarea
           id="question"
           bind:value={text}
           maxlength="500"
-          class="field block h-25 resize-none rounded-xl py-3.75 max-lg:px-2 max-lg:py-1.5 max-lg:text-body2"
+          class="field scroll-area block h-25 resize-none rounded-xl py-3.75 max-lg:px-2 max-lg:py-1.5 max-lg:text-body2"
           placeholder="上課前有什麼疑問嗎？ 在這裡盡情詢問講師！"
         ></textarea>
+          {#if text}
+            <span class="pointer-events-none absolute right-3 bottom-2 rounded-sm bg-white px-1 text-tiny text-neutral-60">
+              {text.length} / 500
+            </span>
+          {/if}
+        </div>
         <div class="mt-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
           <p class="hint max-lg:w-full lg:pb-0.5">提問之前也別忘了看看其他同學有沒有跟你有相同的問題哦</p>
-          <button class="btn btn-primary min-h-12 px-3.75 max-lg:w-full" disabled={!text.trim()}>送出</button>
+          <button type="submit" class="btn btn-primary min-h-12 px-3.75 max-lg:w-full" disabled={!text.trim()}>送出</button>
         </div>
       </form>
     {:else}

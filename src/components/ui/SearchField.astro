@@ -1,0 +1,62 @@
+---
+import Icon from "./Icon.astro";
+import { paths } from "@/lib/paths";
+
+interface Props {
+  id: string;
+  placeholder: string;
+  /** 表單、圖示、輸入框與清除鈕各自的位置與尺寸 */
+  class?: string;
+  iconClass?: string;
+  inputClass?: string;
+  clearClass?: string;
+}
+
+const {
+  id,
+  placeholder,
+  class: className,
+  iconClass = "left-3",
+  inputClass = "h-12 pr-11 pl-11",
+  clearClass = "right-2",
+} = Astro.props;
+---
+
+{/* 課程搜尋框。清除鈕與沒填關鍵字的提示都自己畫，行為在 scripts/search.ts。 */}
+<form action={paths.courses} role="search" novalidate class:list={["relative", className]} data-search>
+  <Icon
+    name="search"
+    class={`pointer-events-none absolute top-1/2 size-6 -translate-y-1/2 text-black ${iconClass}`}
+  />
+  <label for={id} class="sr-only">搜尋課程</label>
+  <input
+    id={id}
+    name="q"
+    type="search"
+    required
+    autocomplete="off"
+    enterkeyhint="search"
+    placeholder={placeholder}
+    class:list={["peer field", inputClass]}
+  />
+  <button
+    type="reset"
+    aria-label="清除搜尋文字"
+    class:list={[
+      "absolute top-1/2 grid size-8 -translate-y-1/2 place-items-center rounded-full text-neutral-60 transition-colors peer-placeholder-shown:hidden hover:bg-primary-10 hover:text-primary",
+      clearClass,
+    ]}
+  >
+    <Icon name="close" class="size-5" />
+  </button>
+  <slot />
+  <p
+    id={`${id}-hint`}
+    role="alert"
+    data-search-hint
+    hidden
+    class="menu-panel left-0 z-10 flex items-center gap-2 px-4 py-3 text-body2 text-neutral-80 before:grid before:size-5 before:place-items-center before:rounded-full before:bg-alert before:font-semibold before:text-white before:content-['!'] [[hidden]]:hidden"
+  >
+    請輸入想找的課程
+  </p>
+</form>

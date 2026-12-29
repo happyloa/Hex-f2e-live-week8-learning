@@ -15,6 +15,7 @@
     isMobileBarcode,
   } from "@/lib/validation";
   import OrderSummary from "./OrderSummary.svelte";
+  import Select from "./Select.svelte";
   import TextField from "./TextField.svelte";
 
   type Logo = { src: string; alt: string; width: number };
@@ -146,7 +147,7 @@
 </script>
 
 <div class="lg:shell flex flex-col gap-4 lg:grid lg:grid-cols-[1fr_26rem] lg:items-start lg:gap-6">
-  <form class="grid gap-4 lg:gap-8" onsubmit={(event) => { event.preventDefault(); pay(); }}>
+  <form class="grid gap-4 lg:gap-8" novalidate onsubmit={(event) => { event.preventDefault(); pay(); }}>
     <section class="panel" aria-labelledby="items-title">
       <div class="head flex items-baseline gap-4">
         <h2 id="items-title">商品明細</h2>
@@ -249,27 +250,29 @@
             error={invoiceErrors.email}
           />
           <div>
-            <label for="invoice-type">發票類型 <span class="text-alert" aria-hidden="true">*</span></label>
-            <select id="invoice-type" class="field mt-1.25" bind:value={invoice.type}>
-              <option value="personal">電子發票</option>
-              <option value="company">統編發票</option>
-            </select>
+            <Select
+              label="發票類型"
+              required
+              bind:value={invoice.type}
+              options={[
+                { value: "personal", label: "電子發票" },
+                { value: "company", label: "統編發票" },
+              ]}
+            />
             <p class="hint mt-2">如需開立統編，請選擇統編發票</p>
           </div>
           {#if invoice.type === "personal"}
-            <div>
-              <label for="invoice-delivery">領取方式 <span class="text-alert" aria-hidden="true">*</span></label>
-              <select
-                id="invoice-delivery"
-                class="field mt-1.25"
-                bind:value={invoice.delivery}
-                onchange={() => (invoice.carrier = "")}
-              >
-                <option value="learning">存在 Learning 中，中獎寄信通知</option>
-                <option value="mobile">手機條碼載具</option>
-                <option value="citizen">自然人憑證</option>
-              </select>
-            </div>
+            <Select
+              label="領取方式"
+              required
+              bind:value={invoice.delivery}
+              onchange={() => (invoice.carrier = "")}
+              options={[
+                { value: "learning", label: "存在 Learning 中，中獎寄信通知" },
+                { value: "mobile", label: "手機條碼載具" },
+                { value: "citizen", label: "自然人憑證" },
+              ]}
+            />
             {#if invoice.delivery !== "learning"}
               <TextField
                 class="lg:col-start-2"
@@ -316,7 +319,7 @@
         </div>
       </div>
     </section>
-    <button class="sr-only" tabindex="-1" aria-hidden="true" disabled={!valid}>送出</button>
+    <button type="submit" class="sr-only" tabindex="-1" aria-hidden="true" disabled={!valid}>送出</button>
   </form>
 
   <OrderSummary count={items.length} {total} label="同意並付款" disabled={!valid} onaction={pay} />

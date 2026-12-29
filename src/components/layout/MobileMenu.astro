@@ -1,6 +1,7 @@
 ---
 import Avatar from "@/components/ui/Avatar.astro";
 import Icon from "@/components/ui/Icon.astro";
+import SearchField from "@/components/ui/SearchField.astro";
 import { categories, menuTopics } from "@/data/categories";
 import { memberLinks } from "@/data/navigation";
 import { paths } from "@/lib/paths";
@@ -16,11 +17,7 @@ const row =
 >
   {/* 設計稿的選單沒有搜尋和關閉，兩個功能一起放在原本導覽列的位置 */}
   <div class="flex h-16 shrink-0 items-center gap-1 border-b border-neutral-40 pr-3.25 pl-3">
-    <form action={paths.courses} role="search" class="relative grow">
-      <Icon name="search" class="pointer-events-none absolute top-1/2 left-3 size-6 -translate-y-1/2 text-black" />
-      <label for="mobile-search" class="sr-only">搜尋課程</label>
-      <input id="mobile-search" name="q" type="search" required placeholder="搜尋課程" class="field h-12 pl-11" />
-    </form>
+    <SearchField id="mobile-search" placeholder="搜尋課程" class="grow" />
     <button type="button" class="grid size-12 shrink-0 place-items-center" aria-label="關閉選單" data-close-dialog autofocus>
       <Icon name="close" />
     </button>

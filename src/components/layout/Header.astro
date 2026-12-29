@@ -1,6 +1,7 @@
 ---
 import Avatar from "@/components/ui/Avatar.astro";
 import Icon from "@/components/ui/Icon.astro";
+import SearchField from "@/components/ui/SearchField.astro";
 import { memberLinks } from "@/data/navigation";
 import { paths } from "@/lib/paths";
 import Logo from "./Logo.astro";
@@ -47,28 +48,21 @@ const iconButton =
       <Icon name="chevron-down" class="size-4 transition-transform in-aria-expanded:rotate-180" />
     </a>
 
-    <form
-      action={paths.courses}
-      role="search"
-      class="relative mr-auto ml-[1.71875rem] w-full max-w-106 max-lg:hidden"
+    <SearchField
+      id="header-search"
+      placeholder="搜尋各種音樂、數學、程式及設計課程"
+      class="mr-auto ml-[1.71875rem] w-full max-w-106 max-lg:hidden"
+      iconClass="left-2"
+      inputClass="h-16 rounded-xl pr-20 pl-9.75 tracking-normal text-ellipsis placeholder:tracking-normal not-placeholder-shown:pr-29"
+      clearClass="right-19"
     >
-      <Icon
-        name="search"
-        class="pointer-events-none absolute top-1/2 left-2 size-6 -translate-y-1/2 text-black"
-      />
-      <label for="header-search" class="sr-only">搜尋課程</label>
-      <input
-        id="header-search"
-        name="q"
-        type="search"
-        required
-        placeholder="搜尋各種音樂、數學、程式及設計課程"
-        class="field h-16 rounded-xl pr-20 pl-9.75 tracking-normal text-ellipsis placeholder:tracking-normal [&::-webkit-search-cancel-button]:hidden"
-      />
-      <button class="btn btn-primary absolute top-1/2 right-2 min-h-12 -translate-y-1/2 px-3.75 active:!transform-none">
+      <button
+        type="submit"
+        class="btn btn-primary absolute top-1/2 right-2 min-h-12 -translate-y-1/2 px-3.75 active:!transform-none"
+      >
         搜尋
       </button>
-    </form>
+    </SearchField>
 
     <div class="flex shrink-0 items-center max-lg:ml-auto lg:ml-4 lg:gap-4">
       <button

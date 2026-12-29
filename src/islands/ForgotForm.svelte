@@ -13,6 +13,7 @@
 {:else}
   <p class="mb-6">輸入註冊時的電子信箱，我們會寄出重設密碼的連結。</p>
   <form
+    novalidate
     onsubmit={(event) => {
       event.preventDefault();
       if (isEmail(email)) sent = email.trim();
@@ -26,7 +27,7 @@
       bind:value={email}
       error={isEmail(email) ? "" : "電子信箱格式不正確"}
     />
-    <button class="btn btn-primary mt-10 w-full" disabled={!isEmail(email)}>寄送重設連結</button>
+    <button type="submit" class="btn btn-primary mt-10 w-full" disabled={!isEmail(email)}>寄送重設連結</button>
   </form>
 {/if}
 <p class="mt-10">
