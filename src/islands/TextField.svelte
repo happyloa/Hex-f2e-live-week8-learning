@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { onMount } from "svelte";
   import type { HTMLInputAttributes } from "svelte/elements";
   import Icon from "./Icon.svelte";
 
@@ -22,7 +23,13 @@
   const id = $props.id();
   let touched = $state(false);
   let visible = $state(false);
+  let input: HTMLInputElement;
   const invalid = $derived(touched && Boolean(value) && Boolean(error));
+
+  // 元件載入前就填完並離開的欄位，載入後也要能顯示錯誤。
+  onMount(() => {
+    if (input.value && document.activeElement !== input) touched = true;
+  });
 </script>
 
 <div class={className}>
@@ -33,6 +40,7 @@
       {id}
       type={visible ? "text" : type}
       bind:value
+      bind:this={input}
       required
       class={["field", type === "password" && "pr-12"]}
       aria-invalid={invalid}
