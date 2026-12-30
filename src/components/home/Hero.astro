@@ -16,7 +16,7 @@ const slides = [
 ];
 ---
 
-<section class="hero relative overflow-hidden" aria-roledescription="輪播" aria-label="熱銷課程" data-hero>
+<section class="hero relative overflow-x-clip" aria-roledescription="輪播" aria-label="熱銷課程" data-hero>
   <h1 class="sr-only">Learning 線上課程</h1>
   <div class="relative h-[21.9375rem] lg:h-auto">
     {
@@ -36,7 +36,7 @@ const slides = [
             small={{ src: small, media: "(width < 30rem)", widths: [375, 750], sizes: "100vw", quality: 60 }}
             loading={index === 0 ? "eager" : "lazy"}
             fetchpriority={index === 0 ? "high" : "auto"}
-            class="size-full object-cover"
+            class="h-[calc(100%+1.5px)] w-full object-cover lg:h-full"
           />
           <a
             href={paths.course(course.slug)}
@@ -184,8 +184,8 @@ const slides = [
       height: 7rem;
       margin-bottom: 0;
       gap: 1.25rem;
-      letter-spacing: inherit;
-      padding: 0 5rem 0 7.5rem;
+      letter-spacing: 0.015em;
+      padding: 0 4.625rem 0 7.59375rem;
       border-radius: 0 var(--radius-panel) 0 var(--radius-panel);
       font-size: clamp(var(--text-h4), 2.1vw, var(--text-h2));
     }

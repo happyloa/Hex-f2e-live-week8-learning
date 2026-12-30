@@ -11,10 +11,10 @@ interface Props {
 const { content } = Astro.props;
 ---
 
-<section id="intro" aria-labelledby="intro-title" class="course-section">
+<section id="intro" aria-labelledby="intro-title" class="course-section max-lg:[&>h2]:-translate-y-px">
   <SectionTitle id="intro-title" compact>課程介紹</SectionTitle>
   <div
-    class:list={["intro relative mt-4 overflow-hidden bg-white p-4 max-lg:-mx-3 lg:mt-6 lg:rounded-card lg:px-8 lg:py-6", content.collapsedIntro && "h-192 lg:h-300"]}
+    class:list={["intro relative mt-3.75 overflow-hidden bg-white p-4 max-lg:-mx-3 lg:mt-6 lg:rounded-card lg:px-8 lg:py-6", content.collapsedIntro && "h-[769px] lg:h-300"]}
     data-intro
   >
     {
@@ -32,14 +32,14 @@ const { content } = Astro.props;
                 width={768}
                 class:list={[
                   "w-full lg:object-cover",
-                  // 設計稿手機版的路徑圖和按鈕都偏右 3.5px
-                  image.name === "path" ? "max-lg:translate-x-[3.5px]" : "max-md:w-[calc(100%+3px)] max-md:max-w-none",
-                  image.name === "path" ? "mb-7 lg:mb-8 lg:h-150" : "mb-6 lg:mb-12 lg:h-42",
+                  // 設計稿手機版的圖片比文字寬，往右超出一點
+                  image.name === "path" ? "max-md:w-[calc(100%+8px)] max-md:max-w-none" : "max-md:w-[calc(100%+3px)] max-md:max-w-none",
+                  image.name === "path" ? "mb-5.75 md:mb-7 lg:mb-8 lg:h-150" : "mb-6 lg:mb-12 lg:h-42",
                 ]}
               />
             </picture>
           )}
-          <h3 class="border-l-3 border-primary pl-2 text-body leading-normal">{heading}</h3>
+          <h3 class="relative pl-3 text-body leading-normal before:absolute before:inset-y-1 before:left-0 before:w-0.75 before:bg-primary">{heading}</h3>
           <p class="mt-2 tracking-normal whitespace-pre-line lg:mt-4">{text}</p>
         </div>
       ))

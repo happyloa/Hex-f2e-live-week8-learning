@@ -253,7 +253,7 @@
 @utility tab {
   position: relative;
   display: inline-block;
-  padding: 1rem 0.5rem;
+  padding: var(--tab-start, 1rem) 0.5rem var(--tab-end, 1rem);
   white-space: nowrap;
   transition: color 0.2s;
 
@@ -278,7 +278,7 @@
     color: var(--color-primary);
     font-weight: 600;
     /* 設計稿選中的文字高 1px */
-    padding-block: calc(1rem - 1px) calc(1rem + 1px);
+    padding-block: calc(var(--tab-start, 1rem) - 1px) calc(var(--tab-end, 1rem) + 1px);
   }
   &[aria-current="true"]::after,
   &[aria-current="page"]::after,

@@ -81,7 +81,7 @@ BASE_URL=https://hex-f2e-live-week8-learning.piafyoyo06.workers.dev npm test
 
 ### 新增文字後更新字型
 
-Noto Sans TC 只保留網站用到的字，並分成三份：首頁用到的字、至少四頁用到的字，以及其餘的字。每份再依一般和粗體分成兩個檔案，畫面出現那些字時才下載。改了文案而 `font:check` 沒通過時，執行下面的指令。它會從 Google Fonts 的 GitHub 下載原始字型，再重新產生字型檔。
+Noto Sans TC 只保留網站用到的字，並分成四份：首頁用到的字、至少四頁用到的字、購物車與結帳等介面頁才有的字，以及其餘的字。每份再依一般和粗體分成兩個檔案，畫面出現那些字時才下載。改了文案而 `font:check` 沒通過時，執行下面的指令。它會從 Google Fonts 的 GitHub 下載原始字型，再重新產生字型檔。
 
 ```sh
 npm run font:subset

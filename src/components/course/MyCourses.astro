@@ -28,7 +28,7 @@ const waiting = courses.filter((course) => course.funding).map(({ slug }) => slu
   <h2 class="sr-only">課程列表</h2>
   {
     tabs.length > 0 && (
-      <div class="scroll-row gap-5 pt-6.5 max-lg:-mx-3 max-lg:px-3 scroll-px-3 lg:gap-8 lg:pt-10.5" role="group" aria-label="課程狀態">
+      <div class="scroll-row gap-5 [--tab-end:0.875rem] pt-6.5 max-lg:-mx-3 max-lg:px-3 scroll-px-3 lg:gap-8 lg:pt-10.5" role="group" aria-label="課程狀態">
         {tabs.map(({ label: text, value }, index) => (
           <button type="button" class="tab px-0" data-state={value} aria-current={index === 0 ? "true" : undefined}>
             {text}
@@ -38,7 +38,7 @@ const waiting = courses.filter((course) => course.funding).map(({ slug }) => slu
       </div>
     )
   }
-  <div class="pt-9.75 pb-16 lg:pt-9.75 lg:pb-26" data-row>
+  <div class="pt-10.25 pb-16 max-lg:pt-[41.9px] lg:pb-26" data-row>
     <CourseRow courses={sorted} label={label} hiddenFrom={initial.length} priority />
   </div>
   <div data-empty hidden class="grid justify-items-center gap-6 py-20 text-center lg:py-30">

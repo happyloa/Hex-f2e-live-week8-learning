@@ -19,7 +19,7 @@ const { id, sub, emoji, large = false } = Astro.props;
     <Flower class="absolute -top-8 -left-7 -z-1 size-15 text-petal lg:-top-6 lg:-left-6" />
     <slot />
   </h2>
-  <p class:list={["mt-1 text-h6 leading-normal lg:mt-2", !large && "lg:mt-2.25 lg:text-body lg:leading-normal"]}>
+  <p class:list={["mt-1 text-h6 leading-normal lg:mt-2", large ? "tracking-normal" : "max-lg:tracking-normal lg:mt-2.25 lg:text-body lg:leading-normal"]}>
     {sub}{emoji && <span aria-hidden="true" class="inline-block w-4.5 whitespace-nowrap">{emoji}</span>}
   </p>
 </div>

@@ -36,7 +36,7 @@
     line-height: 1.5;
   }
   .large {
-    padding: 1rem 1.5rem 0.875rem;
+    padding: 1rem 1.5rem 0.9375rem;
   }
   .large h2 {
     font-size: var(--text-h5);

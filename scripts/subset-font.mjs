@@ -4,9 +4,10 @@
  *   npm run font:subset   文案新增用字後重新產生（會從 google/fonts 下載原始字型）
  *   npm run font:check    只檢查有沒有漏字，不需要網路
  *
- * 字型分成三份，依 dist 裡各頁的用字決定：首頁用到的字（home.txt）、至少四頁用到的字（common.txt）
- * 和其餘的字。後兩份用 unicode-range 標示，畫面上真的出現才下載。每份再依 WEIGHTS 分開，
- * 因為可變字型在排版時要另外計算字形，手機上慢很多。
+ * 字型依 dist 裡各頁的用字分成四份：首頁用到的字（home.txt）、至少四頁用到的字（common.txt）、
+ * 購物車與結帳等介面頁才有的字（interface.txt），和其餘的字。後三份用 unicode-range 標示，
+ * 畫面上真的出現才下載。介面頁常常只差一兩個字，單獨一小份就不必下載其餘那一大份。
+ * 每份再依 WEIGHTS 分開，因為可變字型在排版時要另外計算字形，手機上慢很多。
  *
  * 設計稿的「，。、」落在字框左下角，是日文版字形的位置，所以標點另外取自 Noto Sans JP。
  */
@@ -17,8 +18,11 @@ const output = new URL("assets/fonts/", source);
 const manifest = new URL("characters.txt", output);
 const homeManifest = new URL("home.txt", output);
 const commonManifest = new URL("common.txt", output);
+const interfaceManifest = new URL("interface.txt", output);
 const dist = new URL("../dist/", import.meta.url);
 const COMMON_PAGES = 4;
+/** 內文為主的頁面，其他都算介面頁 */
+const contentPages = /^(?:courses|teachers|category)\/.+\/|^(?:privacy|terms|faq|ui-kit|partials)\//;
 /** 全站只用到這兩種字重 */
 const WEIGHTS = [400, 600];
 const styles = new URL("styles/noto-sans-tc.css", source);
@@ -41,22 +45,31 @@ async function collect(directory, found = new Set()) {
   return found;
 }
 
-/** 首頁用字與共用字。還沒建置過時，沿用上次的結果。 */
+/** 首頁、共用與介面頁的用字。還沒建置過時，沿用上次的結果。 */
 async function groupCharacters() {
   const read = async (location) => new Set((await readFile(location, "utf8")).match(pattern));
   let pages;
   try {
     pages = (await readdir(dist, { recursive: true })).filter((path) => path.endsWith(".html"));
   } catch {
-    return { home: await read(homeManifest), common: await read(commonManifest) };
+    return {
+      home: await read(homeManifest),
+      common: await read(commonManifest),
+      interface: await read(interfaceManifest),
+    };
   }
   const home = await read(new URL("index.html", dist));
   const counts = new Map();
-  for (const path of pages)
-    for (const character of await read(new URL(path.replaceAll("\\", "/"), dist)))
+  const interfaces = new Set();
+  for (const page of pages) {
+    const path = page.replaceAll("\\", "/");
+    for (const character of await read(new URL(path, dist))) {
       counts.set(character, (counts.get(character) ?? 0) + 1);
+      if (!contentPages.test(path)) interfaces.add(character);
+    }
+  }
   const common = new Set([...counts.keys()].filter((key) => counts.get(key) >= COMMON_PAGES));
-  return { home, common };
+  return { home, common, interface: interfaces };
 }
 
 /** 後面的 @font-face 優先，所以首頁那一份不用列出範圍。 */
@@ -119,13 +132,17 @@ if (process.argv.includes("--check")) {
   const characters = [...used].sort().join("");
   const groups = await groupCharacters();
   const pick = (test) => [...characters].filter(test).join("");
-  const home = pick((item) => groups.home.has(item));
-  const common = pick((item) => !groups.home.has(item) && groups.common.has(item));
-  const rest = pick((item) => !groups.home.has(item) && !groups.common.has(item));
+  // 每個字只放進第一個符合的那一份
+  const names = ["home", "common", "interface"];
+  const groupOf = (item) => names.find((name) => groups[name].has(item)) ?? "rest";
+  const [home, common, ui, rest] = [...names, "rest"].map((name) =>
+    pick((item) => groupOf(item) === name),
+  );
   await Promise.all([
     ...WEIGHTS.flatMap((weight) => [
       build("NotoSansTC.ttf", home + "NT$0123456789,./ ", `noto-sans-tc-home-${weight}.woff2`, weight),
       build("NotoSansTC.ttf", common, `noto-sans-tc-common-${weight}.woff2`, weight),
+      build("NotoSansTC.ttf", ui, `noto-sans-tc-interface-${weight}.woff2`, weight),
       build("NotoSansTC.ttf", rest, `noto-sans-tc-rest-${weight}.woff2`, weight),
     ]),
     build("NotoSansJP.ttf", punctuation, "punctuation.woff2", { min: 400, max: 700, default: 400 }),
@@ -133,8 +150,9 @@ if (process.argv.includes("--check")) {
   await writeFile(manifest, characters);
   await writeFile(homeManifest, home);
   await writeFile(commonManifest, common);
+  await writeFile(interfaceManifest, ui);
   await writeFile(
     styles,
-    `/* 由 npm run font:subset 產生，請勿手動修改。 */\n${fontFaces("home")}${fontFaces("common", common)}${fontFaces("rest", rest)}`,
+    `/* 由 npm run font:subset 產生，請勿手動修改。 */\n${fontFaces("home")}${fontFaces("common", common)}${fontFaces("interface", ui)}${fontFaces("rest", rest)}`,
   );
 }

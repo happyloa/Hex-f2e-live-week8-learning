@@ -16,7 +16,7 @@
 </script>
 
 <Panel id="invoice-title" title="發票選項" large class="max-lg:-mt-px">
-  <div class="px-6 py-4">
+  <div class="px-6 pt-4 pb-3.75 lg:pb-4">
     <button type="button" class="btn btn-outline" onclick={fillLastInvoice}>帶入上次結帳資料</button>
     <div class="mt-6 grid grid-cols-1 gap-x-4 gap-y-6 lg:grid-cols-2">
       <TextField

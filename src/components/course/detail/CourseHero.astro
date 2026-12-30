@@ -21,7 +21,7 @@ const { course, content, cover, coverSmall } = Astro.props;
 const category = getCategory(course.category);
 ---
 
-<section class="pt-6 pb-10 max-lg:bg-linear-to-b max-lg:from-white max-lg:from-50% max-lg:to-[#e6f5ff] lg:pt-20 lg:pb-0">
+<section class="pt-6 pb-10 max-lg:bg-linear-to-b max-lg:from-white max-lg:from-68% max-lg:to-[#e6f5ff] lg:pt-20 lg:pb-0">
   <div class="shell"><Breadcrumb
     items={[
       { label: "所有課程", href: paths.courses },
@@ -29,14 +29,14 @@ const category = getCategory(course.category);
       { label: content.topic, href: paths.topic(category.id, content.topic) },
     ]}
   />
-  <div class="mt-5.75 grid gap-6 lg:mt-12 lg:grid-cols-[46.625rem_1fr] max-xl:lg:grid-cols-2">
+  <div class="mt-5.75 grid gap-6 lg:mt-12 lg:pb-px lg:grid-cols-[46.625rem_1fr] max-xl:lg:grid-cols-2">
     <ArtPicture
       src={cover}
       size={{ widths: [480, 746, 1492], sizes: "(min-width: 80rem) 746px, (min-width: 64rem) 50vw, 94vw" }}
       small={{ src: coverSmall, media: "(width < 30rem)", widths: [351, 612], sizes: "94vw" }}
       loading="eager"
       fetchpriority="high"
-      class="h-105 w-full rounded-tile object-cover max-lg:object-[54%_center]"
+      class="h-105 w-full rounded-tile object-cover lg:h-104.75 lg:rounded-card max-lg:object-[54%_center]"
     />
     <div class="flex flex-col">
       <ul class="flex flex-wrap gap-2">
@@ -47,7 +47,7 @@ const category = getCategory(course.category);
       <p class="mt-2 text-body2 lg:mt-4 lg:text-body">
         <b class="font-semibold text-black">{formatNumber(course.students)} 人</b> 已註冊
       </p>
-      <div class="mt-auto flex gap-2 pt-6 lg:mb-px max-lg:*:grow">
+      <div class="mt-auto flex gap-2 pt-6 max-lg:*:grow">
         <button type="button" class="btn btn-outline min-h-12 px-3.75" data-favorite={course.slug} aria-pressed="false">
           <Icon name="bookmark" class="size-6" /><span data-favorite-label>收藏課程</span>
         </button>

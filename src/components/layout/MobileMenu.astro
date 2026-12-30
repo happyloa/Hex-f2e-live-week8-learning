@@ -23,7 +23,7 @@ const row =
     </button>
   </div>
 
-  <div class="member-only grid shrink-0 grid-cols-2 border-b border-neutral-40 text-center text-neutral-60" role="tablist">
+  <div class="member-only grid shrink-0 grid-cols-2 [--tab-end:0.9375rem] [--tab-start:1.0625rem] border-b border-neutral-40 text-center text-neutral-60" role="tablist">
     <button type="button" class="tab" role="tab" aria-selected="true" aria-controls="menu-tab-explore">探索</button>
     <button type="button" class="tab" role="tab" aria-selected="false" aria-controls="menu-tab-member">我的會員</button>
   </div>
@@ -43,7 +43,7 @@ const row =
     {
       categories.map((category) => (
         <div data-submenu-panel={category.id} hidden>
-          <div class="relative mb-1.75 border-b border-neutral-40">
+          <div class="relative mb-1.5 border-b border-neutral-40">
             <a href={paths.category(category.id)} class="flex h-12 items-center justify-center rounded-lg hover:bg-primary-10">
               所有{category.name}
             </a>
@@ -68,7 +68,7 @@ const row =
 
   <div id="menu-tab-member" class="scroll-area grow px-6 pt-4 pb-4" hidden>
     <a href={paths.account} class="flex items-center gap-2 border-b border-neutral-40 pb-3.75">
-      <Avatar id="member" size={44} />
+      <Avatar id="member" size={44} class="relative -top-px" />
       <span class="min-w-0">
         <b data-member-name class="block truncate leading-normal font-semibold text-black">Jessica</b>
         <span class="block text-body2 text-neutral-60">學習初心者</span>
@@ -90,7 +90,7 @@ const row =
     }
   </div>
 
-  <div class="shrink-0 border-t border-neutral-40 px-6 py-3">
+  <div class="shrink-0 border-t border-neutral-40 px-6 pt-2.75 pb-3">
     <a href={paths.login} class="guest-only btn btn-primary w-full">登入 / 註冊</a>
     <button type="button" data-logout class={`member-only ${row} !justify-start gap-2`}>
       <Icon name="logout" class="size-6 text-neutral-60" />登出

@@ -40,7 +40,7 @@ const row = courses.slice(0, 12);
   <div data-discovery>
     <section class="shell pt-10.25" aria-label="推薦課程" data-highlights>
       <h2 class="sr-only">推薦課程</h2>
-      <div class="flex gap-2 border-b border-neutral-40 max-lg:-mx-3 max-lg:gap-6 max-lg:px-3" role="group" aria-label="推薦方式">
+      <div class="flex gap-2 [--tab-end:0.875rem] border-b border-neutral-40 max-lg:-mx-3 max-lg:gap-6 max-lg:px-3" role="group" aria-label="推薦方式">
         {
           highlights.map(({ id, label: text }, index) => (
             <button type="button" class="tab max-lg:px-0 lg:mr-2" data-highlight={id} aria-current={index === 0 ? "true" : undefined}>
@@ -49,15 +49,15 @@ const row = courses.slice(0, 12);
           ))
         }
       </div>
-      <div class="pt-9.5 lg:pt-19.5">
+      <div class="pt-10 lg:pt-20">
         <CourseRow courses={row} label="推薦課程" priority />
       </div>
     </section>
 
-    <section class="shell pb-9.75 max-lg:-mt-2 lg:pt-6.25 lg:pb-19.75" aria-labelledby="topics-title" data-carousel="page">
+    <section class="shell pb-10 max-lg:-mt-2 lg:pt-6.25 lg:pb-19.75" aria-labelledby="topics-title" data-carousel="page">
       <div class="flex items-center justify-between">
-        <h2 id="topics-title" class="text-h6 lg:text-h3">熱門主題</h2>
-        <div class="flex mr-2 gap-7 text-primary">
+        <h2 id="topics-title" class="text-h6 max-lg:pl-px lg:text-h3">熱門主題</h2>
+        <div class="flex mr-2.25 gap-7 lg:mr-2 text-primary">
           <button type="button" data-prev aria-label="上一組主題" class="disabled:text-neutral-60">
             <Icon name="arrow-left" />
           </button>
@@ -66,13 +66,13 @@ const row = courses.slice(0, 12);
           </button>
         </div>
       </div>
-      <ul class="scroll-row mt-12.25 gap-4 max-lg:-mx-3 max-lg:px-3 max-lg:scroll-px-3 lg:mt-10.5 lg:gap-6" data-track aria-label="熱門主題">
+      <ul class="scroll-row mt-12 gap-4 max-lg:-mx-3 max-lg:px-3.25 max-lg:scroll-px-3.25 lg:mt-10.5 lg:gap-6" data-track aria-label="熱門主題">
         {
           popular.map(({ name, count, href }) => (
             <li>
               <a
                 href={href}
-                class="grid h-26 w-49 place-content-center gap-2 rounded-lg pb-0.5 border border-neutral-40 bg-white text-center transition-colors hover:border-primary-40 hover:bg-primary-10"
+                class="grid h-26 w-49 place-content-center gap-2 rounded-lg border lg:pb-0.5 border-neutral-40 bg-white text-center transition-colors hover:border-primary-40 hover:bg-primary-10"
               >
                 <b class="text-h6 font-semibold text-black">{name}</b>
                 {formatNumber(count)} 個課程
@@ -95,7 +95,7 @@ const row = courses.slice(0, 12);
   </div>
 
   <CourseResults courses={courses} label={label} />
-  <div class="defer-layout defer-layout-lg [--height:46.625rem] [--height-lg:40.5rem] py-20 lg:pt-50 lg:pb-30"><CategoryPanel /></div>
+  <div class="defer-layout defer-layout-lg [--height:46.625rem] [--height-lg:40.5rem] py-20 lg:pt-[calc(12.5rem-0.38px)] lg:pb-30"><CategoryPanel /></div>
 </Site>
 
 <script>

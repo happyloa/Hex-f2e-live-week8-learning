@@ -49,7 +49,7 @@ const stats = [
           stats.map(({ label, value, key }) => (
             <div class="text-center">
               <dt class="max-lg:text-body2">{label}</dt>
-              <dd class="mt-1 text-h1 lg:mt-1 leading-[1.2] font-semibold text-black" data-total={key}>
+              <dd class="mt-1 text-h1 lg:mt-1 leading-[1.2] font-semibold text-black max-lg:relative max-lg:-top-px max-lg:pl-0.5" data-total={key}>
                 {value}
               </dd>
             </div>

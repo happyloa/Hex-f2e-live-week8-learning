@@ -94,7 +94,7 @@
       </ul>
     </section>
   {:else}
-    <section class="grid content-start justify-items-center bg-white px-6 py-27 text-center max-lg:mb-2 lg:h-124.5 lg:rounded-card lg:pt-27 lg:pb-0">
+    <section class="grid content-start justify-items-center bg-white px-6 pt-27.25 pb-26.75 text-center max-lg:mb-2 lg:h-124.5 lg:rounded-card lg:pt-27 lg:pb-0">
       <img src={emptyImage} alt="" width="150" height="155" />
       <p class="mt-6 font-semibold">購物車還沒有商品，立即逛逛！</p>
       <a href={paths.home} class="btn btn-primary mt-6 w-56">前往首頁</a>
