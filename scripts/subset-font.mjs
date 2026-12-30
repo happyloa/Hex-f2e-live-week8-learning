@@ -118,7 +118,7 @@ if (process.argv.includes("--check")) {
   const common = pick((item) => !groups.home.has(item) && groups.common.has(item));
   const rest = pick((item) => !groups.home.has(item) && !groups.common.has(item));
   await Promise.all([
-    build("NotoSansTC.ttf", home + "NT$0123456789,. ", "noto-sans-tc-home.woff2"),
+    build("NotoSansTC.ttf", home + "NT$0123456789,./ ", "noto-sans-tc-home.woff2"),
     build("NotoSansTC.ttf", common, "noto-sans-tc-common.woff2"),
     build("NotoSansTC.ttf", rest, "noto-sans-tc-rest.woff2"),
     build("NotoSansJP.ttf", punctuation, "punctuation.woff2"),

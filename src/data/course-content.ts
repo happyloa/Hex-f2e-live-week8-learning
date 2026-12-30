@@ -27,6 +27,8 @@ export interface Question {
   id: string;
   author: string;
   avatar?: string;
+  /** 設計稿的手機版有一位學員的頭像比較大 */
+  largeAvatar?: boolean;
   date: string;
   text: string;
   reply?: { author: string; date: string; text: string };
@@ -152,6 +154,7 @@ const htmlCssWebsite: CourseContent = {
       id: "tim",
       author: "Tim",
       avatar: "tim",
+      largeAvatar: true,
       date: "2024-01-30",
       text: "助教你好，我本身是一位插畫家，想轉往數位的方向發展。目前想做兩種網站，一個是類似這種的簡易landing page，用來介紹我的插畫品牌以及作品或故事等等：https://glory.taipei/#articleSection1\n另一個是數位繪本的形式，像是這個網站，可以利用滑鼠的點擊、拖曳、hold等功能跟網頁做互動：\nhttps://2019.makemepulse.com/\n請問這堂課學完試可以製作這兩種網頁的嗎？",
       reply: {

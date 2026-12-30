@@ -12,7 +12,7 @@ const { items, class: className = "text-body2 [--gap:0.755rem] lg:text-body lg:[
     {
       items.map(({ label, href }, index) => (
         <li class="flex items-center gap-[var(--gap,0.7rem)]">
-          {index > 0 && <span class="text-neutral-60" aria-hidden="true">/</span>}
+          {index > 0 && <span class="-translate-y-[0.22em] lg:-translate-y-[0.15em] pr-[0.1em] font-price text-neutral-60" aria-hidden="true">/</span>}
           {href ? (
             <a href={href} class="transition-colors hover:text-primary">{label}</a>
           ) : (

@@ -145,6 +145,15 @@
   }
 }
 
+/* 同上，用在桌機，高度寫在 --height-lg。 */
+@utility defer-layout-lg {
+  @media (width >= 64rem) {
+    content-visibility: auto;
+    contain-intrinsic-block-size: auto var(--height-lg);
+    overflow-clip-margin: 1rem;
+  }
+}
+
 @utility scroll-area {
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -342,7 +351,8 @@ dialog:not([open])::backdrop {
 }
 
 /* 回訪者的購物車等資料存在瀏覽器裡，元件讀到資料前先不顯示預設內容。 */
-html[data-returning] astro-island[ssr] {
+html[data-returning] astro-island[ssr]:not([client="visible"]),
+html[data-returning] astro-island[ssr] [data-personal] {
   visibility: hidden;
 }
 

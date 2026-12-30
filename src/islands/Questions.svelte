@@ -71,7 +71,7 @@
 {/snippet}
 
 <div class="grid gap-4 lg:w-205" bind:this={list} style="scroll-margin-top:6rem">
-  <section class="question ask" aria-label="提出問題">
+  <section class="question ask" aria-label="提出問題" data-personal>
     {#if current.current}
       {@render avatar(current.current.name, memberAvatar)}
       <b class="self-center font-semibold text-black lg:self-start">{current.current.name}</b>
@@ -109,7 +109,7 @@
   </section>
 
   {#each visible as question (question.id)}
-    <article class="question">
+    <article class={["question", "largeAvatar" in question && "large"]}>
       {@render avatar(question.author, question.avatar)}
       <header class="self-center lg:self-start">
         <h3 class="text-body leading-normal">{question.author}</h3>
@@ -151,6 +151,13 @@
   .ask :global(.avatar) {
     width: 2rem;
     height: 2rem;
+  }
+  .large :global(.avatar) {
+    width: 3.75rem;
+    height: 3.75rem;
+  }
+  .large header time {
+    margin-top: 0.25rem;
   }
   .body {
     grid-column: 1 / -1;

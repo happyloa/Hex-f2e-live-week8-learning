@@ -91,12 +91,12 @@ const teacher = getTeacher(course.teacher);
         <b
           class:list={[
             "block font-price leading-normal font-semibold text-primary",
-            compact ? "max-lg:font-sans max-lg:text-body lg:text-h6" : "text-h6",
+            compact ? "max-lg:translate-y-px max-lg:font-sans max-lg:text-body lg:text-h6" : "text-h6 max-lg:tracking-[0.01em]",
           ]}
         >
           {formatPrice(course.price)}
         </b>
-        <s class:list={["block font-price text-body2 text-neutral-60", compact && "max-lg:font-sans max-lg:text-tiny max-lg:leading-[1.3125rem]"]}>
+        <s class:list={["block font-price text-body2 text-neutral-60 max-lg:tracking-normal", compact && "max-lg:text-tiny max-lg:leading-[1.3125rem]"]}>
           {formatPrice(course.original)}
         </s>
       </span>

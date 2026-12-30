@@ -11,7 +11,7 @@ function setup(root: HTMLElement) {
   const dots = root.querySelector<HTMLElement>("[data-dots]");
 
   const items = () =>
-    [...track.children].filter((item) => !(item as HTMLElement).hidden) as HTMLElement[];
+    [...track.children].filter((item) => (item as HTMLElement).offsetWidth) as HTMLElement[];
   const range = () => track.scrollWidth - track.clientWidth;
 
   const move = (direction: number) => {

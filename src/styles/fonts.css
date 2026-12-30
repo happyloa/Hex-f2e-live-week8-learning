@@ -21,6 +21,16 @@
   line-gap-override: 0%;
 }
 
+/* 只有一個圓點，密碼欄用。瀏覽器預設的圓點比設計稿小很多。 */
+@font-face {
+  font-family: "Learning Password";
+  src: url("../assets/fonts/password.woff2") format("woff2");
+  font-display: block;
+  ascent-override: 110.5%;
+  descent-override: 36.5%;
+  line-gap-override: 0%;
+}
+
 /* 標點同樣由 npm run font:subset 產生 */
 @font-face {
   font-family: "Learning Punctuation";

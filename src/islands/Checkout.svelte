@@ -196,7 +196,7 @@
                       />
                       <TextField
                         label="信用卡有限期限"
-                        placeholder="MM / YY"
+                        placeholder="ＭＭ / YY"
                         inputmode="numeric"
                         autocomplete="off"
                         bind:value={() => card.expiry, (value) => (card.expiry = formatExpiry(value))}

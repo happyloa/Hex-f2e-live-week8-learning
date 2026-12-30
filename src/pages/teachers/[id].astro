@@ -24,12 +24,12 @@ interface Props {
 const { teacher } = Astro.props;
 const portrait = teacherPortrait(teacher.id);
 const isSchool = teacher.id === "hexschool";
-// 設計稿的六角學院頁列出這四堂課。
+// 設計稿的六角學院頁只列出這四堂課。
 const list = isSchool
-  ? [...pickCourses(...featuredSlugs), ...courses.filter((course) => course.teacher === teacher.id)]
+  ? pickCourses(...featuredSlugs)
   : courses.filter((course) => course.teacher === teacher.id);
 const stats = [
-  { value: String(isSchool ? 4 : list.length), label: "堂課" },
+  { value: String(list.length), label: "堂課" },
   { value: isSchool ? "8463" : formatNumber(teacher.favorites), label: "收藏數" },
   { value: formatNumber(teacher.students), label: "個學生" },
 ];

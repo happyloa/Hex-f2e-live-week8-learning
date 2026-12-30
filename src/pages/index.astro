@@ -16,6 +16,7 @@ import { getTeacher } from "@/data/teachers";
 import Site from "@/layouts/Site.astro";
 import { paths } from "@/lib/paths";
 
+// 設計稿的手機版從第二堂開始，第一堂只在桌機顯示。
 const hotCourses = pickCourses(
   "creative-writing",
   ...featuredSlugs,
@@ -31,7 +32,7 @@ const topTeachers = ["mr-robert", "kelly-beck", "k-lee"].map(getTeacher);
 
   <section
     aria-labelledby="funding-title"
-    class="defer-layout [--height:52.375rem] relative overflow-x-clip pt-20.25 pb-20 lg:pt-48 lg:pb-30"
+    class="defer-layout defer-layout-lg [--height:52.375rem] [--height-lg:63rem] relative overflow-x-clip pt-20.25 pb-20 lg:pt-48 lg:pb-30"
     data-funding
   >
     <Clover
@@ -69,7 +70,7 @@ const topTeachers = ["mr-robert", "kelly-beck", "k-lee"].map(getTeacher);
 
   <section
     aria-labelledby="hot-title"
-    class="defer-layout [--height:42.5rem] relative isolate overflow-x-clip bg-linear-to-b from-[#eff5ff] to-white pt-19 pb-6 lg:pt-30 lg:pb-16"
+    class="defer-layout defer-layout-lg [--height:42.5rem] [--height-lg:39.0375rem] relative isolate overflow-x-clip bg-linear-to-b from-[#eff5ff] to-white pt-19 pb-6 lg:pt-30 lg:pb-16"
   >
     <Image
       src={flowerLine}
@@ -83,16 +84,17 @@ const topTeachers = ["mr-robert", "kelly-beck", "k-lee"].map(getTeacher);
         看看大家<br class="lg:hidden" />都買了什麼
       </HeadingWithFlower>
       <div class="mt-6 lg:mt-10">
-        <CourseRow courses={hotCourses} label="熱銷課程" bleed />
+        <CourseRow courses={hotCourses} label="熱銷課程" bleed desktopOnly="creative-writing" />
       </div>
     </div>
   </section>
 
-  <div class="defer-layout [--height:46.625rem] mt-10 lg:mt-30"><CategoryPanel /></div>
+  {/* 延後排版的區塊會從整數 px 開始畫。上一區的高度有小數，改放進 padding，桌機的文字才不會低 1px。 */}
+  <div class="defer-layout defer-layout-lg [--height:46.625rem] [--height-lg:40.5rem] mt-10 lg:mt-[calc(7.5rem-0.58px)] lg:pt-[0.58px] lg:pb-[0.42px]"><CategoryPanel /></div>
 
   <section
     aria-labelledby="teacher-title"
-    class="defer-layout [--height:53.5625rem] relative isolate overflow-x-clip pt-29 pb-29.75 lg:pt-60 lg:pb-50.5"
+    class="defer-layout defer-layout-lg [--height:53.5625rem] [--height-lg:46.725rem] relative isolate overflow-x-clip pt-29 pb-29.75 lg:pt-[calc(15rem-0.42px)] lg:pb-50.5"
   >
     <Image
       src={line}

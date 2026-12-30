@@ -60,7 +60,7 @@ const questions = await Promise.all(
 
 /** 手機版各區塊的高度（rem），排版前先保留。設計稿那堂課的內容比較長。 */
 const heights = isDesign
-  ? { units: 112.5, teacher: 27.9375, questions: 115.4375 }
+  ? { units: 112.5, teacher: 27.9375, questions: 116.4375 }
   : { units: 44, teacher: 25.5, questions: 50.6875 };
 
 const tabs = [
@@ -191,7 +191,7 @@ const related = courses
                       class:list={[
                         "w-full lg:object-cover",
                         // 設計稿手機版的路徑圖和按鈕都偏右 3.5px
-                        image.name === "path" && "max-lg:translate-x-[3.5px]",
+                        image.name === "path" ? "max-lg:translate-x-[3.5px]" : "max-md:w-[calc(100%+3px)] max-md:max-w-none",
                         image.name === "path" ? "mb-7 lg:mb-8 lg:h-150" : "mb-6 lg:mb-12 lg:h-42",
                       ]}
                     />
