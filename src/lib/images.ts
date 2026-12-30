@@ -24,6 +24,9 @@ const portraits = byName(
 const brand = byName(
   import.meta.glob("@/assets/images/brand/*.png", { eager: true }),
 );
+const details = byName(
+  import.meta.glob("@/assets/images/course-detail/*.png", { eager: true }),
+);
 
 const find = (images: Record<string, ImageMetadata>, name: string) => {
   const image = images[name];
@@ -33,6 +36,8 @@ const find = (images: Record<string, ImageMetadata>, name: string) => {
 
 export const courseImage = (name: string) => find(courseImages, name);
 export const brandImage = (name: string) => find(brand, name);
+/** 課程介紹頁的圖片，手機另有 -sm 版本。 */
+export const courseDetailImage = (name: string) => find(details, name);
 /** 講師頭像：沒有小頭像的講師改用照片，六角學院用標誌。 */
 export const teacherAvatar = (id: string) =>
   id === "hexschool" ? find(brand, "hexschool") : (avatars[id] ?? find(portraits, id));

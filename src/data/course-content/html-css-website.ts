@@ -1,75 +1,9 @@
-import type { Course } from "./courses";
-import { getCategory } from "./categories";
-
-export interface Unit {
-  title: string;
-  duration: string;
-  kind: "video" | "homework";
-  trial?: boolean;
-}
-
-export interface Chapter {
-  title: string;
-  /** 顯示在右側的單元數與時長 */
-  count: number;
-  length: string;
-  units: Unit[];
-}
-
-export interface IntroBlock {
-  /** src/assets/images/course-detail 的檔名；手機另有 -sm 版本 */
-  image?: { name: string; alt: string };
-  heading: string;
-  text: string;
-}
-
-export interface Question {
-  id: string;
-  author: string;
-  avatar?: string;
-  /** 設計稿的手機版有一位學員的頭像比較大 */
-  largeAvatar?: boolean;
-  date: string;
-  text: string;
-  reply?: { author: string; date: string; text: string };
-}
-
-export interface CourseContent {
-  topic: string;
-  tags: string[];
-  cover?: string;
-  stats: { duration: string; units: string; ranking: string };
-  intro: IntroBlock[];
-  chapters: Chapter[];
-  totals: string;
-  questions: Question[];
-}
-
-const clock = (seconds: number) =>
-  `${String(Math.floor(seconds / 60)).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`;
-
-/** 依章節時長平均分配每一節的長度，最後一節當作章節作業。 */
-function buildUnits(count: number, minutes: number): Unit[] {
-  const seconds = Math.max(10, Math.round((minutes * 60) / count));
-  return Array.from({ length: count }, (_, index) => {
-    const homework = count > 4 && index === count - 1;
-    return {
-      title: homework ? "章節作業" : `第 ${index + 1} 節`,
-      duration: clock(seconds + ((index * 7) % 11) - 5),
-      kind: homework ? "homework" : "video",
-    };
-  });
-}
-
-const chapter = (title: string, count: number, minutes: number, length?: string): Chapter => ({
-  title,
-  count,
-  length: length ?? `${minutes} 分鐘`,
-  units: buildUnits(count, minutes),
-});
+import { getTeacher } from "../teachers";
+import { chapter } from "./chapters";
+import type { CourseContent } from "./types";
 
 /** 設計稿的課程：使用 HTML、CSS 開發一個網站 */
-const htmlCssWebsite: CourseContent = {
+export const htmlCssWebsite: CourseContent = {
   topic: "網頁前端",
   tags: ["程式開發", "小白友善", "網站設計"],
   cover: "cover",
@@ -208,72 +142,14 @@ const htmlCssWebsite: CourseContent = {
       },
     },
   ],
+  teacher: {
+    headline: "高雄最大線上程式開發學習單位",
+    about: "打破線上課程售後不理，我們在線上等你！帶你學到會的線上課程。",
+    // 設計稿在這一頁的名稱後面沒有空格
+    bio: getTeacher("hexschool").bio.map((text) => text.replace("六角學院 是", "六角學院是")),
+    stats: ["2 堂課程", "1,567 個學生", "1,034 則評論"],
+  },
+  collapsedIntro: true,
+  showRelated: false,
+  heights: { units: 112.5, teacher: 27.9375, questions: 116.4375 },
 };
-
-/** 其他課程依課程資料產生介紹、章節與問答。 */
-function createContent(course: Course): CourseContent {
-  const [topic = getCategory(course.category).label] = course.topics;
-  const plan: [string, number, number][] = [
-    ["課前說明", 3, 0.04],
-    [`認識${topic}`, 6, 0.18],
-    ["基礎觀念與練習", 8, 0.26],
-    ["常見情境實作", 9, 0.28],
-    ["完成你的作品", 6, 0.18],
-    ["檢查、分享與下一步", 4, 0.06],
-  ];
-  const chapters = plan.map(([title, count, ratio]) =>
-    chapter(title, count, Math.round(course.minutes * ratio)),
-  );
-  chapters[0]!.units[0] = { title: "課程說明", duration: "01:30", kind: "video", trial: true };
-  const units = plan.reduce((sum, [, count]) => sum + count, 0);
-
-  return {
-    topic,
-    tags: [course.badge ?? getCategory(course.category).label, "小白友善", topic],
-    stats: {
-      duration: `${Math.floor(course.minutes / 60)} 時 ${course.minutes % 60} 分`,
-      units: `${units} 個單元，5 個課後學習作業`,
-      ranking: `${topic}課程`,
-    },
-    intro: [
-      { heading: "這堂課會帶你完成什麼？", text: course.summary },
-      {
-        heading: "課程怎麼進行？",
-        text: `內容分成 ${plan.length} 章，每段影片約 5 到 15 分鐘。先看示範，再用附上的素材自己做一次，章節最後的作業可以貼到討論區交流。`,
-      },
-      {
-        heading: "適合誰？",
-        text: `想從頭認識${topic}，或自學時遇到瓶頸、想把觀念整理一遍的人。不需要相關經驗，準備好一台可以上網的電腦就能開始。`,
-      },
-    ],
-    totals: `${plan.length} 章 ${units} 單元｜總時長 ${course.minutes} 分鐘`,
-    chapters,
-    questions: [
-      {
-        id: "access",
-        author: "Wei",
-        date: "2023-12-18",
-        text: "請問課程影片可以重複觀看嗎？有沒有觀看期限？",
-        reply: {
-          author: "",
-          date: "2023-12-19",
-          text: "購買後可以不限次數觀看，也沒有期限，可以依照自己的步調學習。",
-        },
-      },
-      {
-        id: "level",
-        author: "Momo",
-        date: "2023-12-10",
-        text: "我是第一次接觸這個主題，會不會太難？",
-        reply: {
-          author: "",
-          date: "2023-12-11",
-          text: "第一、二章會從最基本的觀念講起，照順序看就可以。遇到不懂的地方歡迎在討論區發問。",
-        },
-      },
-    ],
-  };
-}
-
-export const getCourseContent = (course: Course): CourseContent =>
-  course.slug === "html-css-website" ? htmlCssWebsite : createContent(course);

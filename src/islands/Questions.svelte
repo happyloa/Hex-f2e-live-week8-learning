@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { Question } from "@/data/course-content";
+  import type { CourseQuestion } from "@/data/course-content";
   import { live } from "@/lib/live.svelte";
   import { member, questions } from "@/lib/store";
   import { showToast } from "@/lib/toast";
@@ -8,7 +8,7 @@
   interface Props {
     course: string;
     /** 課程原有的問答，頭像已換成圖片網址 */
-    items: Question[];
+    items: CourseQuestion[];
     memberAvatar: string;
     loginUrl: string;
   }
@@ -162,21 +162,6 @@
   .body {
     grid-column: 1 / -1;
     min-width: 0;
-  }
-  .hint {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    font-size: var(--text-body2);
-  }
-  .hint::before {
-    width: 1rem;
-    height: 1rem;
-    flex-shrink: 0;
-    background: var(--color-primary);
-    content: "";
-    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-51 -51 102 102' stroke='%23000' stroke-width='29' stroke-linecap='round'%3E%3Cpath d='M0 0v-35M0 0l33.300-10.800M0 0l20.600 28.300M0 0l-20.600 28.300M0 0l-33.300-10.800'/%3E%3C/svg%3E")
-      center / contain no-repeat;
   }
   @media (width >= 64rem) {
     .question {

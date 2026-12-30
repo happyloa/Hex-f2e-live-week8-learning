@@ -1,0 +1,43 @@
+---
+import Avatar from "@/components/ui/Avatar.astro";
+import Icon from "@/components/ui/Icon.astro";
+import type { CourseContent } from "@/data/course-content";
+import type { Course } from "@/data/courses";
+import { getTeacher } from "@/data/teachers";
+import { formatNumber, formatRating } from "@/lib/format";
+
+interface Props {
+  course: Course;
+  content: CourseContent;
+}
+
+const { course, content } = Astro.props;
+const teacher = getTeacher(course.teacher);
+---
+
+<div class="mx-auto max-lg:mt-4 max-lg:w-[calc(100%-3rem)] lg:shell">
+  <dl
+    class="grid gap-12 rounded-card bg-white p-10 shadow-card lg:mt-23 lg:h-33.5 lg:grid-cols-4 lg:items-center lg:gap-0 lg:divide-x lg:divide-neutral-40 lg:px-6 lg:py-0 lg:*:grid lg:*:h-22.5 lg:*:content-center lg:*:px-6"
+  >
+    <div>
+      <dt class="flex items-center gap-1.5 font-semibold text-black lg:gap-1 lg:text-h6">
+        <Avatar id={teacher.id} size={20} class="ml-0.5" />{teacher.name}
+      </dt>
+      <dd class="mt-2 text-body2 lg:text-body">{content.teacher.headline}</dd>
+    </div>
+    <div>
+      <dt class="flex items-center gap-0.5 font-semibold text-black lg:gap-0.75 lg:text-h6">
+        <Icon name="star" class="-ml-0.5 size-5 text-star lg:-ml-px lg:size-5.5" />{formatRating(course.rating)}
+      </dt>
+      <dd class="mt-2 text-body2 lg:text-body">{formatNumber(course.reviews)} 條評論</dd>
+    </div>
+    <div>
+      <dt class="font-semibold text-black lg:text-h6">{content.stats.duration}</dt>
+      <dd class="mt-2 text-body2 lg:text-body">{content.stats.units}</dd>
+    </div>
+    <div class="lg:pb-0.5">
+      <dt class="tag w-fit">{content.stats.ranking}</dt>
+      <dd class="mt-2 text-body2 lg:text-body">{formatNumber(course.students)} 人已註冊</dd>
+    </div>
+  </dl>
+</div>

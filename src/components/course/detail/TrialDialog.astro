@@ -1,0 +1,31 @@
+---
+import type { ImageMetadata } from "astro";
+import { Image } from "astro:assets";
+import Icon from "@/components/ui/Icon.astro";
+import type { Course } from "@/data/courses";
+
+/** 課程的試看視窗 */
+interface Props {
+  course: Course;
+  cover: ImageMetadata;
+}
+
+const { course, cover } = Astro.props;
+---
+
+<dialog
+  id="trial"
+  data-dismissible
+  aria-labelledby="trial-title"
+  class="w-[min(100%-1.5rem,45rem)] rounded-card bg-white p-4 shadow-card lg:p-6"
+>
+  <div class="mb-4 flex items-center justify-between gap-4">
+    <h2 id="trial-title" class="text-h6">試看單元：課程說明</h2>
+    <button type="button" data-close-dialog aria-label="關閉" class="grid size-10 place-items-center rounded-lg hover:bg-neutral-10">
+      <Icon name="close" />
+    </button>
+  </div>
+  <Image src={cover} alt="" width={746} loading="lazy" class="aspect-video w-full rounded-lg object-cover" />
+  <p class="mt-4">{course.summary}</p>
+  <p class="mt-2 text-body2 text-neutral-60">這是切版練習，沒有附上實際的課程影片。</p>
+</dialog>

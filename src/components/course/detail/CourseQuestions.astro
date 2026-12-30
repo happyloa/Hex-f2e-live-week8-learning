@@ -1,0 +1,40 @@
+---
+import { getImage } from "astro:assets";
+import SectionTitle from "@/components/ui/SectionTitle.astro";
+import type { CourseContent } from "@/data/course-content";
+import type { Course } from "@/data/courses";
+import { getTeacher } from "@/data/teachers";
+import Questions from "@/islands/Questions.svelte";
+import { teacherAvatar } from "@/lib/images";
+import { paths } from "@/lib/paths";
+
+interface Props {
+  course: Course;
+  content: CourseContent;
+}
+
+const { course, content } = Astro.props;
+const teacher = getTeacher(course.teacher);
+const avatarUrl = async (name: string) =>
+  (await getImage({ src: teacherAvatar(name), width: 120, height: 120, fit: "cover", format: "webp" })).src;
+const questions = await Promise.all(
+  content.questions.map(async (question) => ({
+    ...question,
+    avatar: question.avatar && (await avatarUrl(question.avatar)),
+    reply: question.reply && { ...question.reply, author: question.reply.author || teacher.name },
+  })),
+);
+---
+
+<section id="questions" aria-labelledby="questions-title" class="course-section defer-layout" style={`--height:${content.heights.questions}rem`}>
+  <SectionTitle id="questions-title">購課前問答</SectionTitle>
+  <div class="mt-4 lg:mt-6">
+    <Questions
+      client:visible={{ rootMargin: "800px" }}
+      course={course.slug}
+      items={questions}
+      memberAvatar={await avatarUrl("jessica")}
+      loginUrl={`${paths.login}?next=${encodeURIComponent(paths.course(course.slug))}`}
+    />
+  </div>
+</section>

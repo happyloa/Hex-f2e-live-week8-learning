@@ -1,0 +1,39 @@
+---
+import Avatar from "@/components/ui/Avatar.astro";
+import Icon from "@/components/ui/Icon.astro";
+import SectionTitle from "@/components/ui/SectionTitle.astro";
+import type { CourseContent } from "@/data/course-content";
+import type { Teacher } from "@/data/teachers";
+import { paths } from "@/lib/paths";
+
+interface Props {
+  teacher: Teacher;
+  content: CourseContent;
+}
+
+const { teacher, content } = Astro.props;
+---
+
+<section id="teacher" aria-labelledby="teacher-title" class="course-section defer-layout" style={`--height:${content.heights.teacher}rem`}>
+  <SectionTitle id="teacher-title">關於講師</SectionTitle>
+  <div class="mt-4 rounded-card bg-white p-4 lg:mt-6.25 lg:p-8">
+    <div class="grid grid-cols-[auto_1fr] items-center gap-x-3 lg:items-start lg:gap-x-4">
+      <Avatar id={teacher.id} size={80} class={`max-lg:!size-14 lg:row-span-2 ${teacher.id === "hexschool" ? "max-lg:translate-x-0.5 lg:translate-y-[8.5px] lg:scale-90" : ""}`} />
+      <div>
+        <h3 class="text-body lg:text-h6">{teacher.name}</h3>
+        <p class="mt-2 text-body2 lg:text-body">
+          {content.teacher.about}
+        </p>
+      </div>
+      <ul class="mt-4 flex divide-x divide-neutral-40 text-body2 max-lg:col-span-2 lg:text-body">
+        {content.teacher.stats.map((item) => <li class="pr-2.75 pl-3 first:pl-0 lg:pr-3.75 lg:pl-4">{item}</li>)}
+      </ul>
+    </div>
+    <div class="mt-5.75 grid gap-4 border-t border-neutral-40 pt-6 text-body2 lg:mt-9.75 lg:pt-10 lg:text-body">
+      {content.teacher.bio.map((text) => <p>{text}</p>)}
+    </div>
+    <a href={paths.teacher(teacher.id)} class="link mt-6 ml-auto flex w-fit items-center gap-1 lg:mt-10">
+      了解更多講師履歷<Icon name="chevron-right" class="size-6" />
+    </a>
+  </div>
+</section>

@@ -1,0 +1,22 @@
+---
+import ChapterList from "@/components/course/ChapterList.astro";
+import SectionTitle from "@/components/ui/SectionTitle.astro";
+import type { CourseContent } from "@/data/course-content";
+
+interface Props {
+  content: CourseContent;
+}
+
+const { content } = Astro.props;
+---
+
+<section id="units" aria-labelledby="units-title" class="course-section defer-layout" style={`--height:${content.heights.units}rem`} data-units>
+  <div class="mb-4 flex items-center justify-between gap-4 lg:mb-6">
+    <div>
+      <SectionTitle id="units-title" compact>預計單元</SectionTitle>
+      <p class="mt-2 max-lg:text-body2">{content.totals}</p>
+    </div>
+    <button type="button" class="link font-semibold" data-expand-all>全部展開</button>
+  </div>
+  <ChapterList chapters={content.chapters} />
+</section>

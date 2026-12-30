@@ -62,3 +62,14 @@ const { slug, price, original, students, discount, funding } = course;
   </button>
   <button type="button" class="btn btn-primary max-[22.5rem]:px-4" data-buy={slug}>立即購買</button>
 </div>
+
+<style is:global>
+  @media (width >= 64rem) {
+    .purchase-card {
+      top: 15rem;
+    }
+    html[data-header-hidden] .purchase-card {
+      top: 6.125rem;
+    }
+  }
+</style>

@@ -74,7 +74,8 @@ export interface Order {
   payment: string;
 }
 
-export interface Question {
+/** 使用者在課程頁提出的問題 */
+export interface AskedQuestion {
   course: string;
   text: string;
   date: string;
@@ -115,7 +116,7 @@ export const orders = persisted<Order[]>("orders", [
     payment: "LINE Pay",
   },
 ]);
-export const questions = persisted<Question[]>("questions", []);
+export const questions = persisted<AskedQuestion[]>("questions", []);
 export const notificationsRead = persisted<string[]>("notifications", []);
 
 export function toggle(store: Store<string[]>, item: string): boolean {

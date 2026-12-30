@@ -5,7 +5,7 @@ import Icon from "./Icon.astro";
 interface Props {
   value: number;
   reviews: number;
-  class?: string;
+  class?: astroHTML.JSX.HTMLAttributes["class:list"];
 }
 
 const { value, reviews, class: className = "text-body2" } = Astro.props;

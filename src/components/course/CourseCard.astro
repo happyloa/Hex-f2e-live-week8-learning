@@ -19,6 +19,14 @@ interface Props {
 
 const { course, compact = false, priority = false } = Astro.props;
 const teacher = getTeacher(course.teacher);
+/** 卡片放不下人數和評分時，評分移到標籤那一行，人數才不會折行。人數有四位數以上時，卡片要更大才放得下。 */
+const ratingClass = [
+  "text-body2",
+  compact && "max-lg:@max-[14rem]:mt-1 max-lg:@max-[14rem]:self-start",
+  compact &&
+    course.students >= 1000 &&
+    "max-lg:@max-[16.25rem]:mt-1 max-lg:@max-[16.25rem]:self-start lg:@max-[18.25rem]:mt-1 lg:@max-[18.25rem]:self-start",
+];
 ---
 
 <article
@@ -63,7 +71,7 @@ const teacher = getTeacher(course.teacher);
       )
     }
   </div>
-  <div class:list={["flex grow flex-col", compact ? "min-w-0 max-lg:block lg:pt-4" : "pt-4"]}>
+  <div class:list={["flex grow flex-col", compact ? "@container min-w-0 max-lg:block lg:pt-4" : "pt-4"]}>
     <h3
       class:list={[
         "line-clamp-2",
@@ -107,11 +115,11 @@ const teacher = getTeacher(course.teacher);
         compact ? "max-lg:py-1.5 lg:p-4" : "p-4",
       ]}
     >
-      <span>
+      <span class:list={[compact && "min-w-0 whitespace-nowrap"]}>
         <span class="badge">{course.badge ?? getCategory(course.category).label}</span>
         <span class="mt-1 block">已有 {formatNumber(course.students)} 位同學加入</span>
       </span>
-      <Rating value={course.rating} reviews={course.reviews} />
+      <Rating value={course.rating} reviews={course.reviews} class={ratingClass} />
     </div>
   </div>
 </article>

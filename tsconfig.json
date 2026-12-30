@@ -1,6 +1,6 @@
 {
   "extends": "astro/tsconfigs/strict",
-  "include": [".astro/types.d.ts", "src/**/*", "worker/**/*"],
+  "include": [".astro/types.d.ts", "src/**/*", "worker/**/*", "tests/**/*", "playwright.config.ts"],
   "exclude": ["dist"],
   "compilerOptions": {
     "paths": { "@/*": ["./src/*"] }

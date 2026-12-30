@@ -1,0 +1,41 @@
+---
+const tabs = [
+  { id: "intro", label: "課程介紹" },
+  { id: "units", label: "預計單元" },
+  { id: "teacher", label: "關於講師" },
+  { id: "questions", label: "購課前問答" },
+];
+---
+
+<div data-tabs-sentinel class="h-6.25 lg:h-18.5"></div>
+<nav
+  aria-label="課程內容"
+  data-course-tabs
+  class="course-tabs sticky z-10 border-b border-neutral-40 bg-neutral-10 transition-[top,background-color] duration-300 data-stuck:bg-white"
+>
+  <ul class="shell flex gap-2 max-lg:justify-between lg:gap-4">
+    {
+      tabs.map(({ id, label }, index) => (
+        <li>
+          <a href={`#${id}`} class="tab max-lg:px-0" aria-current={index === 0 ? "true" : undefined}>
+            {label}
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</nav>
+
+<style is:global>
+  .course-tabs {
+    top: 4rem;
+  }
+  html[data-header-hidden] .course-tabs {
+    top: 0;
+  }
+  @media (width >= 64rem) {
+    .course-tabs {
+      top: 9rem;
+    }
+  }
+</style>

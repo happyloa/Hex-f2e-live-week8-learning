@@ -13,8 +13,8 @@ interface Props {
 
 const { courses, label } = Astro.props;
 const PAGE_SIZE = 16;
-/** 手機版排版前先保留的高度（rem）：標題 5.25、每堂課 14.5，超過一頁 20 堂時再加分頁 7.125。 */
-const height = 5.25 + Math.min(courses.length, 20) * 14.5 + (courses.length > 20 ? 7.125 : 0);
+/** 手機版排版前先保留的高度（rem）：標題 5.25、每堂課 14.5，超過一頁 20 堂時再加分頁 4.5。 */
+const height = 5.25 + Math.min(courses.length, 20) * 14.5 + (courses.length > 20 ? 4.5 : 0);
 const sorts = [
   { id: "new", label: "最新課程" },
   { id: "popular", label: "最高人氣" },

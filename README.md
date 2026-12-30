@@ -65,8 +65,19 @@ npm run dev
 | `npm run check` | 檢查型別 |
 | `npm run font:check` | 檢查字型檔是否包含網站用到的所有文字 |
 | `npm run build` | 建置到 `dist/` |
-| `npm run verify` | 依序檢查型別、字型和建置，GitHub Actions 也執行這個指令 |
+| `npm run verify` | 依序檢查型別、字型和建置 |
+| `npm test` | 用 Playwright 測試建置結果，需先建置，並安裝 Chrome |
 | `npm run preview` | 在本機預覽建置結果，需先建置 |
+
+GitHub Actions 會執行 `npm run verify` 和 `npm test`。Workers Builds 部署前只執行 `npm run verify`，不會等測試結果。
+
+### 流程測試
+
+`tests/` 涵蓋購買流程、登入與會員功能、課程列表、課程介紹、選單和輪播，分成桌機與手機兩組。測試時會在本機啟動 Worker，也可以用 `BASE_URL` 指定已部署的網址：
+
+```sh
+BASE_URL=https://hex-f2e-live-week8-learning.piafyoyo06.workers.dev npm test
+```
 
 ### 新增文字後更新字型
 
@@ -82,13 +93,14 @@ npm run font:subset
 | --- | --- |
 | `src/pages/` | 各路由的頁面 |
 | `src/layouts/` | 全站、登入註冊、會員中心與文章的版型 |
-| `src/components/` | Astro 元件，分為 `layout`、`home`、`course` 和 `ui` |
-| `src/islands/` | 需要在瀏覽器執行的 Svelte 元件 |
-| `src/data/` | 課程、講師、分類、常見問題與圖示的資料 |
+| `src/components/` | Astro 元件，分為 `layout`、`home`、`course` 和 `ui`。課程介紹頁的各區塊在 `course/detail/` |
+| `src/islands/` | 需要在瀏覽器執行的 Svelte 元件，結帳頁的在 `checkout/` |
+| `src/data/` | 課程、講師、分類、常見問題與圖示的資料。設計稿那堂課的內容在 `course-content/html-css-website.ts` |
 | `src/lib/` | 網址、金額格式、表單檢查與 localStorage 狀態 |
-| `src/scripts/` | 選單、輪播、列表篩選與進場動畫 |
+| `src/scripts/` | 選單、輪播、列表篩選與進場動畫，導覽列的在 `header/` |
 | `src/styles/` | 設計變數、字型與共用元件樣式 |
 | `src/assets/` | 課程素材與字型 |
+| `tests/` | Playwright 流程測試 |
 | `worker/index.ts` | 找不到檔案時回應 404 頁，並禁止快取 |
 | `public/_headers` | 靜態資源的快取設定 |
 
