@@ -110,8 +110,9 @@ const column = "scroll-area h-150 py-3 pl-3 [scrollbar-gutter:stable]";
                           </span>
                         </span>
                         <span class="mt-1.5 flex justify-between gap-2 text-body2">
-                          已有 {formatNumber(course.students)} 位同學加入
-                          <Rating value={course.rating} reviews={course.reviews} />
+                          <span class="whitespace-nowrap">已有 {formatNumber(course.students)} 位同學加入</span>
+                          {/* 人數多時放不下評價數 */}
+                          <Rating value={course.rating} reviews={course.students < 1000 ? course.reviews : undefined} />
                         </span>
                       </span>
                     </a>

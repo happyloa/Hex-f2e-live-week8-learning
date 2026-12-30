@@ -1,10 +1,10 @@
 ---
-import { Picture } from "astro:assets";
+import ArtPicture from "@/components/ui/ArtPicture.astro";
 import Avatar from "@/components/ui/Avatar.astro";
 import type { Course } from "@/data/courses";
 import { getTeacher } from "@/data/teachers";
 import { formatNumber, formatPrice } from "@/lib/format";
-import { courseImage } from "@/lib/images";
+import { courseImage, courseImageSmall } from "@/lib/images";
 import { paths } from "@/lib/paths";
 
 interface Props {
@@ -24,16 +24,16 @@ const backers = course.slug === "creative-writing" ? 521 : course.students;
   class="group relative flex h-full flex-col rounded-card bg-white shadow-card transition-transform duration-300 ease-out lg:hover:-translate-y-1"
 >
   <div class="relative h-68 overflow-hidden rounded-t-card">
-    <Picture
+    <ArtPicture
       src={courseImage(course.image)}
-      alt=""
-      width={416}
-      height={272}
-      fit="cover"
-      densities={[1, 2]}
-      formats={["avif"]}
-      fallbackFormat="webp"
-      pictureAttributes={{ class: "contents" }}
+      size={{ width: 416, height: 272, fit: "cover", densities: [1, 2] }}
+      small={{
+        src: courseImageSmall(course.image),
+        media: "(width < 64rem)",
+        width: 319,
+        height: 272,
+        densities: [1, 2],
+      }}
       loading={priority ? "eager" : "lazy"}
       fetchpriority={priority ? "high" : undefined}
       class="size-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"

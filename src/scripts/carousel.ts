@@ -13,8 +13,15 @@ function setup(root: HTMLElement) {
   const items = () =>
     [...track.children].filter((item) => (item as HTMLElement).offsetWidth) as HTMLElement[];
   const range = () => track.scrollWidth - track.clientWidth;
+  /** 到頭後再按就回到另一端，箭頭不會變灰 */
+  const loop = "loop" in root.dataset;
 
   const move = (direction: number) => {
+    const max = range();
+    if (loop && (direction < 0 ? track.scrollLeft < 2 : track.scrollLeft > max - 2)) {
+      track.scrollTo({ left: direction < 0 ? max : 0 });
+      return;
+    }
     const [first] = items();
     if (!first) return;
     const step = first.offsetWidth + parseFloat(getComputedStyle(track).columnGap || "0");
@@ -31,11 +38,11 @@ function setup(root: HTMLElement) {
     const max = range();
     if (previous) {
       previous.hidden = max < 2;
-      previous.disabled = track.scrollLeft < 2;
+      previous.disabled = !loop && track.scrollLeft < 2;
     }
     if (next) {
       next.hidden = max < 2;
-      next.disabled = track.scrollLeft > max - 2;
+      next.disabled = !loop && track.scrollLeft > max - 2;
     }
     if (!dots) return;
     const total = pages();

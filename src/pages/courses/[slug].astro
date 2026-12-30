@@ -30,6 +30,7 @@ const category = getCategory(course.category);
 const teacher = getTeacher(course.teacher);
 const content = getCourseContent(course);
 const cover = content.cover ? courseDetailImage(content.cover) : courseImage(course.image);
+const coverSmall = content.cover ? courseDetailImage(`${content.cover}-sm`) : undefined;
 const related = courses
   .filter((item) => item.category === course.category && item.slug !== course.slug)
   .slice(0, 4);
@@ -41,7 +42,7 @@ const related = courses
       class="absolute inset-x-0 -z-1 bg-linear-to-b from-neutral-10 from-20% to-[#e6f5ff] max-lg:hidden lg:-top-38 lg:h-[calc(100%+9.5rem-4.25rem)] lg:rounded-b-[15rem]"
     >
     </div>
-    <CourseHero course={course} content={content} cover={cover} />
+    <CourseHero course={course} content={content} cover={cover} coverSmall={coverSmall} />
     <CourseStats course={course} content={content} />
   </div>
 

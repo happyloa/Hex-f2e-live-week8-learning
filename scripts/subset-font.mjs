@@ -5,7 +5,8 @@
  *   npm run font:check    只檢查有沒有漏字，不需要網路
  *
  * 字型分成三份，依 dist 裡各頁的用字決定：首頁用到的字（home.txt）、至少四頁用到的字（common.txt）
- * 和其餘的字。後兩份用 unicode-range 標示，畫面上真的出現才下載。
+ * 和其餘的字。後兩份用 unicode-range 標示，畫面上真的出現才下載。每份再依 WEIGHTS 分開，
+ * 因為可變字型在排版時要另外計算字形，手機上慢很多。
  *
  * 設計稿的「，。、」落在字框左下角，是日文版字形的位置，所以標點另外取自 Noto Sans JP。
  */
@@ -18,6 +19,8 @@ const homeManifest = new URL("home.txt", output);
 const commonManifest = new URL("common.txt", output);
 const dist = new URL("../dist/", import.meta.url);
 const COMMON_PAGES = 4;
+/** 全站只用到這兩種字重 */
+const WEIGHTS = [400, 600];
 const styles = new URL("styles/noto-sans-tc.css", source);
 const remote = "https://raw.githubusercontent.com/google/fonts/main/ofl/";
 const punctuation = "，。、！？；";
@@ -57,7 +60,7 @@ async function groupCharacters() {
 }
 
 /** 後面的 @font-face 優先，所以首頁那一份不用列出範圍。 */
-function fontFace(name, characters = "") {
+function fontFaces(name, characters = "") {
   const ranges = [];
   for (const code of [...characters].map((item) => item.codePointAt(0)).sort((a, b) => a - b)) {
     const last = ranges.at(-1);
@@ -66,16 +69,18 @@ function fontFace(name, characters = "") {
   }
   const hex = (code) => code.toString(16).toUpperCase();
   const list = ranges.map(([from, to]) => `U+${hex(from)}${to > from ? `-${hex(to)}` : ""}`);
-  return `@font-face {
+  return WEIGHTS.map(
+    (weight) => `@font-face {
   font-family: "Learning Sans TC";
-  src: url("../assets/fonts/noto-sans-tc-${name}.woff2") format("woff2");
-  font-weight: 400 700;
+  src: url("../assets/fonts/noto-sans-tc-${name}-${weight}.woff2") format("woff2");
+  font-weight: ${weight};
   font-display: swap;
   /* 價格以它為主字型，調整的理由見 fonts.css */
   ascent-override: 120%;
   descent-override: 28.8%;${list.length ? `\n  unicode-range: ${list.join(", ")};` : ""}
 }
-`;
+`,
+  ).join("");
 }
 
 const used = await collect(source);
@@ -92,7 +97,7 @@ if (process.argv.includes("--check")) {
   console.log(`字型涵蓋全部 ${used.size} 個用字`);
 } else {
   const { default: subsetFont } = await import("subset-font");
-  const build = async (path, characters, name) => {
+  const build = async (path, characters, name, wght) => {
     const local = process.argv.find((argument) => argument.endsWith(path));
     const font = local
       ? await readFile(local)
@@ -105,7 +110,7 @@ if (process.argv.includes("--check")) {
         );
     const subset = await subsetFont(font, characters, {
       targetFormat: "woff2",
-      variationAxes: { wght: { min: 400, max: 700, default: 400 } },
+      variationAxes: { wght },
     });
     await writeFile(new URL(name, output), subset);
     console.log(`${name}：${[...characters].length} 字，${subset.length} bytes`);
@@ -118,16 +123,18 @@ if (process.argv.includes("--check")) {
   const common = pick((item) => !groups.home.has(item) && groups.common.has(item));
   const rest = pick((item) => !groups.home.has(item) && !groups.common.has(item));
   await Promise.all([
-    build("NotoSansTC.ttf", home + "NT$0123456789,./ ", "noto-sans-tc-home.woff2"),
-    build("NotoSansTC.ttf", common, "noto-sans-tc-common.woff2"),
-    build("NotoSansTC.ttf", rest, "noto-sans-tc-rest.woff2"),
-    build("NotoSansJP.ttf", punctuation, "punctuation.woff2"),
+    ...WEIGHTS.flatMap((weight) => [
+      build("NotoSansTC.ttf", home + "NT$0123456789,./ ", `noto-sans-tc-home-${weight}.woff2`, weight),
+      build("NotoSansTC.ttf", common, `noto-sans-tc-common-${weight}.woff2`, weight),
+      build("NotoSansTC.ttf", rest, `noto-sans-tc-rest-${weight}.woff2`, weight),
+    ]),
+    build("NotoSansJP.ttf", punctuation, "punctuation.woff2", { min: 400, max: 700, default: 400 }),
   ]);
   await writeFile(manifest, characters);
   await writeFile(homeManifest, home);
   await writeFile(commonManifest, common);
   await writeFile(
     styles,
-    `/* 由 npm run font:subset 產生，請勿手動修改。 */\n${fontFace("home")}${fontFace("common", common)}${fontFace("rest", rest)}`,
+    `/* 由 npm run font:subset 產生，請勿手動修改。 */\n${fontFaces("home")}${fontFaces("common", common)}${fontFaces("rest", rest)}`,
   );
 }

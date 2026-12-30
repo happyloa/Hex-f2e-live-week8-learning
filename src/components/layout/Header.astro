@@ -39,19 +39,19 @@ const iconButton =
 
     <a
       href={paths.courses}
-      class="ml-12 flex items-center gap-1.25 py-3 whitespace-nowrap transition-colors hover:text-primary aria-expanded:text-primary max-lg:hidden"
+      class="group ml-12 flex items-center gap-1 py-3 whitespace-nowrap transition-colors hover:text-primary aria-expanded:text-primary max-lg:hidden"
       data-menu="explore"
       aria-expanded="false"
       aria-controls="menu-explore"
     >
       探索
-      <Icon name="chevron-down" class="size-4 transition-transform in-aria-expanded:rotate-180" />
+      <Icon name="chevron-down" class="size-4.5 text-neutral-60 transition group-hover:text-primary in-aria-expanded:rotate-180 in-aria-expanded:text-primary" />
     </a>
 
     <SearchField
       id="header-search"
       placeholder="搜尋各種音樂、數學、程式及設計課程"
-      class="mr-auto ml-[1.71875rem] w-full max-w-106 max-lg:hidden"
+      class="mr-auto ml-[1.65625rem] w-full max-w-106 max-lg:hidden"
       iconClass="left-2"
       inputClass="h-16 rounded-xl pr-20 pl-9.75 tracking-normal text-ellipsis placeholder:tracking-normal not-placeholder-shown:pr-29"
       clearClass="right-19"
@@ -74,7 +74,7 @@ const iconButton =
         aria-controls="menu-notifications"
       >
         <Icon name="bell" />
-        <span data-unread-dot class="absolute top-1.75 right-2 size-2 rounded-full bg-primary"></span>
+        <span data-unread-dot class="absolute top-2 right-2 size-2 lg:top-1.75 rounded-full bg-primary"></span>
       </button>
       <a href={paths.cart} class={iconButton} aria-label="購物車">
         <Icon name="cart" />

@@ -35,6 +35,8 @@ const find = (images: Record<string, ImageMetadata>, name: string) => {
 };
 
 export const courseImage = (name: string) => find(courseImages, name);
+/** 手機版專用的課程圖片，大多數課程沒有 */
+export const courseImageSmall = (name: string): ImageMetadata | undefined => courseImages[`${name}-sm`];
 export const brandImage = (name: string) => find(brand, name);
 /** 課程介紹頁的圖片，手機另有 -sm 版本。 */
 export const courseDetailImage = (name: string) => find(details, name);
@@ -42,6 +44,8 @@ export const courseDetailImage = (name: string) => find(details, name);
 export const teacherAvatar = (id: string) =>
   id === "hexschool" ? find(brand, "hexschool") : (avatars[id] ?? find(portraits, id));
 export const teacherPortrait = (id: string) => portraits[id];
+/** 講師卡片用的橫幅照片，沒有就用一般照片 */
+export const teacherCardImage = (id: string) => portraits[`${id}-card`] ?? portraits[id];
 
 export type CatalogItem = Pick<
   Course,

@@ -154,6 +154,14 @@
   }
 }
 
+/* 瀏覽器會提前排版畫面外的區塊，字型每載入一個就重排一次。加上這個，
+   頁面載入完才排，和 defer-layout 一起用在第一個畫面以下的區塊。 */
+@utility defer-load {
+  :root[data-loading] & {
+    content-visibility: hidden;
+  }
+}
+
 @utility scroll-area {
   overflow-y: auto;
   overscroll-behavior: contain;

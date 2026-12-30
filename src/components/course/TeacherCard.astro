@@ -5,7 +5,7 @@ import Rating from "@/components/ui/Rating.astro";
 import SchoolLogo from "@/components/ui/SchoolLogo.astro";
 import type { Teacher } from "@/data/teachers";
 import { formatNumber } from "@/lib/format";
-import { teacherPortrait } from "@/lib/images";
+import { teacherCardImage } from "@/lib/images";
 import { paths } from "@/lib/paths";
 
 interface Props {
@@ -13,7 +13,7 @@ interface Props {
 }
 
 const { teacher } = Astro.props;
-const portrait = teacherPortrait(teacher.id);
+const portrait = teacherCardImage(teacher.id);
 ---
 
 <article class="group relative overflow-hidden rounded-lg border border-neutral-40 bg-white transition-shadow duration-300 hover:shadow-card">

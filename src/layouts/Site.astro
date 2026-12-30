@@ -1,5 +1,7 @@
 ---
 import "@/styles/global.css";
+import poppinsRegular from "@fontsource/poppins/files/poppins-latin-400-normal.woff2?url";
+import poppinsSemibold from "@fontsource/poppins/files/poppins-latin-600-normal.woff2?url";
 import Footer from "@/components/layout/Footer.astro";
 import Header from "@/components/layout/Header.astro";
 
@@ -47,6 +49,12 @@ const url = new URL(Astro.url.pathname, Astro.site);
     <meta property="og:url" content={url} />
     <meta property="og:image" content={new URL("/og.png", Astro.site)} />
     <meta name="twitter:card" content="summary_large_image" />
+    {/* 在第一次排版前載入，字型換上時才不用整頁重排。 */}
+    {
+      [poppinsRegular, poppinsSemibold].map((href) => (
+        <link rel="preload" href={href} as="font" type="font/woff2" crossorigin />
+      ))
+    }
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     {/* 換頁動畫要在第一次繪製前啟用，寫在外部樣式表會來不及。 */}
     <style is:inline>
@@ -80,6 +88,18 @@ const url = new URL(Astro.url.pathname, Astro.site);
     </script>
   </head>
   <body class:list={["flex min-h-svh flex-col font-sans antialiased", body]}>
+    {/* 放在樣式表後面，瀏覽器會等樣式到了才往下讀，第一次只排版開頭，
+        不用等整頁排完。移到 head 裡就沒有這個效果。 */}
+    <script is:inline>
+      {
+        // defer-load 的區塊等頁面載入完再排版，先捲動就立刻排。
+        const { dataset } = document.documentElement;
+        const loaded = () => delete dataset.loading;
+        dataset.loading = "";
+        addEventListener("load", () => setTimeout(loaded));
+        addEventListener("scroll", loaded, { once: true });
+      }
+    </script>
     <a
       href="#main"
       class="fixed top-2 left-2 z-50 -translate-y-20 rounded-lg bg-primary px-4 py-3 text-white focus:translate-y-0"

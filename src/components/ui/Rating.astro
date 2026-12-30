@@ -4,7 +4,8 @@ import Icon from "./Icon.astro";
 
 interface Props {
   value: number;
-  reviews: number;
+  /** 評價數，不傳就只顯示分數 */
+  reviews?: number;
   class?: astroHTML.JSX.HTMLAttributes["class:list"];
 }
 
@@ -15,5 +16,5 @@ const { value, reviews, class: className = "text-body2" } = Astro.props;
   <Icon name="star" class="-mr-0.5 size-[1em] text-star" />
   <span class="sr-only">評分</span>
   <b class="font-semibold text-black">{formatRating(value)}</b>
-  <span class="text-neutral-60">({formatNumber(reviews)})</span>
+  {reviews !== undefined && <span class="text-neutral-60">({formatNumber(reviews)})</span>}
 </span>
