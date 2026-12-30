@@ -35,7 +35,7 @@ export interface CourseContent {
   topic: string;
   tags: string[];
   cover?: string;
-  stats: { duration: string; units: string; ranking: string };
+  stats: { duration: string; units: string; ranking: string; topRanked?: boolean };
   intro: IntroBlock[];
   chapters: Chapter[];
   totals: string;

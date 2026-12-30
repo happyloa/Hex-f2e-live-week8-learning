@@ -41,7 +41,7 @@ const topTeachers = ["mr-robert", "kelly-beck", "k-lee"].map(getTeacher);
     <div class="shell grid grid-cols-1 gap-x-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,53.5rem)]">
       <div class="lg:sticky lg:top-40 lg:self-start lg:pt-40" data-reveal>
         <h2 id="funding-title" class="text-h1 max-lg:tracking-normal">火熱募資課程</h2>
-        <p class="mt-2 text-h6 leading-normal max-lg:tracking-normal lg:text-body lg:leading-normal">現在購買最優惠✨</p>
+        <p class="mt-2 text-h6 leading-normal max-lg:tracking-normal lg:text-body lg:leading-normal">現在購買最優惠<span aria-hidden="true" class="emoji emoji-sparkles h-[1.2em] w-[1.3em] align-middle" /></p>
         <FundingTopics class="mt-6 lg:mt-10" />
         <a href={paths.funding} class="btn btn-primary mt-10 max-lg:hidden">更多募資課程</a>
       </div>
@@ -80,7 +80,7 @@ const topTeachers = ["mr-robert", "kelly-beck", "k-lee"].map(getTeacher);
       class="absolute top-53 left-[calc(50%-75rem)] -z-1 max-w-none max-lg:hidden"
     />
     <div class="shell">
-      <HeadingWithFlower id="hot-title" sub="熱銷課程一次看！" emoji="✨" large>
+      <HeadingWithFlower id="hot-title" sub="熱銷課程一次看！" emoji="sparkles" large>
         看看大家<br class="lg:hidden" />都買了什麼
       </HeadingWithFlower>
       <div class="mt-6 lg:mt-10">

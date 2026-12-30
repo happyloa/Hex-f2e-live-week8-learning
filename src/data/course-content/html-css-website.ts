@@ -10,7 +10,8 @@ export const htmlCssWebsite: CourseContent = {
   stats: {
     duration: "3 時 25 分",
     units: "16 個單元，4 個課後學習作業",
-    ranking: "前端開發類別排名第一名 🔥",
+    ranking: "前端開發類別排名第一名",
+    topRanked: true,
   },
   intro: [
     {

@@ -5,12 +5,12 @@ interface Props {
 
 const { class: className } = Astro.props;
 const topics = [
-  { name: "烹飪料理", emoji: "🍽️" },
-  { name: "數據分析", emoji: "📊" },
-  { name: "音樂製作", emoji: "🎼" },
-  { name: "創意寫作", emoji: "📝" },
-  { name: "語言學習", emoji: "💬" },
-  { name: "藝術創作", emoji: "🖌️" },
+  { name: "烹飪料理", emoji: "emoji-plate" },
+  { name: "數據分析", emoji: "emoji-chart" },
+  { name: "音樂製作", emoji: "emoji-music" },
+  { name: "創意寫作", emoji: "emoji-memo" },
+  { name: "語言學習", emoji: "emoji-speech" },
+  { name: "藝術創作", emoji: "emoji-brush" },
 ];
 ---
 
@@ -23,7 +23,7 @@ const topics = [
   {
     topics.map(({ name, emoji }) => (
       <button type="button" class="chip" data-topic-filter={name} aria-pressed="false">
-        <span aria-hidden="true" class="-mr-1 w-5.25">{emoji}</span>
+        <span aria-hidden="true" class:list={["emoji -mr-1 -ml-px h-6 w-5.5 [--emoji-at:0_1px]", emoji]} />
         {name}
       </button>
     ))

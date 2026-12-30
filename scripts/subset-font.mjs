@@ -23,10 +23,15 @@ const dist = new URL("../dist/", import.meta.url);
 const COMMON_PAGES = 4;
 /** 內文為主的頁面，其他都算介面頁 */
 const contentPages = /^(?:courses|teachers|category)\/.+\/|^(?:privacy|terms|faq|ui-kit|partials)\//;
-/** 全站只用到這兩種字重 */
-const WEIGHTS = [400, 600];
+/**
+ * 全站只用到這兩種字重，值是中文實際採用的粗細。設計稿的粗體字是 Poppins 的 600，
+ * 中文補字時沒有 600 可用，退到 700，所以中文筆畫比較粗。
+ */
+const OUTLINES = { 400: 400, 600: 700 };
+const WEIGHTS = Object.keys(OUTLINES);
 const styles = new URL("styles/noto-sans-tc.css", source);
 const remote = "https://raw.githubusercontent.com/google/fonts/main/ofl/";
+const PRICE = "NT$0123456789,./ ";
 const punctuation = "，。、！？；";
 
 const pattern = /[^\x00-\xff\s\p{Extended_Pictographic}\u{fe0f}\u{200d}]/gu;
@@ -139,13 +144,14 @@ if (process.argv.includes("--check")) {
     pick((item) => groupOf(item) === name),
   );
   await Promise.all([
-    ...WEIGHTS.flatMap((weight) => [
-      build("NotoSansTC.ttf", home + "NT$0123456789,./ ", `noto-sans-tc-home-${weight}.woff2`, weight),
-      build("NotoSansTC.ttf", common, `noto-sans-tc-common-${weight}.woff2`, weight),
-      build("NotoSansTC.ttf", ui, `noto-sans-tc-interface-${weight}.woff2`, weight),
-      build("NotoSansTC.ttf", rest, `noto-sans-tc-rest-${weight}.woff2`, weight),
+    ...Object.entries(OUTLINES).flatMap(([weight, wght]) => [
+      build("NotoSansTC.ttf", home + PRICE, `noto-sans-tc-home-${weight}.woff2`, wght),
+      build("NotoSansTC.ttf", common, `noto-sans-tc-common-${weight}.woff2`, wght),
+      build("NotoSansTC.ttf", ui, `noto-sans-tc-interface-${weight}.woff2`, wght),
+      build("NotoSansTC.ttf", rest, `noto-sans-tc-rest-${weight}.woff2`, wght),
+      build("NotoSansJP.ttf", punctuation, `punctuation-${weight}.woff2`, wght),
     ]),
-    build("NotoSansJP.ttf", punctuation, "punctuation.woff2", { min: 400, max: 700, default: 400 }),
+    build("NotoSansTC.ttf", PRICE, "price-600.woff2", 600),
   ]);
   await writeFile(manifest, characters);
   await writeFile(homeManifest, home);

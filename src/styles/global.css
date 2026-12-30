@@ -8,7 +8,7 @@
   --font-sans:
     "Learning Punctuation", Poppins, "Learning Sans TC", "Noto Sans TC",
     "PingFang TC", "Microsoft JhengHei", sans-serif;
-  --font-price: "Learning Sans TC", "Noto Sans TC", Poppins, sans-serif;
+  --font-price: "Learning Price", "Learning Sans TC", "Noto Sans TC", Poppins, sans-serif;
 
   --color-*: initial;
   --color-transparent: transparent;

@@ -99,11 +99,11 @@
       <a href={paths.forgot} class="transition-colors hover:text-primary">忘記密碼？</a>
     </div>
   {/if}
-  <button type="submit" class={["btn btn-primary w-full lg:mt-10", mode === "login" ? "mt-6" : "mt-4"]} disabled={!valid}>立即{action}</button>
+  <button type="submit" class="btn btn-primary mt-6 w-full lg:mt-10" disabled={!valid}>立即{action}</button>
 </form>
 
 {#if mode === "register"}
-  <p class="mt-4 text-body2 max-lg:-mr-2 max-lg:[word-spacing:-0.27em] min-[22.5rem]:whitespace-nowrap">
+  <p class="mt-2 text-body2 lg:mt-4 max-lg:-mr-2 max-lg:[word-spacing:-0.27em] min-[22.5rem]:whitespace-nowrap">
     建立帳號即表示您同意我們的 <a href={paths.terms} class="underline underline-offset-2 hover:text-primary">服務條款</a>
     及 <a href={paths.privacy} class="underline underline-offset-2 hover:text-primary">隱私權政策</a>
   </p>

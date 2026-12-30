@@ -5,5 +5,5 @@ import { providers } from "@/lib/providers";
 ---
 
 <Auth title="註冊" heading="歡迎加入 Learning">
-  <AuthForm client:load mode="register" providers={await providers()} />
+  <div class="lg:pb-px"><AuthForm client:load mode="register" providers={await providers()} /></div>
 </Auth>

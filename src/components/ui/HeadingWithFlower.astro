@@ -4,8 +4,8 @@ import Flower from "./Flower.astro";
 interface Props {
   id: string;
   sub: string;
-  /** 副標後面的表情符號，固定成設計稿的大小，置中才不會偏 */
-  emoji?: string;
+  /** 副標後面的表情圖示 */
+  emoji?: "sparkles";
   /** 副標 20px 或 16px */
   large?: boolean;
 }
@@ -16,10 +16,10 @@ const { id, sub, emoji, large = false } = Astro.props;
 {/* 48px 標題，左上角疊一朵淡藍小花 */}
 <div class="lg:text-center" data-reveal>
   <h2 id={id} class:list={["relative inline-block text-h1 leading-[1.2] max-lg:leading-[1.38] max-lg:tracking-normal", large && "lg:tracking-normal"]}>
-    <Flower class="absolute -top-8 -left-7 -z-1 size-15 text-petal lg:-top-6 lg:-left-6" />
+    <Flower class="absolute -top-8 -left-7 -z-1 size-15 text-petal lg:-top-5.75 lg:-left-6.5 lg:size-16" />
     <slot />
   </h2>
   <p class:list={["mt-1 text-h6 leading-normal lg:mt-2", large ? "tracking-normal" : "max-lg:tracking-normal lg:mt-2.25 lg:text-body lg:leading-normal"]}>
-    {sub}{emoji && <span aria-hidden="true" class="inline-block w-4.5 whitespace-nowrap">{emoji}</span>}
+    {sub}{emoji && <span aria-hidden="true" class={`emoji emoji-${emoji} h-[1.2em] w-4.5 align-middle`} />}
   </p>
 </div>

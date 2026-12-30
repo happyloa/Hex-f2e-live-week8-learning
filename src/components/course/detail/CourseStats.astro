@@ -36,7 +36,10 @@ const teacher = getTeacher(course.teacher);
       <dd class="mt-2 text-body2 lg:text-body">{content.stats.units}</dd>
     </div>
     <div class="lg:pb-0.5">
-      <dt class="tag w-fit">{content.stats.ranking}</dt>
+      <dt class="tag w-fit">
+        {content.stats.ranking}
+        {content.stats.topRanked && <span aria-hidden="true" class="emoji emoji-fire -ml-1 h-5 w-4.5 [--emoji-at:5px_1.6px]" />}
+      </dt>
       <dd class="mt-2 text-body2 lg:text-body">{formatNumber(course.students)} 人已註冊</dd>
     </div>
   </dl>

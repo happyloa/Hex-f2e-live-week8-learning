@@ -97,7 +97,7 @@ const column = "scroll-area h-150 py-3 pl-3 [scrollbar-gutter:stable]";
                         <b class="line-clamp-2 h-12 font-semibold text-black transition-colors group-hover:text-primary">
                           {course.title}
                         </b>
-                        <span class="mt-4 flex items-center justify-between gap-2 border-b border-neutral-40 pb-2.25">
+                        <span class="mt-4 flex items-center justify-between gap-2 border-b border-neutral-40 pb-2">
                           <span class="flex min-w-0 items-center gap-2">
                             <Avatar id={teacher.id} size={32} />
                             <span class="truncate">{teacher.name}</span>
@@ -109,7 +109,7 @@ const column = "scroll-area h-150 py-3 pl-3 [scrollbar-gutter:stable]";
                             <s class="block font-price text-tiny tracking-normal text-neutral-60">{formatPrice(course.original)}</s>
                           </span>
                         </span>
-                        <span class="mt-1.5 flex justify-between gap-2 text-body2">
+                        <span class="-mr-px mt-1.75 flex justify-between gap-2 text-body2">
                           <span class="whitespace-nowrap">已有 {formatNumber(course.students)} 位同學加入</span>
                           {/* 人數多時放不下評價數 */}
                           <Rating value={course.rating} reviews={course.students < 1000 ? course.reviews : undefined} />
