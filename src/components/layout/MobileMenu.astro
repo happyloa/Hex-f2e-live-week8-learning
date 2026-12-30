@@ -8,6 +8,8 @@ import { paths } from "@/lib/paths";
 
 const row =
   "flex h-12 w-full items-center justify-between rounded-lg pr-3 pl-6 text-left transition-colors hover:bg-primary-10 active:bg-primary active:text-white";
+const corner =
+  "absolute top-4 z-10 grid size-12 place-items-center text-neutral-60 hover:text-primary in-data-member:top-1";
 ---
 
 <dialog
@@ -15,10 +17,23 @@ const row =
   aria-label="選單"
   class="m-0 h-dvh max-h-none w-full max-w-none flex-col bg-white text-neutral-80 open:flex"
 >
-  {/* 設計稿的選單沒有搜尋和關閉，兩個功能一起放在原本導覽列的位置 */}
-  <div class="flex h-16 shrink-0 items-center gap-1 border-b border-neutral-40 pr-3.25 pl-3">
+  {/* 設計稿的選單沒有搜尋和關閉，兩個按鈕放在角落的空白處，不影響其他內容的位置 */}
+  <button
+    type="button"
+    class={`${corner} right-18 in-data-member:right-auto in-data-member:left-0`}
+    aria-label="搜尋課程"
+    aria-expanded="false"
+    aria-controls="menu-search"
+    data-menu-search
+  >
+    <Icon name="search" class="size-5" />
+  </button>
+  <button type="button" class={`${corner} right-6 in-data-member:right-0`} aria-label="關閉選單" data-close-dialog autofocus>
+    <Icon name="close" class="size-5" />
+  </button>
+  <div id="menu-search" hidden class="absolute inset-x-0 top-0 z-20 flex h-16 items-center gap-1 border-b border-neutral-40 bg-white pr-3.25 pl-3 [[hidden]]:hidden">
     <SearchField id="mobile-search" placeholder="搜尋課程" class="grow" />
-    <button type="button" class="grid size-12 shrink-0 place-items-center" aria-label="關閉選單" data-close-dialog autofocus>
+    <button type="button" class="grid size-12 shrink-0 place-items-center" aria-label="關閉搜尋" data-menu-search-close>
       <Icon name="close" />
     </button>
   </div>
@@ -66,7 +81,7 @@ const row =
     }
   </div>
 
-  <div id="menu-tab-member" class="scroll-area grow px-6 pt-4 pb-4" hidden>
+  <div id="menu-tab-member" class="peer scroll-area grow px-6 pt-4 pb-4" hidden>
     <a href={paths.account} class="flex items-center gap-2 border-b border-neutral-40 pb-3.75">
       <Avatar id="member" size={44} class="relative -top-px" />
       <span class="min-w-0">
@@ -90,7 +105,8 @@ const row =
     }
   </div>
 
-  <div class="shrink-0 border-t border-neutral-40 px-6 pt-2.75 pb-3">
+  {/* 會員只在「我的會員」分頁看得到登出 */}
+  <div class="shrink-0 border-t border-neutral-40 px-6 pt-2.75 pb-3 in-data-member:peer-[[hidden]]:hidden">
     <a href={paths.login} class="guest-only btn btn-primary w-full">登入 / 註冊</a>
     <button type="button" data-logout class={`member-only ${row} !justify-start gap-2`}>
       <Icon name="logout" class="size-6 text-neutral-60" />登出

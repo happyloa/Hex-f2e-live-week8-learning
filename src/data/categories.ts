@@ -7,7 +7,7 @@ export interface Category {
   /** 課程卡片與搜尋結果用的分類名稱 */
   label: string;
   topics: string[];
-  /** 導覽選單優先列出的主題與順序，其餘接在後面 */
+  /** 導覽選單列出的主題，沒填就和分類頁相同 */
   menu?: string[];
   /** 列表頁「熱門主題」，數字為設計稿的示範值 */
   popular?: { name: string; count: number }[];
@@ -156,6 +156,4 @@ export const categoryTiles: {
   { id: "music", label: "音樂創作", count: 283, icon: "headphones", color: "#ce94fa" },
 ];
 
-export const menuTopics = ({ topics, menu = [] }: Pick<Category, "topics" | "menu">) => [
-  ...new Set([...menu, ...topics]),
-];
+export const menuTopics = ({ topics, menu }: Pick<Category, "topics" | "menu">) => menu ?? topics;

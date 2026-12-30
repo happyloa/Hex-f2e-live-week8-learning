@@ -1,5 +1,6 @@
 import { getTeacher } from "../teachers";
 import { chapter } from "./chapters";
+import { questions } from "./html-css-questions";
 import type { CourseContent } from "./types";
 
 /** 設計稿的課程：使用 HTML、CSS 開發一個網站 */
@@ -60,89 +61,7 @@ export const htmlCssWebsite: CourseContent = {
     chapter("2020 使用 CSS 變更 HTML 標籤特性", 8, 12),
     chapter("網頁排版技巧 Part I（舊章節）", 7, 7),
   ],
-  questions: [
-    {
-      id: "brian",
-      author: "Brian",
-      avatar: "brian",
-      date: "2024-01-30",
-      text: "老師您好，想問您:\n1. 課程是用MAC作業系統，只使用Windows作業系統的同學會有學習上的問題嗎~\n2. 此課程在Udemy、好好學校、六角學院購買會有什麼不一樣嗎~",
-      reply: {
-        author: "六角學院",
-        date: "2024-01-31",
-        text: "嗨嗨 Brian\n我是六角學院助教 Bingbingboom\n\n關於同學的問題：\n1. 使用 Windows 系統是可以的，沒有問題哩\n2. 課程內容都是相同的哦 ～\n\n若有問題歡迎再次發問 :D",
-      },
-    },
-    {
-      id: "sandy",
-      author: "Sandy",
-      avatar: "sandy",
-      date: "2023-12-29",
-      text: "您好，這個課程跟六角網站上的課程是一樣的嗎?",
-      reply: {
-        author: "六角學院",
-        date: "2024-01-31",
-        text: "嗨嗨 Sandy\n我是六角學院助教 Bingbingboom\n\n對的，這部分因為字幕問題還沒有更新\n後續等字幕用好了就會更新哩！\n\n若有問題歡迎再次發問 :D",
-      },
-    },
-    {
-      id: "tim",
-      author: "Tim",
-      avatar: "tim",
-      largeAvatar: true,
-      date: "2024-01-30",
-      text: "助教你好，我本身是一位插畫家，想轉往數位的方向發展。目前想做兩種網站，一個是類似這種的簡易landing page，用來介紹我的插畫品牌以及作品或故事等等：https://glory.taipei/#articleSection1\n另一個是數位繪本的形式，像是這個網站，可以利用滑鼠的點擊、拖曳、hold等功能跟網頁做互動：\nhttps://2019.makemepulse.com/\n請問這堂課學完試可以製作這兩種網頁的嗎？",
-      reply: {
-        author: "六角學院",
-        date: "2024-01-31",
-        text: "嗨嗨 Tim\n我是六角學院助教 Bingbingboom\n\n若是第一種單純呈現圖片、文字、靜態的樣式排版學習完 HTML/CSS 課程是可以成功製作出來的\n若是想要製作互動功能、滾動視差、動畫效果會建議再深入學習 jQuery、Javascript 相關的課程，瞭解如何使用程式讓使用者與網頁中的元素做互動哦\n\n若有問題歡迎再次發問 :D",
-      },
-    },
-    {
-      id: "wei",
-      author: "Wei",
-      date: "2023-12-18",
-      text: "請問課程影片可以重複觀看嗎？有沒有觀看期限？",
-      reply: {
-        author: "六角學院",
-        date: "2023-12-19",
-        text: "嗨嗨 Wei\n購買後可以不限次數觀看，也沒有期限，可以依照自己的步調學習。",
-      },
-    },
-    {
-      id: "momo",
-      author: "Momo",
-      date: "2023-12-10",
-      text: "完全沒碰過程式，平常只用過文書軟體，這樣跟得上嗎？",
-      reply: {
-        author: "六角學院",
-        date: "2023-12-11",
-        text: "嗨嗨 Momo\n課程從安裝編輯器開始教，沒有程式經驗也可以。每章都有作業，建議看完影片後自己做一次。",
-      },
-    },
-    {
-      id: "leo",
-      author: "Leo",
-      date: "2023-11-27",
-      text: "想請問作業會有人批改嗎？",
-      reply: {
-        author: "六角學院",
-        date: "2023-11-28",
-        text: "嗨嗨 Leo\n作業可以貼到課程討論區，助教會在工作日回覆。",
-      },
-    },
-    {
-      id: "ivy",
-      author: "Ivy",
-      date: "2023-11-15",
-      text: "請問舊章節還需要看嗎？",
-      reply: {
-        author: "六角學院",
-        date: "2023-11-16",
-        text: "嗨嗨 Ivy\n建議直接看 2020 的新章節，舊章節保留給先前購買的同學參考。",
-      },
-    },
-  ],
+  questions,
   teacher: {
     headline: "高雄最大線上程式開發學習單位",
     about: "打破線上課程售後不理，我們在線上等你！帶你學到會的線上課程。",

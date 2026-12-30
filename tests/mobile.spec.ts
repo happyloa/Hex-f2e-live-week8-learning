@@ -12,6 +12,25 @@ test("手機選單進入分類再返回，最後前往登入", async ({ page }) 
   await page.waitForURL("**/login/**");
 });
 
+test("手機選單可以展開搜尋列，也可以關閉", async ({ page }) => {
+  await open(page, "/");
+  const menu = page.locator("#mobile-menu");
+  await page.locator("[data-open-dialog=mobile-menu]").click();
+  await menu.getByRole("button", { name: "搜尋課程" }).click();
+  const field = menu.getByRole("searchbox");
+  await expect(field).toBeFocused();
+  await menu.getByRole("button", { name: "關閉搜尋" }).click();
+  await expect(field).toBeHidden();
+  await menu.getByRole("button", { name: "關閉選單" }).click();
+  await expect(menu).toBeHidden();
+
+  await page.locator("[data-open-dialog=mobile-menu]").click();
+  await menu.getByRole("button", { name: "搜尋課程" }).click();
+  await field.fill("Python");
+  await field.press("Enter");
+  await page.waitForURL("**/courses/?q=Python");
+});
+
 test("手指拖曳主視覺會換張", async ({ page }) => {
   await open(page, "/");
   const client = await page.context().newCDPSession(page);
@@ -53,6 +72,18 @@ for (const path of ["/", "/category/programming/", "/courses/html-css-website/",
     await open(page, path);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
   });
+
+test("320px 寬看得到完整的問答分頁", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await open(page, "/courses/html-css-website/");
+  const pages = page.getByRole("navigation", { name: "問答分頁" });
+  await pages.scrollIntoViewIfNeeded();
+  for (let current = 2; current <= 10; current++) {
+    await pages.getByRole("button", { name: "下一頁" }).click();
+    await expect(pages.locator("[aria-current=page]").filter({ visible: true })).toHaveText(String(current));
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+  }
+});
 
 test.describe("已登入", () => {
   test.use({ member: true });

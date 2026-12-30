@@ -4,7 +4,7 @@ test("課程列表可以換頁、選主題和排序", async ({ page }) => {
   await open(page, "/category/programming/");
   const list = page.locator("[data-list] > li").filter({ visible: true });
   await expect(list).toHaveCount(16);
-  await page.locator("[data-pagination]").getByText("2", { exact: true }).click();
+  await page.locator("[data-pagination]").getByRole("button", { name: "第 2 頁" }).click();
   await expect(list).toHaveCount(10);
   await expect(page).toHaveURL(/page=2/);
 

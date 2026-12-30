@@ -386,7 +386,12 @@
 .pagination {
   display: flex;
   justify-content: center;
-  gap: 0.5rem;
+  gap: clamp(0.125rem, (100vw - 17.5rem) / 7, 0.5rem);
+
+  @media (width >= 64rem) {
+    justify-content: flex-end;
+    gap: 0.5rem;
+  }
 }
 .pagination[hidden] {
   display: none;

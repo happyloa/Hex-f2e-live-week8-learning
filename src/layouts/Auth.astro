@@ -29,7 +29,8 @@ const { title, heading } = Astro.props;
     </a>
     <div class="relative flex grow flex-col px-6 py-15 lg:justify-center lg:px-16 2xl:pr-26">
       <div class="mx-auto w-full max-w-135">
-        <a href={paths.home} class="absolute top-5 left-6 lg:hidden" aria-label="回到首頁"><Logo class="h-5 w-31" /></a>
+        {/* 設計稿的手機版沒有標誌，用鍵盤操作時才顯示 */}
+        <a href={paths.home} class="absolute top-5 left-6 not-focus-visible:sr-only lg:hidden" aria-label="回到首頁"><Logo class="h-5 w-31 max-w-none" /></a>
         <h1 class="mb-6 text-h3 lg:mb-10 lg:text-h1">{heading}</h1>
         <slot />
       </div>

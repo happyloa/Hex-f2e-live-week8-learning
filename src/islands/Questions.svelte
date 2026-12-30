@@ -133,7 +133,7 @@
     </article>
   {/each}
 </div>
-<nav class={["pagination mt-4 lg:mt-6 lg:justify-end", total > 1 && "min-h-8 lg:min-h-12"]} aria-label="問答分頁" {@attach pagination}></nav>
+<nav class={["pagination mt-4 lg:mt-6", total > 1 && "min-h-8 lg:min-h-12"]} aria-label="問答分頁" {@attach pagination}></nav>
 
 <style>
   .question {

@@ -12,6 +12,13 @@ export function pageNumbers(current: number, total: number): number[] {
   );
 }
 
+/** 手機放不下那麼多頁碼，超過四頁就只留兩頁和最後一頁；最後三頁則全部列出。 */
+export function compactPageNumbers(current: number, total: number): number[] {
+  if (total <= 4) return pageNumbers(current, total);
+  if (current >= total - 2) return [total - 3, total - 2, total - 1, total];
+  return [current, current + 1, 0, total];
+}
+
 /** 畫出分頁列。課程列表與購課前問答共用。 */
 export function renderPagination(
   container: HTMLElement,
@@ -37,12 +44,17 @@ export function renderPagination(
     span.textContent = "...";
     return span;
   };
+  const numbers = (pages: number[], className: string) => {
+    const group = document.createElement("div");
+    group.className = className;
+    group.append(...pages.map((page) => (page ? item(`第 ${page} 頁`, page, String(page)) : gap())));
+    return group;
+  };
   container.replaceChildren(
     item("第一頁", 1, icons.first, current === 1),
     item("上一頁", current - 1, icons.previous, current === 1),
-    ...pageNumbers(current, total).map((page) =>
-      page ? item(`第 ${page} 頁`, page, String(page)) : gap(),
-    ),
+    numbers(pageNumbers(current, total), "contents max-lg:hidden"),
+    numbers(compactPageNumbers(current, total), "contents lg:hidden"),
     item("下一頁", current + 1, icons.next, current === total),
     item("最後一頁", total, icons.last, current === total),
   );
