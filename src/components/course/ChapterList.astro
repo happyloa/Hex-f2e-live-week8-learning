@@ -1,13 +1,24 @@
 ---
 import Icon from "@/components/ui/Icon.astro";
 import type { Chapter } from "@/data/course-content";
+import { icons } from "@/data/icons";
 
 interface Props {
   chapters: Chapter[];
 }
 
 const { chapters } = Astro.props;
+const unitIcons = { video: icons.video, book: icons.book };
 ---
+
+{/* 圖示只放一份共用，HTML 才不會太大。 */}
+<svg class="hidden" aria-hidden="true">
+  {
+    Object.entries(unitIcons).map(([name, [viewBox, body]]) => (
+      <symbol id={`unit-${name}`} viewBox={viewBox} set:html={body} />
+    ))
+  }
+</svg>
 
 <ol class="grid gap-4" data-chapters>
   {
@@ -29,7 +40,9 @@ const { chapters } = Astro.props;
           <ul class="py-4 lg:pt-4.25">
             {units.map(({ title: unit, duration, kind, trial }) => (
               <li class:list={["flex min-h-14 items-center gap-3 px-6 py-2 transition-colors hover:bg-primary-10 max-lg:py-4", trial && "lg:min-h-14.25 lg:pb-2.25"]}>
-                <Icon name={kind === "video" ? "video" : "book"} class="size-6 max-lg:self-start" />
+                <svg class="size-6 shrink-0 max-lg:self-start" fill="currentColor" aria-hidden="true">
+                  <use href={kind === "video" ? "#unit-video" : "#unit-book"} />
+                </svg>
                 <span class="mr-auto">{unit}</span>
                 {trial && (
                   <button
