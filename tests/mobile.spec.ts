@@ -97,6 +97,21 @@ test.describe("已登入", () => {
     await expect(page.locator("html")).not.toHaveAttribute("data-member");
   });
 
+  test("控制列收起後，點畫面中央先叫出控制列，再點才暫停", async ({ page }) => {
+    await open(page, "/learn/python-basics/?unit=15");
+    const player = page.getByRole("group", { name: "播放器" });
+    const controls = player.locator(".controls");
+    await player.getByRole("button", { name: "播放", exact: true }).last().tap();
+    await expect(controls).toHaveCSS("opacity", "0", { timeout: 6000 });
+    const box = (await player.boundingBox())!;
+    const tap = () => page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
+    await tap();
+    await expect(controls).toHaveCSS("opacity", "1");
+    await expect(player).toHaveAttribute("data-playing");
+    await tap();
+    await expect(player).not.toHaveAttribute("data-playing");
+  });
+
   test("購物車的金額列可以展開，捲到底停在頁尾上方", async ({ page }) => {
     await open(page, "/cart/");
     await page.getByRole("button", { name: "展開明細" }).click();

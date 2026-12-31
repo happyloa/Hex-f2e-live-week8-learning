@@ -2,6 +2,7 @@
   import { onMount } from "svelte";
   import { paths } from "@/lib/paths";
   import { nameFromEmail, signIn } from "@/lib/session";
+  import { cart, unselected } from "@/lib/store";
   import { isEmail, safeNext } from "@/lib/validation";
   import TextField from "./TextField.svelte";
 
@@ -31,23 +32,34 @@
 
   onMount(() => {
     search = location.search;
-    const saved = localStorage.getItem(REMEMBER);
-    if (saved && mode === "login") {
-      email = saved;
-      remember = true;
+    try {
+      const saved = localStorage.getItem(REMEMBER);
+      if (saved && mode === "login") {
+        email = saved;
+        remember = true;
+      }
+    } catch {
+      // 讀不到就讓使用者自己填。
     }
   });
 
   function enter(name: string, address: string) {
-    signIn(name, address, mode === "register" ? "帳號建立好了" : "歡迎回來");
-    location.replace(safeNext(new URLSearchParams(location.search).get("next"), paths.home));
+    signIn(name, address, mode === "register");
+    const next = safeNext(new URLSearchParams(location.search).get("next"), paths.home);
+    // 要結帳的課程都買過時，直接回購物車，才看得到為什麼少了課程。
+    const nothingToPay = cart.get().every((slug) => unselected.get().includes(slug));
+    location.replace(next === paths.checkout && nothingToPay ? paths.cart : next);
   }
 
   function submit(event: SubmitEvent) {
     event.preventDefault();
     if (!valid) return;
-    if (remember) localStorage.setItem(REMEMBER, email);
-    else localStorage.removeItem(REMEMBER);
+    try {
+      if (remember) localStorage.setItem(REMEMBER, email);
+      else localStorage.removeItem(REMEMBER);
+    } catch {
+      // 記不住帳號不影響登入。
+    }
     enter(nameFromEmail(email), email.trim());
   }
 </script>
@@ -56,7 +68,7 @@
   {#each providers as { name, icon } (name)}
     <button type="button" class="btn btn-plain relative w-full" onclick={() => enter("Jessica", "jessicadesigner@gmail.com")}>
       <img src={icon} alt="" width="24" height="24" class="absolute left-3.75" />
-      <span class="-ml-4">使用 {name} 帳號登入</span>
+      <span class="-ml-4 max-[22.5rem]:ml-4">使用 {name} 帳號登入</span>
     </button>
   {/each}
 </div>

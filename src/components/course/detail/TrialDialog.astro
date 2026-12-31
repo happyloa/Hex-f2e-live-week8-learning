@@ -5,6 +5,7 @@ import Icon from "@/components/ui/Icon.astro";
 import type { CourseContent } from "@/data/course-content";
 import type { Course } from "@/data/courses";
 import Trial from "@/islands/Trial.svelte";
+import { parseClock } from "@/lib/format";
 
 /** 課程的試看視窗 */
 interface Props {
@@ -15,7 +16,6 @@ interface Props {
 
 const { course, content, cover } = Astro.props;
 const [chapter] = content.chapters;
-const [minutes = 0, seconds = 0] = chapter!.units[0]!.duration.split(":").map(Number);
 const poster = await getImage({ src: cover, width: 746, format: "webp" });
 ---
 
@@ -36,7 +36,7 @@ const poster = await getImage({ src: cover, width: 746, format: "webp" });
     slug={course.slug}
     title="課程說明"
     kicker={course.title}
-    seconds={minutes * 60 + seconds}
+    seconds={parseClock(chapter!.units[0]!.duration)}
     poster={poster.src}
   />
   <p class="mt-4">{course.summary}</p>

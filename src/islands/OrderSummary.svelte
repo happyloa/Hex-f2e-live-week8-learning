@@ -66,11 +66,11 @@
   <div>
     <button
       type="button"
-      class="flex items-center gap-1 text-tiny disabled:text-neutral-60"
+      class="-my-3 flex items-center gap-1 py-3 text-tiny disabled:text-neutral-60"
       disabled={!count}
       onclick={() => sheet.showModal()}
     >
-      展開明細<Icon name="up" class="size-4" />
+      展開明細{#if count}<Icon name="up" class="size-4" />{/if}
     </button>
     <b class="mt-1 block text-h6 font-semibold text-black">{formatPrice(total)}</b>
   </div>
@@ -92,7 +92,7 @@
     <div class="mt-6">{@render terms()}</div>
   </div>
   <div class="flex items-center justify-between border-t border-neutral-40 px-4 py-3">
-    <button type="button" class="flex items-center gap-1 text-tiny" onclick={() => sheet.close()}>
+    <button type="button" class="-my-3 flex items-center gap-1 py-3 text-tiny" onclick={() => sheet.close()}>
       收合明細<Icon name="down" class="size-4" />
     </button>
     <button

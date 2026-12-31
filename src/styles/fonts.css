@@ -31,7 +31,7 @@
   line-gap-override: 0%;
 }
 
-/* 價格的粗體是思源黑體 600，比標題的中文細。原價用一般粗細，和首頁那份共用檔案 */
+/* 設計稿的價格用思源黑體，連數字也是。檔案和首頁那份中文共用 */
 @font-face {
   font-family: "Learning Price";
   src: url("../assets/fonts/noto-sans-tc-home-400.woff2") format("woff2");
@@ -43,7 +43,7 @@
 }
 @font-face {
   font-family: "Learning Price";
-  src: url("../assets/fonts/price-600.woff2") format("woff2");
+  src: url("../assets/fonts/noto-sans-tc-home-600.woff2") format("woff2");
   font-weight: 600;
   font-display: swap;
   ascent-override: 120%;

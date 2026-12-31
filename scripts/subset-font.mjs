@@ -143,16 +143,15 @@ if (process.argv.includes("--check")) {
   const [home, common, ui, rest] = [...names, "rest"].map((name) =>
     pick((item) => groupOf(item) === name),
   );
-  await Promise.all([
-    ...Object.entries(OUTLINES).flatMap(([weight, wght]) => [
+  await Promise.all(
+    Object.entries(OUTLINES).flatMap(([weight, wght]) => [
       build("NotoSansTC.ttf", home + PRICE, `noto-sans-tc-home-${weight}.woff2`, wght),
       build("NotoSansTC.ttf", common, `noto-sans-tc-common-${weight}.woff2`, wght),
       build("NotoSansTC.ttf", ui, `noto-sans-tc-interface-${weight}.woff2`, wght),
       build("NotoSansTC.ttf", rest, `noto-sans-tc-rest-${weight}.woff2`, wght),
       build("NotoSansJP.ttf", punctuation, `punctuation-${weight}.woff2`, wght),
     ]),
-    build("NotoSansTC.ttf", PRICE, "price-600.woff2", 600),
-  ]);
+  );
   await writeFile(manifest, characters);
   await writeFile(homeManifest, home);
   await writeFile(commonManifest, common);

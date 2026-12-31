@@ -332,6 +332,10 @@
   color: var(--color-primary-40);
   font-weight: 600;
 }
+/* 提示收起後，按鈕不能再用鍵盤選到。提示本身要留著，螢幕閱讀器才會念出新內容。 */
+#toast:not([data-show]) .toast-action {
+  visibility: hidden;
+}
 .toast-action:hover {
   color: var(--color-white);
 }
@@ -359,8 +363,16 @@
   color: var(--color-neutral-60);
 }
 
-/* 圓點看起來是 8px，按鈕本身高 24px，比較好點。 */
+/* 比設計稿窄的桌機，箭頭移到圖片中間，才不會蓋住第一張卡片的課名。 */
+@media (64rem <= width < 100rem) {
+  [data-carousel] > .carousel-arrow {
+    top: 7.25rem;
+  }
+}
+
+/* 圓點看起來是 8px，可以點的範圍往外延伸，和旁邊的圓點相接。 */
 .dot {
+  position: relative;
   display: grid;
   align-items: center;
   width: 0.5rem;
@@ -374,6 +386,11 @@
   border-radius: 999px;
   background: var(--dot-color, var(--color-neutral-40));
   transition: background-color 0.3s;
+}
+.dot::after {
+  position: absolute;
+  inset: -0.5rem -0.125rem;
+  content: "";
 }
 .dot[aria-current="true"] {
   width: 1.5rem;

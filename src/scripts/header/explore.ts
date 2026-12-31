@@ -12,7 +12,8 @@ export function loadExplore(panel: HTMLElement) {
     setupExplore(panel);
   })().catch(() => {
     explore = undefined;
-    location.assign(paths.courses);
+    // 只是預先下載時失敗就算了，打開時會再試一次。
+    if (!panel.hidden) location.assign(paths.courses);
   });
   return explore;
 }

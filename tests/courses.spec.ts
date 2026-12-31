@@ -3,10 +3,19 @@ import { expect, open, test } from "./test";
 test("課程列表可以換頁、選主題和排序", async ({ page }) => {
   await open(page, "/category/programming/");
   const list = page.locator("[data-list] > li").filter({ visible: true });
-  await expect(list).toHaveCount(16);
+  await expect(list).toHaveCount(24);
   await page.locator("[data-pagination]").getByRole("button", { name: "第 2 頁" }).click();
-  await expect(list).toHaveCount(10);
+  await expect(list).toHaveCount(2);
   await expect(page).toHaveURL(/page=2/);
+
+  // 推薦課程的「話題最高」依評論數排
+  await page.getByRole("button", { name: "話題最高" }).click();
+  await expect(page.locator("[data-highlights] [data-course]").filter({ visible: true }).first()).toHaveAttribute("data-course", "html-css-website");
+
+  const row = page.locator("[data-highlights] [data-course]").filter({ visible: true });
+  await page.getByRole("group", { name: "推薦方式" }).getByRole("button", { name: "最新課程" }).click();
+  await expect(row).toHaveCount(12);
+  await expect(row.first()).toHaveAttribute("data-course", "playwright-testing");
 
   await page.locator('[data-topic-chip="網頁開發"]').click();
   await expect(page).toHaveURL(/topic=/);

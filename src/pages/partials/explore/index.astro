@@ -18,111 +18,108 @@ const item =
   "flex h-12 items-center justify-between rounded-lg pr-3 pl-6 transition-colors data-active:bg-primary data-active:font-semibold data-active:text-white";
 const chevron = "size-6 text-neutral-60 in-data-active:text-white";
 // 捲軸 8px 算在右側留白裡
-const column = "scroll-area h-150 py-3 pl-3 [scrollbar-gutter:stable]";
+const column = "scroll-area h-full py-3 pl-3 [scrollbar-gutter:stable]";
 ---
 
-<div class="grid h-full grid-cols-[14.4375rem_1fr]">
+<div class="relative grid h-full grid-cols-[14.4375rem_1fr]">
   <ul class={`${column} pr-1 bg-neutral-10`}>
     <li class="mb-2"><a href={paths.courses} class={`${item} hover:bg-primary-10`}>探索全部</a></li>
     {
-      categories.map(({ id, name }) => (
-        <li>
-          <a href={paths.category(id)} class={item} data-category={id} data-active={id === active.category ? "" : undefined}>
-            {name}
-            <Icon name="chevron-right" class={chevron} />
-          </a>
-        </li>
-      ))
-    }
-  </ul>
-  {
-    categories.map((category) => {
-      const { id, name } = category;
-      const topic = id === active.category ? active.topic : "";
-      const list = courses.filter((course) => course.category === id);
-      const shown = list.filter((course) => !topic || course.topics.includes(topic)).slice(0, 3);
-      return (
-        <div class="grid h-150 grid-cols-[14.5625rem_1fr]" data-category-panel={id} hidden={id !== active.category}>
-          <ul class={`${column} pr-0.75 border-x border-neutral-40`}>
-            <li class="mb-2">
-              <a href={paths.category(id)} class={item} data-topic="" data-heading={name} data-active={topic ? undefined : ""}>
-                所有{name}
-              </a>
-            </li>
-            {menuTopics(category).map((label) => (
-              <li>
-                <a
-                  href={paths.topic(id, label)}
-                  class={item}
-                  data-topic={label}
-                  data-heading={label}
-                  data-active={label === topic ? "" : undefined}
-                >
-                  {label}
-                  <Icon name="chevron-right" class={chevron} />
-                </a>
-              </li>
-            ))}
-          </ul>
-          <div class="scroll-area h-150 pt-3 pr-4 pl-6 [scrollbar-gutter:stable]">
-            <p class="flex h-10 items-start gap-2 border-b border-neutral-40 font-semibold">
-              <Image src={brandImage("fire")} alt="" width={24} height={24} densities={[1, 2]} class="size-6" />
-              <span data-panel-title>熱門{topic || name}課程</span>
-            </p>
-            <ul>
-              {list.map((course) => {
-                const teacher = getTeacher(course.teacher);
-                return (
-                  <li
-                    class="border-b border-neutral-40 pt-4 pb-7.75"
-                    data-topics={course.topics.join("|")}
-                    hidden={!shown.includes(course)}
-                  >
-                    <a href={paths.course(course.slug)} class="group grid grid-cols-[6.25rem_1fr] gap-2">
-                      <span class="relative size-25 overflow-hidden rounded-lg">
-                        <Image
-                          src={courseImage(course.image)}
-                          alt=""
-                          width={100}
-                          height={100}
-                          fit="cover"
-                          densities={[1, 2]}
-                          class="size-full object-cover transition-transform duration-500 group-hover:scale-105"
-                        />
-                        {course.discount && (
-                          <span class="tag tag-alert absolute top-1 left-1 h-7 px-2 font-normal">{course.discount}</span>
-                        )}
-                      </span>
-                      <span class="min-w-0">
-                        <b class="line-clamp-2 h-12 font-semibold text-black transition-colors group-hover:text-primary">
-                          {course.title}
-                        </b>
-                        <span class="mt-4 flex items-center justify-between gap-2 border-b border-neutral-40 pb-2">
-                          <span class="flex min-w-0 items-center gap-2">
-                            <Avatar id={teacher.id} size={32} />
-                            <span class="truncate">{teacher.name}</span>
-                          </span>
-                          <span class="shrink-0 text-right">
-                            <b class="block font-semibold text-primary" data-price={course.slug}>
-                              {formatPrice(course.price)}
-                            </b>
-                            <s class="block font-price text-tiny tracking-normal text-neutral-60">{formatPrice(course.original)}</s>
-                          </span>
-                        </span>
-                        <span class="-mr-px mt-1.75 flex justify-between gap-2 text-body2">
-                          <span class="whitespace-nowrap">已有 {formatNumber(course.students)} 位同學加入</span>
-                          {/* 人數多時放不下評價數 */}
-                          <Rating value={course.rating} reviews={course.students < 1000 ? course.reviews : undefined} />
-                        </span>
-                      </span>
+      categories.map((category) => {
+        const { id, name } = category;
+        const topic = id === active.category ? active.topic : "";
+        const list = courses.filter((course) => course.category === id);
+        const shown = list.filter((course) => !topic || course.topics.includes(topic)).slice(0, 3);
+        return (
+          <li>
+            <a href={paths.category(id)} class={item} data-category={id} data-active={id === active.category ? "" : undefined}>
+              {name}
+              <Icon name="chevron-right" class={chevron} />
+            </a>
+            {/* 主題緊接在分類後面，Tab 才走得到；用絕對定位放到右邊 */}
+            <div class="absolute inset-y-0 right-0 left-[14.4375rem] grid grid-cols-[14.5625rem_1fr]" data-category-panel={id} hidden={id !== active.category}>
+              <ul class={`${column} pr-0.75 border-x border-neutral-40`}>
+                <li class="mb-2">
+                  <a href={paths.category(id)} class={item} data-topic="" data-heading={name} data-active={topic ? undefined : ""}>
+                    所有{name}
+                  </a>
+                </li>
+                {menuTopics(category).map((label) => (
+                  <li>
+                    <a
+                      href={paths.topic(id, label)}
+                      class={item}
+                      data-topic={label}
+                      data-heading={label}
+                      data-active={label === topic ? "" : undefined}
+                    >
+                      {label}
+                      <Icon name="chevron-right" class={chevron} />
                     </a>
                   </li>
-                );
-              })}
-            </ul>
-          </div>
-        </div>
-      );
-    })
-  }
+                ))}
+              </ul>
+              <div class="scroll-area h-full pt-3 pr-4 pl-6 [scrollbar-gutter:stable]">
+                <p class="flex h-10 items-start gap-2 border-b border-neutral-40 font-semibold">
+                  <Image src={brandImage("fire")} alt="" width={24} height={24} densities={[1, 2]} class="size-6" />
+                  <span data-panel-title>熱門{topic || name}課程</span>
+                </p>
+                <ul>
+                  {list.map((course) => {
+                    const teacher = getTeacher(course.teacher);
+                    return (
+                      <li
+                        class="border-b border-neutral-40 pt-4 pb-7.75"
+                        data-topics={course.topics.join("|")}
+                        hidden={!shown.includes(course)}
+                      >
+                        <a href={paths.course(course.slug)} class="group grid grid-cols-[6.25rem_1fr] gap-2">
+                          <span class="relative size-25 overflow-hidden rounded-lg">
+                            <Image
+                              src={courseImage(course.image)}
+                              alt=""
+                              width={100}
+                              height={100}
+                              fit="cover"
+                              densities={[1, 2]}
+                              class="size-full object-cover transition-transform duration-500 group-hover:scale-105"
+                            />
+                            {course.discount && (
+                              <span class="tag tag-alert absolute top-1 left-1 h-7 px-2 font-normal">{course.discount}</span>
+                            )}
+                          </span>
+                          <span class="min-w-0">
+                            <b class="line-clamp-2 h-12 font-semibold text-black transition-colors group-hover:text-primary">
+                              {course.title}
+                            </b>
+                            <span class="mt-4 flex items-center justify-between gap-2 border-b border-neutral-40 pb-2">
+                              <span class="flex min-w-0 items-center gap-2">
+                                <Avatar id={teacher.id} size={32} />
+                                <span class="truncate">{teacher.name}</span>
+                              </span>
+                              <span class="shrink-0 text-right">
+                                <b class="block font-semibold text-primary" data-price={course.slug}>
+                                  {formatPrice(course.price)}
+                                </b>
+                                <s class="block font-price text-tiny tracking-normal text-neutral-60">{formatPrice(course.original)}</s>
+                              </span>
+                            </span>
+                            <span class="-mr-px mt-1.75 flex justify-between gap-2 text-body2">
+                              <span class="whitespace-nowrap">已有 {formatNumber(course.students)} 位同學加入</span>
+                              {/* 人數多時放不下評價數 */}
+                              <Rating value={course.rating} reviews={course.students < 1000 ? course.reviews : undefined} />
+                            </span>
+                          </span>
+                        </a>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            </div>
+          </li>
+        );
+      })
+    }
+  </ul>
 </div>

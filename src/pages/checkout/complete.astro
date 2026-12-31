@@ -2,12 +2,26 @@
 import CourseRow from "@/components/course/CourseRow.astro";
 import Icon from "@/components/ui/Icon.astro";
 import SectionTitle from "@/components/ui/SectionTitle.astro";
-import { featuredSlugs, pickCourses } from "@/data/courses";
+import { courses, featuredSlugs, pickCourses } from "@/data/courses";
 import Site from "@/layouts/Site.astro";
 import { paths } from "@/lib/paths";
+
+// 設計稿的四堂排最前面，後面的用來遞補使用者已經買過的課程。
+const featured = pickCourses(...featuredSlugs);
+const spare = courses.filter(
+  (course) => course.category === "programming" && !course.funding && !featured.includes(course),
+);
 ---
 
 <Site title="購買完成" membersOnly body="bg-neutral-10">
+  {/* 沒有剛完成的訂單就改看訂單記錄。 */}
+  <script slot="head" is:inline define:vars={{ orders: paths.orders }}>
+    try {
+      if (!sessionStorage.getItem("learning-ordered")) location.replace(orders);
+    } catch {
+      location.replace(orders);
+    }
+  </script>
   <section class="flex flex-col bg-white px-6 pt-9.5 pb-10 lg:shell lg:mt-20 lg:h-111 lg:items-center lg:rounded-card lg:pt-19 lg:pb-0">
     <div class="flex items-center gap-4 lg:gap-10">
       <span class="complete-icon relative max-lg:-top-px grid size-8 shrink-0 place-items-center rounded-full bg-success text-white lg:size-14">
@@ -27,11 +41,23 @@ import { paths } from "@/lib/paths";
   </section>
   <section class="shell pt-10 pb-6 lg:pt-25 lg:pb-36" aria-labelledby="more-title">
     <SectionTitle id="more-title" compact>更多程式學習相關課程</SectionTitle>
-    <div class="mt-6 max-lg:mt-[24.9px]">
-      <CourseRow courses={pickCourses(...featuredSlugs)} label="更多程式學習相關課程" />
+    <div class="mt-6 max-lg:mt-[24.9px]" data-more>
+      <CourseRow courses={[...featured, ...spare]} hiddenFrom={featured.length} label="更多程式學習相關課程" />
     </div>
   </section>
 </Site>
+
+<script>
+  import { purchased } from "@/lib/store";
+
+  purchased.subscribe((owned) => {
+    let shown = 0;
+    document.querySelectorAll<HTMLElement>("[data-more] [data-course]").forEach((card) => {
+      card.hidden = owned.includes(card.dataset.course!) || shown === 4;
+      if (!card.hidden) shown += 1;
+    });
+  });
+</script>
 
 <style>
   .complete-icon {

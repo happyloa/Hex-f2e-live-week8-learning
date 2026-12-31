@@ -1,7 +1,10 @@
-import { notificationsRead } from "@/lib/store";
+import { notificationsRead, sample } from "@/lib/store";
 
 /** 通知的已讀狀態，選單和通知頁共用。 */
 export function startNotifications() {
+  // 新註冊的帳號沒買過課程，不會收到開課通知。
+  if (!sample.get())
+    document.querySelectorAll("[data-notification=funded]").forEach((item) => item.parentElement!.remove());
   const items = [...document.querySelectorAll<HTMLElement>("[data-notification]")];
   const ids = [...new Set(items.map((item) => item.dataset.notification!))];
   const readAll = document.querySelectorAll<HTMLButtonElement>("[data-read-all]");

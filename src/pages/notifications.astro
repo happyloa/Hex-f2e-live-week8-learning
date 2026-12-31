@@ -15,14 +15,3 @@ import Site from "@/layouts/Site.astro";
     <NotificationList />
   </div>
 </Site>
-
-<script>
-  import { notifications } from "@/data/navigation";
-  import { notificationsRead } from "@/lib/store";
-
-  const button = document.querySelector<HTMLButtonElement>("[data-read-all]")!;
-  button.addEventListener("click", () => notificationsRead.set(notifications.map(({ id }) => id)));
-  notificationsRead.subscribe((read) => {
-    button.disabled = notifications.every(({ id }) => read.includes(id));
-  });
-</script>

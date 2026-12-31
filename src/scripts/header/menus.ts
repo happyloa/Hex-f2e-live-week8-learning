@@ -28,10 +28,15 @@ export function startMenus(header: HTMLElement) {
       if (trigger.ariaExpanded === "true") close();
       else open(trigger);
     });
-    if (trigger.dataset.menu === "explore")
-      trigger.addEventListener("pointerenter", () => void loadExplore(panelOf(trigger)), {
-        once: true,
-      });
+    if (trigger.dataset.menu !== "explore") return;
+    for (const type of ["pointerenter", "focus"])
+      trigger.addEventListener(type, () => void loadExplore(panelOf(trigger)), { once: true });
+    // 探索是連結，瀏覽器不會把空白鍵當成點擊。
+    trigger.addEventListener("keydown", (event) => {
+      if (event.key !== " ") return;
+      event.preventDefault();
+      trigger.click();
+    });
   });
   backdrop.addEventListener("click", close);
   document.addEventListener("keydown", (event) => {

@@ -10,9 +10,11 @@ import { paths } from "@/lib/paths";
 
 interface Props {
   teacher: Teacher;
+  /** 照片優先下載，用在一進頁面就看得到的卡片 */
+  priority?: boolean;
 }
 
-const { teacher } = Astro.props;
+const { teacher, priority = false } = Astro.props;
 const portrait = teacherCardImage(teacher.id);
 ---
 
@@ -29,6 +31,8 @@ const portrait = teacherCardImage(teacher.id);
           height={244}
           fit="cover"
           densities={[1, 2]}
+          loading={priority ? "eager" : "lazy"}
+          fetchpriority={priority ? "high" : undefined}
           class="size-full origin-top object-cover object-top transition-transform duration-500 ease-out group-hover:scale-105 lg:scale-[1.005] lg:group-hover:scale-105"
         />
       ) : (
@@ -46,7 +50,7 @@ const portrait = teacherCardImage(teacher.id);
     </h3>
     <p class="mt-1 text-body2">{teacher.title}</p>
   </div>
-  <p class="flex items-center justify-between border-t border-neutral-40 px-3.75 py-3.75 text-body2 lg:p-4">
+  <p class="flex items-center justify-between border-t border-neutral-40 px-3.75 py-3.75 text-body2 whitespace-nowrap lg:px-3 lg:py-4 xl:px-4">
     {formatNumber(teacher.students)} 個學生
     <Rating value={teacher.rating} reviews={teacher.reviews} />
   </p>

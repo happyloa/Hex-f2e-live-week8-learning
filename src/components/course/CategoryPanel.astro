@@ -26,8 +26,8 @@ const tiles = [
   aria-labelledby="category-title"
   class="mx-3 rounded-[3rem] bg-primary py-22 max-lg:pb-20 lg:mx-auto lg:w-[min(100%-4rem,103.5rem)] lg:rounded-panel lg:py-20"
 >
-  <div class="mx-auto grid grid-cols-1 gap-9.5 lg:w-[min(100%-4rem,81rem)] lg:grid-cols-[minmax(0,39.75rem)_minmax(0,1fr)] lg:gap-10">
-    <div class="relative px-4 text-white lg:order-last xl:ml-15.5 lg:max-w-127.5 lg:pt-31.75 lg:pl-0" data-reveal>
+  <div class="mx-auto grid grid-cols-1 gap-9.5 lg:w-[min(100%-4rem,81rem)] lg:grid-cols-[minmax(0,39.75rem)_minmax(25rem,1fr)] xl:grid-cols-[minmax(0,39.75rem)_minmax(30rem,1fr)] lg:gap-10">
+    <div class="relative text-white max-lg:px-4 lg:order-last xl:ml-15.5 lg:max-w-127.5 lg:pt-31.75" data-reveal>
       <Image
         src={polygon}
         alt=""
@@ -36,7 +36,7 @@ const tiles = [
         densities={[1, 2]}
         class="mb-1 size-20 animate-sway max-lg:-mt-2 lg:absolute lg:top-32.75 lg:left-0 xl:left-8 lg:mb-0"
       />
-      <h2 id="category-title" class="text-h1 leading-[1.38] tracking-normal text-white lg:pl-30 lg:tracking-normal">
+      <h2 id="category-title" class="text-h1 leading-[1.38] tracking-normal text-white lg:pl-24 lg:tracking-normal xl:pl-30">
         想學什麼嗎？<br />一探究竟。
       </h2>
       <Image
@@ -45,7 +45,7 @@ const tiles = [
         width={440}
         height={98}
         densities={[1, 2]}
-        class="mt-0.25 h-24.5 w-80 lg:mt-0.5 lg:ml-29.75 lg:w-110 lg:max-[90rem]:max-w-[calc(100%-7.5rem)] lg:object-contain lg:object-left"
+        class="mt-0.25 h-24.5 w-80 lg:mt-0.5 lg:ml-23.75 lg:w-110 lg:max-[90rem]:max-w-[calc(100%-7.5rem)] xl:ml-29.75 lg:object-contain lg:object-left"
       />
     </div>
     <ul
@@ -62,8 +62,8 @@ const tiles = [
                 <Icon name={icon} class={icon === "arrow-long-right" ? "size-5" : "size-8"} />
               </span>
               <span>
-                <b class="block font-semibold text-black">{label}</b>
-                {count && <span class="mt-2 block text-body2 tracking-normal text-neutral-60">{count}</span>}
+                <b class="block font-semibold text-[#1d2026]">{label}</b>
+                {count && <span class="mt-2 block text-body2 tracking-normal text-[#6e7485]">{count}</span>}
               </span>
             </a>
           </li>

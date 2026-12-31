@@ -32,13 +32,13 @@ const topTeachers = ["mr-robert", "kelly-beck", "k-lee"].map(getTeacher);
 
   <section
     aria-labelledby="funding-title"
-    class="defer-layout defer-layout-lg [--height:52.375rem] [--height-lg:63rem] relative overflow-x-clip pt-20.25 pb-20 lg:pt-48 lg:pb-30"
+    class="defer-layout defer-layout-lg [--height:52.375rem] [--height-lg:66rem] xl:[--height-lg:63rem] relative overflow-x-clip pt-20.25 pb-20 lg:pt-48 lg:pb-30"
     data-funding
   >
     <Clover
       class="text-[#e9f2ff] absolute top-px -left-25 -z-1 size-50 max-w-none lg:top-17.75 lg:left-[calc(50%-66.25rem)] lg:size-140"
     />
-    <div class="shell grid grid-cols-1 gap-x-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,53.5rem)]">
+    <div class="shell grid grid-cols-1 gap-x-6 lg:grid-cols-[minmax(18.5rem,1fr)_minmax(0,53.5rem)]">
       <div class="lg:sticky lg:top-40 lg:self-start lg:pt-40" data-reveal>
         <h2 id="funding-title" class="text-h1 max-lg:tracking-normal">火熱募資課程</h2>
         <p class="mt-2 text-h6 leading-normal max-lg:tracking-normal lg:text-body lg:leading-normal">現在購買最優惠<span aria-hidden="true" class="emoji emoji-sparkles h-[1.2em] w-[1.3em] align-middle" /></p>
@@ -55,7 +55,7 @@ const topTeachers = ["mr-robert", "kelly-beck", "k-lee"].map(getTeacher);
         {
           fundingCourses.map((course, index) => (
             <li
-              class="w-79.75 lg:h-123 lg:w-auto"
+              class="w-79.75 lg:h-129 lg:w-auto xl:h-123"
               data-funding-topic={course.funding!.topic}
               hidden={index >= 4}
             >

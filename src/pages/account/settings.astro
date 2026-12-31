@@ -56,9 +56,23 @@ const options = [
   import { paths } from "@/lib/paths";
   import { showToast } from "@/lib/toast";
 
+  document.querySelector("[data-reset]")?.addEventListener("click", () => {
+    Object.keys(localStorage)
+      .filter((key) => key.startsWith("learning:"))
+      .forEach((key) => localStorage.removeItem(key));
+    location.assign(paths.home);
+  });
+
   const KEY = "learning:settings";
   const inputs = [...document.querySelectorAll<HTMLInputElement>("[data-settings] input")];
-  const saved = JSON.parse(localStorage.getItem(KEY) ?? "{}") as Record<string, boolean>;
+  const readSettings = () => {
+    try {
+      return (JSON.parse(localStorage.getItem(KEY) ?? "null") ?? {}) as Record<string, boolean>;
+    } catch {
+      return {};
+    }
+  };
+  const saved = readSettings();
   inputs.forEach((input) => {
     input.checked = saved[input.name] ?? input.checked;
     input.addEventListener("change", () => {
@@ -68,11 +82,5 @@ const options = [
       );
       showToast("已更新通知設定");
     });
-  });
-  document.querySelector("[data-reset]")?.addEventListener("click", () => {
-    Object.keys(localStorage)
-      .filter((key) => key.startsWith("learning:"))
-      .forEach((key) => localStorage.removeItem(key));
-    location.assign(paths.home);
   });
 </script>

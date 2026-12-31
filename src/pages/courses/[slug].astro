@@ -36,25 +36,29 @@ const coverSmall = content.cover ? courseDetailImage(`${content.cover}-sm`) : un
 const related = courses
   .filter((item) => item.category === course.category && item.slug !== course.slug)
   .slice(0, 4);
-const share = await getImage({ src: courseImage(course.image), width: 1200, height: 630, fit: "cover", format: "jpeg" });
+// 太小的圖片放大後不清楚，社群網站也不會顯示成大圖，改用全站共用的分享圖。
+const shareSource = courseImage(course.image);
+const share =
+  shareSource.width < 600
+    ? "/og.png"
+    : (await getImage({ src: shareSource, width: 1200, height: 630, fit: "cover", format: "jpeg" })).src;
 const jsonLd = {
   "@type": "Course",
   name: course.title,
   description: course.summary,
-  image: new URL(share.src, Astro.site).href,
+  image: new URL(share, Astro.site).href,
   inLanguage: "zh-Hant-TW",
   provider: { "@type": "Organization", name: "Learning", sameAs: Astro.site?.href },
-  offers: { "@type": "Offer", category: "Paid", price: course.price, priceCurrency: "TWD" },
   hasCourseInstance: {
     "@type": "CourseInstance",
     courseMode: "Online",
     courseWorkload: `PT${course.minutes}M`,
-    instructor: { "@type": "Person", name: teacher.name },
+    instructor: { "@type": teacher.id === "hexschool" ? "Organization" : "Person", name: teacher.name },
   },
 };
 ---
 
-<Site title={course.title} description={course.summary} body="bg-neutral-10" autoHideHeader image={share.src} jsonLd={jsonLd}>
+<Site title={course.title} description={course.summary} body="bg-neutral-10" autoHideHeader image={share} jsonLd={jsonLd}>
   <div class="relative">
     <div
       class="absolute inset-x-0 -z-1 bg-linear-to-b from-neutral-10 from-45% to-[#ebf6ff] max-lg:hidden lg:-top-38 lg:h-[calc(100%+9.5rem-4.25rem)] lg:rounded-b-[15rem]"
@@ -66,8 +70,8 @@ const jsonLd = {
 
   <CourseTabs />
 
-  <div class="shell grid grid-cols-1 pt-10 pb-30 lg:grid-cols-[1fr_26rem] lg:items-start lg:gap-x-12 lg:pt-19.5 lg:pb-40">
-    <div class="grid min-w-0 gap-12">
+  <div class="shell grid grid-cols-1 pt-10 pb-30 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start lg:gap-x-8 xl:grid-cols-[minmax(0,1fr)_26rem] xl:gap-x-12 lg:pt-19.5 lg:pb-40">
+    <div class="grid min-w-0 grid-cols-1 gap-12">
       <CourseIntro content={content} />
       <CourseUnits content={content} />
       <CourseTeacher teacher={teacher} content={content} />
@@ -100,6 +104,25 @@ const jsonLd = {
 <style is:global>
   .course-section {
     scroll-margin-top: 6.5rem;
+  }
+  /* 用 Shift+Tab 往回移動時，焦點不會被章節列蓋住 */
+  .course-section :is(a, button, summary, input, textarea) {
+    scroll-margin-top: 3rem;
+  }
+  @media (width >= 64rem) {
+    /* 往上跳時導覽列會出現，要多留一點，標題才不會貼著章節列 */
+    .course-section {
+      scroll-margin-top: 9rem;
+    }
+    .course-section :is(a, button, summary, input, textarea) {
+      scroll-margin-top: 7rem;
+    }
+  }
+  @media (width < 64rem) {
+    /* 用鍵盤移動時，焦點不會被底部的購買列蓋住 */
+    html {
+      scroll-padding-bottom: 6rem;
+    }
   }
   /* 點章節導覽時，前面的區塊要先排版，才會停在正確的位置。 */
   :has(> :target) > .course-section {

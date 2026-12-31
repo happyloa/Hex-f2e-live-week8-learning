@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { CourseQuestion } from "@/data/course-content";
+  import { today } from "@/lib/format";
   import { live } from "@/lib/live.svelte";
   import { member, questions, type AskedQuestion } from "@/lib/store";
   import { showToast } from "@/lib/toast";
@@ -23,7 +24,8 @@
   let list: HTMLElement;
 
   const all = $derived([
-    ...saved.current
+    // 登出後不顯示自己的提問，也就不能刪除。
+    ...(current.current ? saved.current : [])
       .filter((question) => question.course === course)
       .map((question, index) => ({
         id: `mine-${index}`,
@@ -48,17 +50,19 @@
     event.preventDefault();
     const value = text.trim();
     if (!value) return;
-    const date = new Intl.DateTimeFormat("sv-SE").format(new Date());
-    questions.update((entries) => [{ course, text: value, date }, ...entries]);
+    questions.update((entries) => [{ course, text: value, date: today() }, ...entries]);
     text = "";
     page = 1;
     showToast("問題已送出，老師回覆後會通知你");
   }
 
   function remove(question: AskedQuestion) {
-    const before = questions.get();
-    questions.set(before.filter((item) => item !== question));
-    showToast("已刪除提問", { label: "復原", run: () => questions.set(before) });
+    const index = questions.get().indexOf(question);
+    questions.update((entries) => entries.filter((item) => item !== question));
+    showToast("已刪除提問", {
+      label: "復原",
+      run: () => questions.update((entries) => entries.toSpliced(index, 0, question)),
+    });
   }
 
   const pagination = (node: HTMLElement) => {
@@ -82,7 +86,7 @@
   {/if}
 {/snippet}
 
-<div class="grid gap-4 lg:w-205" bind:this={list} style="scroll-margin-top:6rem">
+<div class="grid grid-cols-1 scroll-mt-24 gap-4 lg:max-w-205 lg:scroll-mt-36" bind:this={list}>
   <section class="question ask" aria-label="提出問題" data-personal>
     {#if current.current}
       {@render avatar(current.current.name, memberAvatar)}

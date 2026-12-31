@@ -17,6 +17,27 @@ test("探索選單可以換分類和主題，按 Esc 關閉", async ({ page }) =
   await expect(page.locator("[data-menu=explore]")).toBeFocused();
 });
 
+test("探索選單可以只用鍵盤走完", async ({ page }) => {
+  await open(page, "/");
+  const trigger = page.locator("[data-menu=explore]");
+  const menu = page.locator("#menu-explore");
+  await trigger.focus();
+  await page.keyboard.press("Enter");
+  await expect(menu.locator("[data-category]").first()).toBeVisible();
+  await page.keyboard.press("Tab");
+  await expect(menu.locator(":focus")).toHaveCount(1);
+  await page.keyboard.press("Tab");
+  await expect(menu.locator(":focus")).toHaveCount(1);
+  await page.keyboard.press("Escape");
+  await expect(menu).toBeHidden();
+  await expect(trigger).toBeFocused();
+});
+
+test("訪客看不到通知的未讀標記", async ({ page }) => {
+  await open(page, "/");
+  await expect(page.locator("[data-unread-dot]").filter({ visible: true })).toHaveCount(0);
+});
+
 test("搜尋欄沒填會提醒，填了才搜尋", async ({ page }) => {
   await open(page, "/");
   const header = page.locator("header");

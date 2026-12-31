@@ -36,7 +36,7 @@ export function startActions() {
     } else if (favorite) {
       if (!member.get()) {
         rememberFavorite(favorite);
-        location.assign(`${paths.login}?next=${encodeURIComponent(location.pathname)}`);
+        location.assign(`${paths.login}?next=${encodeURIComponent(location.pathname + location.search)}`);
       } else if (toggle(favorites, favorite)) showToast("已加入收藏");
       else
         showToast("已取消收藏", {
@@ -65,11 +65,20 @@ export function startActions() {
     }),
   );
   // 買過的課程不再顯示價格，改成學習進度和上課按鈕。
+  const hasStarted = (slug: string) => {
+    const { done, last, time } = progress.get()[slug] ?? noProgress;
+    return done.length > 0 || last > 0 || time > 0;
+  };
   const showOwned = () => {
     document.querySelectorAll<HTMLElement>("[data-buy]").forEach((button) => {
       const slug = button.dataset.buy!;
-      const started = Boolean(progress.get()[slug]);
-      button.textContent = !owns(slug) ? "立即購買" : started ? "繼續上課" : "前往上課";
+      button.textContent = !owns(slug)
+        ? "立即購買"
+        : button.closest("[data-not-started]")
+          ? "查看開課進度"
+          : hasStarted(slug)
+            ? "繼續上課"
+            : "前往上課";
     });
     document.querySelectorAll<HTMLElement>("[data-purchase]").forEach((card) => {
       const slug = card.dataset.purchase!;
@@ -80,7 +89,7 @@ export function startActions() {
       const done = (progress.get()[slug] ?? noProgress).done.length;
       text.textContent = !units
         ? "募資中，開課後會通知你"
-        : done
+        : hasStarted(slug)
           ? `已完成 ${Math.min(done, units)} / ${units} 個單元`
           : "還沒開始上課";
       card.querySelector<HTMLElement>("[data-owned-bar]")!.style.width =
@@ -89,6 +98,7 @@ export function startActions() {
   };
   purchased.subscribe(showOwned);
   progress.subscribe(showOwned);
+  member.subscribe(showOwned);
 }
 
 async function share() {
