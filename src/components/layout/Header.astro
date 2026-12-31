@@ -48,6 +48,19 @@ const iconButton =
       <Icon name="chevron-down" class="-m-px size-5 text-neutral-60 transition group-hover:text-primary in-aria-expanded:rotate-180 in-aria-expanded:text-primary" />
     </a>
 
+    {/* 探索：內容在第一次打開時才載入。選單都緊接在各自的按鈕後面，Tab 才會照順序進出。 */}
+    <div
+      id="menu-explore"
+      class="menu-panel left-[min(13.5rem,calc(100%-53.875rem))] h-150 max-h-[calc(100dvh-10rem)] w-215.5 overflow-hidden"
+      data-source="/partials/explore/"
+      hidden
+    >
+      <p class="sr-only">載入課程分類</p>
+      <div class="grid h-full grid-cols-[11rem_12rem_1fr] gap-6 p-6" aria-hidden="true">
+        {[10, 8, 3].map((rows) => <div class="grid content-start gap-4">{Array.from({ length: rows }, () => <span class:list={["skeleton rounded-md", rows === 3 ? "h-28" : "h-8"]} />)}</div>)}
+      </div>
+    </div>
+
     <SearchField
       id="header-search"
       placeholder="搜尋各種音樂、數學、程式及設計課程"
@@ -74,8 +87,19 @@ const iconButton =
         aria-controls="menu-notifications"
       >
         <Icon name="bell" />
-        <span data-unread-dot class="absolute top-2 right-2 size-2 lg:top-1.75 rounded-full bg-primary"></span>
+        <span data-unread-dot class="member-only absolute top-2 right-2 size-2 lg:top-1.75 rounded-full bg-primary"></span>
       </button>
+      <div id="menu-notifications" class="menu-panel right-3 w-[min(20rem,calc(100vw-1.5rem))] p-3 lg:right-40" hidden>
+        <button
+          type="button"
+          data-read-all
+          class="mb-2 ml-auto flex items-center gap-1 rounded-sm p-1 text-body2 text-primary hover:underline disabled:text-neutral-60 disabled:no-underline"
+        >
+          <Icon name="check" class="size-4" />全部標記為已讀
+        </button>
+        <NotificationList />
+        <a href="/notifications/" class="link mt-2 block py-2 text-center text-body2">查看所有通知</a>
+      </div>
       <a href={paths.cart} class={iconButton} aria-label="購物車">
         <Icon name="cart" />
         <span
@@ -103,31 +127,6 @@ const iconButton =
         <Avatar id="member" size={44} />
         <span data-member-name class="max-w-32 truncate">Jessica</span>
       </button>
-    </div>
-
-    {/* 探索：內容在第一次打開時才載入 */}
-    <div
-      id="menu-explore"
-      class="menu-panel left-[min(13.5rem,calc(100%-53.875rem))] h-150 w-215.5 overflow-hidden"
-      data-source="/partials/explore/"
-      hidden
-    >
-      <p class="sr-only">載入課程分類</p>
-      <div class="grid h-full grid-cols-[11rem_12rem_1fr] gap-6 p-6" aria-hidden="true">
-        {[10, 8, 3].map((rows) => <div class="grid content-start gap-4">{Array.from({ length: rows }, () => <span class:list={["skeleton rounded-md", rows === 3 ? "h-28" : "h-8"]} />)}</div>)}
-      </div>
-    </div>
-
-    <div id="menu-notifications" class="menu-panel right-3 w-80 p-3 lg:right-40" hidden>
-      <button
-        type="button"
-        data-read-all
-        class="mb-2 ml-auto flex items-center gap-1 rounded-sm p-1 text-body2 text-primary hover:underline disabled:text-neutral-60 disabled:no-underline"
-      >
-        <Icon name="check" class="size-4" />全部標記為已讀
-      </button>
-      <NotificationList />
-      <a href="/notifications/" class="link mt-2 block py-2 text-center text-body2">查看所有通知</a>
     </div>
 
     <div id="menu-member" class="menu-panel right-0 w-59.25 px-3 pt-5.75 pb-6" hidden>

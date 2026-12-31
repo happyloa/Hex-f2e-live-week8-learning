@@ -68,7 +68,7 @@
   {#each providers as { name, icon } (name)}
     <button type="button" class="btn btn-plain relative w-full" onclick={() => enter("Jessica", "jessicadesigner@gmail.com")}>
       <img src={icon} alt="" width="24" height="24" class="absolute left-3.75" />
-      <span class="-ml-4">使用 {name} 帳號登入</span>
+      <span class="-ml-4 max-[22.5rem]:ml-4">使用 {name} 帳號登入</span>
     </button>
   {/each}
 </div>

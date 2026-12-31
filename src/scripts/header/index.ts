@@ -1,6 +1,5 @@
 import { cart } from "@/lib/store";
 import { startAutoHide } from "./auto-hide";
-import { startMember } from "./member";
 import { startMenus } from "./menus";
 import { startMobileMenu } from "./mobile-menu";
 import { startNotifications } from "./notifications";
@@ -11,7 +10,6 @@ export function startHeader() {
   const closeMenus = startMenus(header);
   startMobileMenu();
   startNotifications();
-  startMember();
   if (header.hasAttribute("data-auto-hide")) startAutoHide(header, closeMenus);
 
   cart.subscribe((list) =>

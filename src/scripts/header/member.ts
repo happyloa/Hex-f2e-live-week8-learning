@@ -2,9 +2,11 @@ import { paths } from "@/lib/paths";
 import { member } from "@/lib/store";
 import { flash } from "@/lib/toast";
 
-/** 登入狀態、會員名稱與登出按鈕。 */
+/** 登入狀態、會員名稱與登出按鈕。教室沒有共用的頁首，也要用到。 */
 export function startMember() {
+  // 按登出時已經要回首頁，不要再被帶去登入頁。
   let leaving = false;
+  addEventListener("pagehide", () => (leaving = false));
   member.subscribe((current) => {
     document.documentElement.toggleAttribute("data-member", Boolean(current));
     if (current)

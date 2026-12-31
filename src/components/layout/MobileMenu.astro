@@ -39,11 +39,11 @@ const corner =
   </div>
 
   <div class="member-only grid shrink-0 grid-cols-2 [--tab-end:0.9375rem] [--tab-start:1.0625rem] border-b border-neutral-40 text-center text-neutral-60" role="tablist">
-    <button type="button" class="tab" role="tab" aria-selected="true" aria-controls="menu-tab-explore">探索</button>
-    <button type="button" class="tab" role="tab" aria-selected="false" aria-controls="menu-tab-member">我的會員</button>
+    <button type="button" class="tab" role="tab" id="menu-explore-label" aria-selected="true" aria-controls="menu-tab-explore">探索</button>
+    <button type="button" class="tab" role="tab" id="menu-member-label" aria-selected="false" tabindex="-1" aria-controls="menu-tab-member">我的會員</button>
   </div>
 
-  <div id="menu-tab-explore" class="scroll-area grow px-6 py-4">
+  <div id="menu-tab-explore" role="tabpanel" aria-labelledby="menu-explore-label" class="scroll-area grow px-6 py-4">
     <div data-menu-root>
       <a href={paths.courses} class={`${row} mb-2`}>探索全部</a>
       {
@@ -81,7 +81,7 @@ const corner =
     }
   </div>
 
-  <div id="menu-tab-member" class="peer scroll-area grow px-6 pt-4 pb-4" hidden>
+  <div id="menu-tab-member" role="tabpanel" aria-labelledby="menu-member-label" class="peer scroll-area grow px-6 pt-4 pb-4" hidden>
     <a href={paths.account} class="flex items-center gap-2 border-b border-neutral-40 pb-3.75">
       <Avatar id="member" size={44} class="relative -top-px" />
       <span class="min-w-0">

@@ -26,19 +26,19 @@ export function startResults() {
 
   const compare: Record<Sort, (a: HTMLElement, b: HTMLElement) => number> = {
     popular: (a, b) => Number(a.dataset.order) - Number(b.dataset.order),
-    new: (a, b) => Number(b.dataset.order) - Number(a.dataset.order),
+    new: (a, b) => b.dataset.published!.localeCompare(a.dataset.published!),
     price: (a, b) => Number(a.dataset.price) - Number(b.dataset.price),
   };
   const read = () => {
     const params = new URLSearchParams(location.search);
     query = (params.get("q") ?? "").trim();
     topic = params.get("topic") ?? "";
-    sort = (params.get("sort") ?? "popular") as Sort;
-    if (!(sort in compare)) sort = "popular";
-    page = Math.max(1, Number(params.get("page")) || 1);
+    const saved = params.get("sort") ?? "";
+    sort = Object.hasOwn(compare, saved) ? (saved as Sort) : "popular";
+    page = Math.max(1, Math.trunc(Number(params.get("page"))) || 1);
   };
 
-  /** 每次篩選都留一筆瀏覽記錄，按上一頁會回到前一個條件。 */
+  /** 每次篩選都留一筆瀏覽記錄，按上一頁會回到前一個條件。條件沒變就不留。 */
   const save = () => {
     const next = new URLSearchParams();
     if (query) next.set("q", query);
@@ -46,6 +46,7 @@ export function startResults() {
     if (sort !== "popular") next.set("sort", sort);
     if (page > 1) next.set("page", String(page));
     const search = next.toString();
+    if (search === new URLSearchParams(location.search).toString()) return;
     history.pushState(null, "", search ? `?${search}` : location.pathname);
   };
 
@@ -58,7 +59,7 @@ export function startResults() {
           matchesWords(words, dataset.keywords!),
       )
       .sort(compare[sort]);
-    const size = wide.matches ? 16 : 20;
+    const size = wide.matches ? 24 : 20;
     const total = Math.max(1, Math.ceil(matches.length / size));
     page = Math.min(page, total);
     const visible = new Set(matches.slice((page - 1) * size, page * size));
@@ -119,6 +120,8 @@ export function startResults() {
     page = 1;
     fillInputs();
     change();
+    // 按鈕會跟著條件一起消失，焦點移到結果標題。
+    root.querySelector<HTMLElement>("#results-title")!.focus();
   });
   addEventListener("popstate", () => {
     read();

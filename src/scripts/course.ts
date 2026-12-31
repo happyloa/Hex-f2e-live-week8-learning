@@ -7,6 +7,9 @@ export function startCoursePage() {
   more?.querySelector("button")?.addEventListener("click", () => {
     intro!.style.height = "auto";
     more.remove();
+    // 按鈕不見了，焦點留在介紹裡，按 Tab 才會接著往下。
+    intro!.tabIndex = -1;
+    intro!.focus({ preventScroll: true });
   });
 
   const button = document.querySelector<HTMLButtonElement>("[data-expand-all]");
@@ -35,7 +38,8 @@ function startTabs() {
       "data-stuck",
       nav.getBoundingClientRect().top > sentinel.getBoundingClientRect().bottom + 1,
     );
-    const line = innerHeight * 0.35;
+    // 視窗高度不夠時，至少要包含點頁籤後標題停下來的位置。
+    const line = Math.max(innerHeight * 0.35, 256);
     const index = Math.max(
       0,
       sections.findLastIndex((section) => section.getBoundingClientRect().top <= line),

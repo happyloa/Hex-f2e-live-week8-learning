@@ -65,16 +65,18 @@ export function startActions() {
     }),
   );
   // 買過的課程不再顯示價格，改成學習進度和上課按鈕。
+  const hasStarted = (slug: string) => {
+    const { done, last, time } = progress.get()[slug] ?? noProgress;
+    return done.length > 0 || last > 0 || time > 0;
+  };
   const showOwned = () => {
     document.querySelectorAll<HTMLElement>("[data-buy]").forEach((button) => {
       const slug = button.dataset.buy!;
-      const { done, last, time } = progress.get()[slug] ?? noProgress;
-      const started = done.length > 0 || last > 0 || time > 0;
       button.textContent = !owns(slug)
         ? "立即購買"
-        : button.closest("[data-funding]")
+        : button.closest("[data-not-started]")
           ? "查看開課進度"
-          : started
+          : hasStarted(slug)
             ? "繼續上課"
             : "前往上課";
     });
@@ -87,7 +89,7 @@ export function startActions() {
       const done = (progress.get()[slug] ?? noProgress).done.length;
       text.textContent = !units
         ? "募資中，開課後會通知你"
-        : done
+        : hasStarted(slug)
           ? `已完成 ${Math.min(done, units)} / ${units} 個單元`
           : "還沒開始上課";
       card.querySelector<HTMLElement>("[data-owned-bar]")!.style.width =
@@ -96,6 +98,7 @@ export function startActions() {
   };
   purchased.subscribe(showOwned);
   progress.subscribe(showOwned);
+  member.subscribe(showOwned);
 }
 
 async function share() {

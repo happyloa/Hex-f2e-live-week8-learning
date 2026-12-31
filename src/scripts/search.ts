@@ -1,5 +1,9 @@
 import { searches } from "@/lib/store";
 
+/** 記到最近搜尋，最多留五筆。 */
+export const rememberSearch = (term: string) =>
+  searches.update((list) => [term, ...list.filter((item) => item !== term)].slice(0, 5));
+
 /** 搜尋框：沒填關鍵字時在框下提示，清除後把焦點放回輸入框。搜尋建議在第一次點進來時才載入。 */
 export function startSearch() {
   document.querySelectorAll<HTMLFormElement>("[data-search]").forEach((form) => {
@@ -21,7 +25,7 @@ export function startSearch() {
     form.addEventListener("submit", (event) => {
       const value = (input.value = input.value.trim());
       if (value) {
-        searches.update((list) => [value, ...list.filter((item) => item !== value)].slice(0, 5));
+        rememberSearch(value);
         return;
       }
       event.preventDefault();

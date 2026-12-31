@@ -18,7 +18,7 @@ export const categories = [
     id: "music",
     name: "音樂",
     label: "音樂創作",
-    topics: ["音樂製作", "樂器演奏", "詞曲創作", "歌唱技巧"],
+    topics: ["音樂製作", "樂器演奏", "詞曲創作"],
   },
   {
     id: "photography",
@@ -127,7 +127,7 @@ export const categories = [
     id: "lifestyle",
     name: "生活品味",
     label: "生活品味",
-    topics: ["烹飪料理", "咖啡", "居家收納"],
+    topics: ["烹飪料理", "咖啡"],
   },
 ] as const satisfies Category[];
 

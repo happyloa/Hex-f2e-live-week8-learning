@@ -27,7 +27,13 @@ const highlights = [
   { id: "new", label: "最新課程" },
   { id: "topic", label: "話題最高" },
 ];
-const row = courses.slice(0, 12);
+// 三個頁籤各取前 12 堂，全部先放進頁面，不在目前頁籤的先隱藏。
+const ROW = 12;
+const popularRow = courses.slice(0, ROW);
+const newRow = courses.toSorted((a, b) => b.published.localeCompare(a.published)).slice(0, ROW);
+const topicRow = courses.toSorted((a, b) => b.reviews - a.reviews).slice(0, ROW);
+const row = [...new Set([...popularRow, ...newRow, ...topicRow])];
+const slugs = (list: Course[]) => list.map(({ slug }) => slug).join(" ");
 ---
 
 <Site title={title} description={description}>
@@ -38,7 +44,7 @@ const row = courses.slice(0, 12);
   <ListBanner title={title} crumbs={crumbs} topics={topics} />
 
   <div data-discovery>
-    <section class="shell pt-10.25" aria-label="推薦課程" data-highlights>
+    <section class="shell pt-10.25" aria-label="推薦課程" data-highlights data-popular={slugs(popularRow)} data-new={slugs(newRow)} data-topic={slugs(topicRow)}>
       <h2 class="sr-only">推薦課程</h2>
       <div class="flex gap-2 [--tab-end:0.875rem] border-b border-neutral-40 max-lg:-mx-3 max-lg:gap-6 max-lg:px-3" role="group" aria-label="推薦方式">
         {
@@ -50,7 +56,7 @@ const row = courses.slice(0, 12);
         }
       </div>
       <div class="pt-10 lg:pt-20">
-        <CourseRow courses={row} label="推薦課程" priority />
+        <CourseRow courses={row} hiddenFrom={popularRow.length} label="推薦課程" priority />
       </div>
     </section>
 
@@ -95,27 +101,26 @@ const row = courses.slice(0, 12);
   </div>
 
   <CourseResults courses={courses} label={label} />
-  <div class="defer-layout defer-layout-lg [--height:46.625rem] [--height-lg:40.5rem] py-20 lg:pt-[calc(12.5rem-0.38px)] lg:pb-30"><CategoryPanel /></div>
+  <div class="defer-layout defer-layout-lg [--height:46.625rem] [--height-lg:40.5rem] pt-30 pb-10 lg:pt-[calc(12.5rem-0.38px)] lg:pb-30"><CategoryPanel /></div>
 </Site>
 
 <script>
   import { enter } from "@/lib/motion";
 
-  /** 切換最熱門、最新、話題最高：同一列課程重新排序。 */
+  /** 切換最熱門、最新、話題最高：換掉同一列裡的課程。 */
   const root = document.querySelector<HTMLElement>("[data-highlights]");
   const track = root?.querySelector("[data-track]");
   if (root && track) {
-    const popular = [...track.children];
-    const orders: Record<string, Element[]> = {
-      popular,
-      new: [...popular].reverse(),
-      topic: popular.toSorted((a, b) => popular.indexOf(a) % 3 - popular.indexOf(b) % 3),
-    };
+    const cards = [...track.querySelectorAll<HTMLElement>("[data-course]")];
     const tabs = [...root.querySelectorAll<HTMLElement>("[data-highlight]")];
     tabs.forEach((tab) =>
       tab.addEventListener("click", () => {
-        track.append(...orders[tab.dataset.highlight!]!);
-        enter([...track.children].slice(0, 5));
+        const chosen = root.dataset[tab.dataset.highlight!]!
+          .split(" ")
+          .map((slug) => cards.find((card) => card.dataset.course === slug)!);
+        cards.forEach((card) => (card.hidden = !chosen.includes(card)));
+        track.append(...chosen);
+        enter(chosen.slice(0, 5));
         tabs.forEach((item) =>
           item === tab ? item.setAttribute("aria-current", "true") : item.removeAttribute("aria-current"),
         );

@@ -1,6 +1,7 @@
 import { matchesWords, splitWords, suggestedTerms, type SearchEntry } from "@/lib/search";
 import { paths } from "@/lib/paths";
 import { searches } from "@/lib/store";
+import { rememberSearch } from "./search";
 
 const LIMIT = 5;
 const row =
@@ -164,6 +165,8 @@ export function setupSuggest(form: HTMLFormElement, input: HTMLInputElement) {
       );
       return;
     }
+    const all = link(searchUrl(query), element("span", "text-primary", `查看全部 ${matches.length} 筆結果`));
+    all.addEventListener("click", () => rememberSearch(query));
     show(
       ...matches.slice(0, LIMIT).map(({ slug, title, label, image }) => {
         const picture = document.createElement("img");
@@ -179,7 +182,7 @@ export function setupSuggest(form: HTMLFormElement, input: HTMLInputElement) {
           element("span", "ml-auto shrink-0 text-body2", label),
         );
       }),
-      link(searchUrl(query), element("span", "text-primary", `查看全部 ${matches.length} 筆結果`)),
+      all,
     );
   };
 
