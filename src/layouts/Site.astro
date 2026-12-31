@@ -15,6 +15,10 @@ interface Props {
   /** 不讓搜尋引擎收錄（購物車、會員頁） */
   noindex?: boolean;
   autoHideHeader?: boolean;
+  /** 分享到社群時的圖片，預設是網站的 */
+  image?: string;
+  /** 給搜尋引擎的結構化資料 */
+  jsonLd?: Record<string, unknown>;
   main?: string;
   body?: string;
 }
@@ -26,6 +30,8 @@ const {
   membersOnly = false,
   noindex = membersOnly,
   autoHideHeader = false,
+  image = "/og.png",
+  jsonLd,
   main = "",
   body = "bg-white",
 } = Astro.props;
@@ -47,7 +53,7 @@ const url = new URL(Astro.url.pathname, Astro.site);
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
     <meta property="og:url" content={url} />
-    <meta property="og:image" content={new URL("/og.png", Astro.site)} />
+    <meta property="og:image" content={new URL(image, Astro.site)} />
     <meta name="twitter:card" content="summary_large_image" />
     {/* 在第一次排版前載入，字型換上時才不用整頁重排。 */}
     {
@@ -62,6 +68,7 @@ const url = new URL(Astro.url.pathname, Astro.site);
         navigation: auto;
       }
     </style>
+    {jsonLd && <script is:inline type="application/ld+json" set:html={JSON.stringify({ "@context": "https://schema.org", ...jsonLd }).replaceAll("<", "\\u003c")} />}
     <slot name="head" />
     {/* 在第一次繪製前標上狀態，導覽列與會員頁不會先閃過錯的內容。 */}
     <script is:inline define:vars={{ membersOnly }}>
@@ -114,7 +121,7 @@ const url = new URL(Astro.url.pathname, Astro.site);
     <div
       id="toast"
       role="status"
-      class="pointer-events-none fixed bottom-6 left-1/2 z-50 w-max max-w-[calc(100%-1.5rem)] -translate-x-1/2 translate-y-4 rounded-lg bg-ink px-6 py-4 text-white opacity-0 shadow-card transition duration-300 max-lg:bottom-28 data-show:translate-y-0 data-show:opacity-100"
+      class="pointer-events-none fixed bottom-6 left-1/2 z-50 flex w-max max-w-[calc(100%-1.5rem)] -translate-x-1/2 items-center gap-4 translate-y-4 rounded-lg bg-ink px-6 py-4 text-white opacity-0 shadow-card transition duration-300 max-lg:bottom-28 data-show:pointer-events-auto data-show:translate-y-0 data-show:opacity-100"
     >
     </div>
     <script>

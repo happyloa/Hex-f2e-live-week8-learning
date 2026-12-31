@@ -5,6 +5,7 @@ import Rating from "@/components/ui/Rating.astro";
 import { getCategory } from "@/data/categories";
 import type { Course } from "@/data/courses";
 import { getTeacher } from "@/data/teachers";
+import Icon from "@/components/ui/Icon.astro";
 import { formatNumber, formatPrice } from "@/lib/format";
 import { courseImage } from "@/lib/images";
 import { paths } from "@/lib/paths";
@@ -15,9 +16,13 @@ interface Props {
   compact?: boolean;
   /** 圖片優先下載，用在一進頁面就看得到的那一張 */
   priority?: boolean;
+  /** 我的課程：點了直接上課，圖片下緣顯示進度。募資中的課程還不能上課 */
+  learning?: { units: number; waiting: boolean };
+  /** 我的收藏：圖片右上角可以取消收藏 */
+  removable?: boolean;
 }
 
-const { course, compact = false, priority = false } = Astro.props;
+const { course, compact = false, priority = false, learning, removable = false } = Astro.props;
 const teacher = getTeacher(course.teacher);
 /** 卡片放不下人數和評分時，評分移到標籤那一行，人數才不會折行。人數有四位數以上時，卡片要更大才放得下。 */
 const ratingClass = [
@@ -40,7 +45,7 @@ const ratingClass = [
 >
   <div
     class:list={[
-      "relative overflow-hidden",
+      "relative overflow-hidden bg-neutral-40",
       compact
         ? "max-lg:size-25 max-lg:rounded-lg lg:h-50 lg:rounded-t-card"
         : "h-50 rounded-t-card",
@@ -70,6 +75,30 @@ const ratingClass = [
         </span>
       )
     }
+    {
+      learning && (
+        <div class="absolute inset-x-0 bottom-0" data-learning={learning.waiting ? undefined : learning.units}>
+          <span class="mb-3 ml-4 inline-block rounded-full bg-black/70 px-3 py-1 text-body2 text-white" data-learning-text>
+            {learning.waiting ? "等待開課" : "還沒開始"}
+          </span>
+          <span class="block h-1 bg-white/60">
+            <span class="block h-full w-0 bg-primary transition-[width] duration-700 ease-out" data-learning-bar />
+          </span>
+        </div>
+      )
+    }
+    {
+      removable && (
+        <button
+          type="button"
+          data-favorite={course.slug}
+          aria-label={`取消收藏：${course.title}`}
+          class="absolute top-4 right-4 z-10 grid size-10 place-items-center rounded-full bg-white text-primary shadow-float transition-colors hover:bg-primary-10"
+        >
+          <Icon name="bookmark" class="size-5" />
+        </button>
+      )
+    }
   </div>
   <div class:list={["flex grow flex-col", compact ? "@container min-w-0 max-lg:block lg:pt-4" : "pt-4"]}>
     <h3
@@ -79,7 +108,7 @@ const ratingClass = [
       ]}
     >
       <a
-        href={paths.course(course.slug)}
+        href={learning && !learning.waiting ? paths.learn(course.slug) : paths.course(course.slug)}
         class="transition-colors group-hover:text-primary after:absolute after:inset-0 after:content-['']"
       >
         {course.title}

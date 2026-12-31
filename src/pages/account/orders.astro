@@ -1,13 +1,16 @@
 ---
+import { getImage } from "astro:assets";
 import SectionTitle from "@/components/ui/SectionTitle.astro";
 import Orders from "@/islands/Orders.svelte";
 import Account from "@/layouts/Account.astro";
-import { getCatalog } from "@/lib/images";
+import { brandImage, getCatalog } from "@/lib/images";
+
+const empty = await getImage({ src: brandImage("empty"), format: "webp" });
 ---
 
 <Account title="訂單記錄">
   <div class="pt-10 pb-20 lg:pt-15 lg:pb-30">
     <SectionTitle as="h1" compact>訂單記錄</SectionTitle>
-    <div class="mt-6 lg:mt-10"><Orders client:load catalog={await getCatalog()} /></div>
+    <div class="mt-6 lg:mt-10"><Orders client:load catalog={await getCatalog()} emptyImage={empty.src} /></div>
   </div>
 </Account>

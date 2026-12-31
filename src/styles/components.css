@@ -313,6 +313,29 @@
   }
 }
 
+/* 內容載入前的灰色區塊 */
+@utility skeleton {
+  background: var(--color-neutral-40);
+  animation: skeleton 1.2s ease-in-out infinite alternate;
+}
+@keyframes skeleton {
+  to {
+    opacity: 0.45;
+  }
+}
+
+/* 提示裡的「復原」、「查看」按鈕，由 lib/toast.ts 產生 */
+.toast-action {
+  margin-block: -0.5rem;
+  padding: 0.5rem;
+  flex-shrink: 0;
+  color: var(--color-primary-40);
+  font-weight: 600;
+}
+.toast-action:hover {
+  color: var(--color-white);
+}
+
 /* 不放進 layer，才能蓋過 btn-icon 的底色 */
 /* 輪播箭頭跨在容器邊緣，可以按的那一側是藍底 */
 .carousel-arrow {

@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import { paths } from "@/lib/paths";
-  import { member } from "@/lib/store";
+  import { nameFromEmail, signIn } from "@/lib/session";
   import { isEmail, safeNext } from "@/lib/validation";
   import TextField from "./TextField.svelte";
 
@@ -38,8 +38,8 @@
     }
   });
 
-  function signIn(address: string) {
-    member.set({ name: "Jessica", email: address });
+  function enter(name: string, address: string) {
+    signIn(name, address, mode === "register" ? "帳號建立好了" : "歡迎回來");
     location.replace(safeNext(new URLSearchParams(location.search).get("next"), paths.home));
   }
 
@@ -48,13 +48,13 @@
     if (!valid) return;
     if (remember) localStorage.setItem(REMEMBER, email);
     else localStorage.removeItem(REMEMBER);
-    signIn(email.trim());
+    enter(nameFromEmail(email), email.trim());
   }
 </script>
 
 <div class="grid gap-4">
   {#each providers as { name, icon } (name)}
-    <button type="button" class="btn btn-plain relative w-full" onclick={() => signIn("jessicadesigner@gmail.com")}>
+    <button type="button" class="btn btn-plain relative w-full" onclick={() => enter("Jessica", "jessicadesigner@gmail.com")}>
       <img src={icon} alt="" width="24" height="24" class="absolute left-3.75" />
       <span class="-ml-4">使用 {name} 帳號登入</span>
     </button>

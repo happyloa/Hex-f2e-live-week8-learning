@@ -4,9 +4,20 @@ import PageBanner from "@/components/ui/PageBanner.astro";
 import SectionTitle from "@/components/ui/SectionTitle.astro";
 import { faq } from "@/data/faq";
 import Site from "@/layouts/Site.astro";
+
+const jsonLd = {
+  "@type": "FAQPage",
+  mainEntity: faq.flatMap(({ items }) =>
+    items.map(({ question, answer }) => ({
+      "@type": "Question",
+      name: question,
+      acceptedAnswer: { "@type": "Answer", text: answer },
+    })),
+  ),
+};
 ---
 
-<Site title="常見問題" description="付款、發票、退款、募資與上課的常見問題。">
+<Site title="常見問題" description="付款、發票、退款、募資與上課的常見問題。" jsonLd={jsonLd}>
   <PageBanner title="常見問題" />
   <div class="shell grid max-w-4xl gap-12 py-10 lg:gap-16 lg:py-20">
     {

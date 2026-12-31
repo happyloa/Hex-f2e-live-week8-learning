@@ -1,6 +1,7 @@
 ---
 import Carousel from "@/components/ui/Carousel.astro";
 import type { Course } from "@/data/courses";
+import { countUnits, getCourseContent } from "@/data/course-content";
 import CourseCard from "./CourseCard.astro";
 
 interface Props {
@@ -15,10 +16,12 @@ interface Props {
   priority?: boolean;
   /** 從第幾張開始先隱藏（會員頁依瀏覽器資料顯示） */
   hiddenFrom?: number;
+  /** 會員頁的卡片：我的課程顯示進度，我的收藏可以取消收藏 */
+  mode?: "learning" | "favorites";
   class?: string;
 }
 
-const { courses, label, bleed = false, dots = false, priority = false, desktopOnly, hiddenFrom = Infinity, class: className = "[--arrow-top:14.5rem]" } = Astro.props;
+const { courses, label, bleed = false, dots = false, priority = false, desktopOnly, hiddenFrom = Infinity, mode, class: className = "[--arrow-top:14.5rem]" } = Astro.props;
 ---
 
 {/* 一列四張課程卡，手機可以左右滑。上下多留空間給陰影。 */}
@@ -35,7 +38,16 @@ const { courses, label, bleed = false, dots = false, priority = false, desktopOn
   {
     courses.map((course, index) => (
       <li class:list={["w-76.5", course.slug === desktopOnly && "max-lg:hidden"]} data-course={course.slug} hidden={index >= hiddenFrom}>
-        <CourseCard course={course} priority={priority && index === 0} />
+        <CourseCard
+          course={course}
+          priority={priority && index === 0}
+          removable={mode === "favorites"}
+          learning={
+            mode === "learning"
+              ? { units: countUnits(getCourseContent(course).chapters), waiting: Boolean(course.funding) }
+              : undefined
+          }
+        />
       </li>
     ))
   }

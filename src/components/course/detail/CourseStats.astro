@@ -29,7 +29,7 @@ const teacher = getTeacher(course.teacher);
       <dt class="flex items-center gap-0.5 font-semibold text-black lg:gap-0.75 lg:text-h6">
         <Icon name="star" class="-ml-0.5 size-5 text-star lg:-ml-px lg:size-5.5" />{formatRating(course.rating)}
       </dt>
-      <dd class="mt-2 text-body2 lg:text-body">{formatNumber(course.reviews)} 條評論</dd>
+      <dd class="mt-2 text-body2 lg:text-body"><a href="#reviews" class="transition-colors hover:text-primary">{formatNumber(course.reviews)} 條評論</a></dd>
     </div>
     <div>
       <dt class="font-semibold text-black lg:text-h6">{content.stats.duration}</dt>

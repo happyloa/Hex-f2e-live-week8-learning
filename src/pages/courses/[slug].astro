@@ -1,9 +1,11 @@
 ---
+import { getImage } from "astro:assets";
 import CourseRow from "@/components/course/CourseRow.astro";
 import PurchaseCard from "@/components/course/PurchaseCard.astro";
 import CourseHero from "@/components/course/detail/CourseHero.astro";
 import CourseIntro from "@/components/course/detail/CourseIntro.astro";
 import CourseQuestions from "@/components/course/detail/CourseQuestions.astro";
+import CourseReviews from "@/components/course/detail/CourseReviews.astro";
 import CourseStats from "@/components/course/detail/CourseStats.astro";
 import CourseTabs from "@/components/course/detail/CourseTabs.astro";
 import CourseTeacher from "@/components/course/detail/CourseTeacher.astro";
@@ -11,7 +13,7 @@ import CourseUnits from "@/components/course/detail/CourseUnits.astro";
 import TrialDialog from "@/components/course/detail/TrialDialog.astro";
 import SectionTitle from "@/components/ui/SectionTitle.astro";
 import { getCategory } from "@/data/categories";
-import { getCourseContent } from "@/data/course-content";
+import { countUnits, getCourseContent } from "@/data/course-content";
 import { courses, type Course } from "@/data/courses";
 import { getTeacher } from "@/data/teachers";
 import Site from "@/layouts/Site.astro";
@@ -34,9 +36,25 @@ const coverSmall = content.cover ? courseDetailImage(`${content.cover}-sm`) : un
 const related = courses
   .filter((item) => item.category === course.category && item.slug !== course.slug)
   .slice(0, 4);
+const share = await getImage({ src: courseImage(course.image), width: 1200, height: 630, fit: "cover", format: "jpeg" });
+const jsonLd = {
+  "@type": "Course",
+  name: course.title,
+  description: course.summary,
+  image: new URL(share.src, Astro.site).href,
+  inLanguage: "zh-Hant-TW",
+  provider: { "@type": "Organization", name: "Learning", sameAs: Astro.site?.href },
+  offers: { "@type": "Offer", category: "Paid", price: course.price, priceCurrency: "TWD" },
+  hasCourseInstance: {
+    "@type": "CourseInstance",
+    courseMode: "Online",
+    courseWorkload: `PT${course.minutes}M`,
+    instructor: { "@type": "Person", name: teacher.name },
+  },
+};
 ---
 
-<Site title={course.title} description={course.summary} body="bg-neutral-10" autoHideHeader>
+<Site title={course.title} description={course.summary} body="bg-neutral-10" autoHideHeader image={share.src} jsonLd={jsonLd}>
   <div class="relative">
     <div
       class="absolute inset-x-0 -z-1 bg-linear-to-b from-neutral-10 from-45% to-[#ebf6ff] max-lg:hidden lg:-top-38 lg:h-[calc(100%+9.5rem-4.25rem)] lg:rounded-b-[15rem]"
@@ -54,9 +72,10 @@ const related = courses
       <CourseUnits content={content} />
       <CourseTeacher teacher={teacher} content={content} />
       <CourseQuestions course={course} content={content} />
+      <CourseReviews course={course} />
     </div>
 
-    <PurchaseCard course={course} />
+    <PurchaseCard course={course} units={countUnits(content.chapters)} />
   </div>
 
   {
@@ -70,7 +89,7 @@ const related = courses
     )
   }
 
-  <TrialDialog course={course} cover={cover} />
+  <TrialDialog course={course} content={content} cover={cover} />
 </Site>
 
 <script>

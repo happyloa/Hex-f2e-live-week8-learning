@@ -9,21 +9,40 @@
     label: string;
     disabled: boolean;
     onaction: () => void;
+    /** 手續費，已包含在 total */
+    fee?: number;
+    /** 還沒填好的欄位，按了會跳到第一個 */
+    missing?: string[];
+    onmissing?: () => void;
   }
 
-  let { count, total, label, disabled, onaction }: Props = $props();
+  let { count, total, label, disabled, onaction, fee = 0, missing = [], onmissing }: Props = $props();
   let sheet: HTMLDialogElement;
 </script>
 
 {#snippet details()}
   <div class="flex justify-between border-b border-neutral-40 pb-7.5">
     <span>{count} 項課程小計</span>
-    <span class="font-semibold">{formatPrice(total)}</span>
+    <span class="font-semibold">{formatPrice(total - fee)}</span>
   </div>
+  {#if fee}
+    <div class="flex justify-between border-b border-neutral-40 py-4">
+      <span>手續費</span>
+      <span class="font-semibold">{formatPrice(fee)}</span>
+    </div>
+  {/if}
   <div class="mt-8 flex items-end lg:mt-8.25 justify-between">
     <span class="lg:mb-0.5">總計</span>
     <b class="text-h3 font-semibold text-black">{formatPrice(total)}</b>
   </div>
+{/snippet}
+
+{#snippet reminder(className: string)}
+  {#if missing.length}
+    <button type="button" class={["text-left text-body2 text-primary-120 hover:underline", className]} onclick={onmissing}>
+      還有 {missing.length} 個欄位要填：{missing.join("、")}
+    </button>
+  {/if}
 {/snippet}
 
 {#snippet terms()}
@@ -36,12 +55,14 @@
   <h2 id="summary-title" class="mb-8 text-h5">訂單明細</h2>
   {@render details()}
   <button type="button" class="btn btn-primary mt-8 mb-4 w-full" {disabled} onclick={onaction}>{label}</button>
+  {@render reminder("mb-4 w-full")}
   {@render terms()}
 </aside>
 
 <div
-  class="sticky bottom-0 z-20 flex items-center justify-between border-t border-neutral-40 bg-white px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:hidden"
+  class="sticky bottom-0 z-20 flex flex-wrap items-center justify-between border-t border-neutral-40 bg-white px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:hidden"
 >
+  {@render reminder("mb-2 w-full truncate")}
   <div>
     <button
       type="button"

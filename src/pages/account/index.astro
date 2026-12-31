@@ -11,9 +11,9 @@ import Account from "@/layouts/Account.astro";
     empty="這裡還沒有課程"
     tabs={[
       { label: "所有課程", value: "" },
-      { label: "正在上課中", value: "active" },
-      { label: "等待開課", value: "waiting" },
-      { label: "已完課", value: "finished" },
+      { label: "正在上課中", value: "active", empty: "目前沒有正在上的課程" },
+      { label: "等待開課", value: "waiting", empty: "沒有等待開課的課程" },
+      { label: "已完課", value: "finished", empty: "還沒有完課的課程" },
     ]}
   />
 </Account>

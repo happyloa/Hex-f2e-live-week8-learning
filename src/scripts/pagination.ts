@@ -50,6 +50,8 @@ export function renderPagination(
     group.append(...pages.map((page) => (page ? item(`第 ${page} 頁`, page, String(page)) : gap())));
     return group;
   };
+  // 按鈕會整組重畫，用鍵盤操作時把焦點放回目前這一頁。
+  const focused = container.contains(document.activeElement);
   container.replaceChildren(
     item("第一頁", 1, icons.first, current === 1),
     item("上一頁", current - 1, icons.previous, current === 1),
@@ -58,4 +60,8 @@ export function renderPagination(
     item("下一頁", current + 1, icons.next, current === total),
     item("最後一頁", total, icons.last, current === total),
   );
+  if (focused)
+    [...container.querySelectorAll<HTMLElement>("[aria-current]")]
+      .find((button) => button.offsetWidth)
+      ?.focus({ preventScroll: true });
 }

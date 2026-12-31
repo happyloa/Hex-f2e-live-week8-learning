@@ -1,7 +1,7 @@
 <script lang="ts">
   import type { CourseQuestion } from "@/data/course-content";
   import { live } from "@/lib/live.svelte";
-  import { member, questions } from "@/lib/store";
+  import { member, questions, type AskedQuestion } from "@/lib/store";
   import { showToast } from "@/lib/toast";
   import { renderPagination } from "@/scripts/pagination";
 
@@ -32,10 +32,16 @@
         date: question.date,
         text: question.text,
         reply: undefined,
+        /** 自己的提問：還沒有回覆，可以刪除 */
+        source: question,
       })),
     ...items,
   ]);
   const total = $derived(Math.max(1, Math.ceil(all.length / PAGE_SIZE)));
+  $effect(() => {
+    // 刪到這一頁沒有內容時，回到最後一頁。
+    if (page > total) page = total;
+  });
   const visible = $derived(all.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE));
 
   function submit(event: SubmitEvent) {
@@ -47,6 +53,12 @@
     text = "";
     page = 1;
     showToast("問題已送出，老師回覆後會通知你");
+  }
+
+  function remove(question: AskedQuestion) {
+    const before = questions.get();
+    questions.set(before.filter((item) => item !== question));
+    showToast("已刪除提問", { label: "復原", run: () => questions.set(before) });
   }
 
   const pagination = (node: HTMLElement) => {
@@ -117,6 +129,12 @@
       </header>
       <div class="body mt-4 max-lg:mt-6 max-lg:text-body2">
         <p class="break-words whitespace-pre-line">{question.text}</p>
+        {#if "source" in question}
+          <p class="mt-4 flex items-center justify-between gap-4 text-body2">
+            <span class="hint">等待講師回覆</span>
+            <button type="button" class="transition-colors hover:text-alert" onclick={() => remove(question.source)}>刪除提問</button>
+          </p>
+        {/if}
         {#if question.reply}
           <div class="mt-4 rounded-xl bg-neutral-10 p-4">
             <p class="flex items-center gap-1.75 text-body font-semibold lg:gap-1.5 text-black">

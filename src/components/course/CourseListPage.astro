@@ -99,6 +99,8 @@ const row = courses.slice(0, 12);
 </Site>
 
 <script>
+  import { enter } from "@/lib/motion";
+
   /** 切換最熱門、最新、話題最高：同一列課程重新排序。 */
   const root = document.querySelector<HTMLElement>("[data-highlights]");
   const track = root?.querySelector("[data-track]");
@@ -113,6 +115,7 @@ const row = courses.slice(0, 12);
     tabs.forEach((tab) =>
       tab.addEventListener("click", () => {
         track.append(...orders[tab.dataset.highlight!]!);
+        enter([...track.children].slice(0, 5));
         tabs.forEach((item) =>
           item === tab ? item.setAttribute("aria-current", "true") : item.removeAttribute("aria-current"),
         );

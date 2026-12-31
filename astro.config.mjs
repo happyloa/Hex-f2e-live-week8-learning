@@ -9,7 +9,7 @@ export default defineConfig({
   prefetch: { prefetchAll: true, defaultStrategy: "hover" },
   integrations: [
     svelte(),
-    sitemap({ filter: (page) => !/\/(account|cart|checkout|ui-kit)\//.test(page) }),
+    sitemap({ filter: (page) => !/\/(account|cart|checkout|ui-kit|learn|partials|login|register|forgot-password|notifications)\//.test(page) }),
   ],
   vite: { plugins: [tailwindcss()] },
 });

@@ -1,16 +1,22 @@
 ---
 import type { ImageMetadata } from "astro";
-import { Image } from "astro:assets";
+import { getImage } from "astro:assets";
 import Icon from "@/components/ui/Icon.astro";
+import type { CourseContent } from "@/data/course-content";
 import type { Course } from "@/data/courses";
+import Trial from "@/islands/Trial.svelte";
 
 /** 課程的試看視窗 */
 interface Props {
   course: Course;
+  content: CourseContent;
   cover: ImageMetadata;
 }
 
-const { course, cover } = Astro.props;
+const { course, content, cover } = Astro.props;
+const [chapter] = content.chapters;
+const [minutes = 0, seconds = 0] = chapter!.units[0]!.duration.split(":").map(Number);
+const poster = await getImage({ src: cover, width: 746, format: "webp" });
 ---
 
 <dialog
@@ -25,7 +31,13 @@ const { course, cover } = Astro.props;
       <Icon name="close" />
     </button>
   </div>
-  <Image src={cover} alt="" width={746} loading="lazy" class="aspect-video w-full rounded-lg object-cover" />
+  <Trial
+    client:visible
+    slug={course.slug}
+    title="課程說明"
+    kicker={course.title}
+    seconds={minutes * 60 + seconds}
+    poster={poster.src}
+  />
   <p class="mt-4">{course.summary}</p>
-  <p class="mt-2 text-body2 text-neutral-60">這是切版練習，沒有附上實際的課程影片。</p>
 </dialog>
