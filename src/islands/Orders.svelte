@@ -28,9 +28,9 @@
         </summary>
         <ul class="border-t border-neutral-40 px-4 lg:px-6">
           {#each order.courses.flatMap((slug) => catalog.find((item) => item.slug === slug) ?? []) as item (item.slug)}
-            <li class="flex items-center gap-4 border-b border-neutral-40 py-4 last:border-0">
-                <img src={item.image} alt="" width="100" height="56" loading="lazy" class="h-14 w-25 rounded-md object-cover" />
-                <a href={paths.course(item.slug)} class="grow transition-colors hover:text-primary">{item.title}</a>
+            <li class="flex items-center gap-4 border-b border-neutral-40 py-4 last:border-0 max-[22.5rem]:gap-3">
+                <img src={item.image} alt="" width="100" height="56" loading="lazy" class="h-14 w-25 rounded-md object-cover max-[22.5rem]:h-9 max-[22.5rem]:w-16 max-[22.5rem]:shrink-0" />
+                <a href={paths.course(item.slug)} class="min-w-0 grow transition-colors hover:text-primary">{item.title}</a>
                 <span class="shrink-0 font-semibold text-black">{formatPrice(item.price)}</span>
               </li>
           {/each}

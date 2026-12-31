@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { ReviewSummary } from "@/data/course-content/reviews";
-  import { formatNumber, formatRating } from "@/lib/format";
+  import { formatNumber, formatRating, today } from "@/lib/format";
   import { live } from "@/lib/live.svelte";
   import { member, purchased, reviews, type OwnReview } from "@/lib/store";
   import { showToast } from "@/lib/toast";
@@ -10,17 +10,21 @@
     course: string;
     average: number;
     total: number;
+    /** 還在募資，沒有人上過課 */
+    funding: boolean;
   }
 
   const FIRST = 3;
   const labels = ["", "不推薦", "普通", "還可以", "很不錯", "非常推薦"];
-  let { course, average, total, shares, items }: Props = $props();
+  let { course, average, total, funding, shares, items }: Props = $props();
 
   const current = live(member);
   const owned = live(purchased);
   const saved = live(reviews);
   const mine = $derived(saved.current.find((review) => review.course === course));
-  const canReview = $derived(Boolean(current.current) && owned.current.includes(course));
+  const canReview = $derived(
+    !funding && Boolean(current.current) && owned.current.includes(course),
+  );
 
   /** 只看幾顆星，0 是全部 */
   let star = $state(0);
@@ -43,8 +47,7 @@
   function submit(event: SubmitEvent) {
     event.preventDefault();
     if (!rating || !text.trim()) return;
-    const date = new Intl.DateTimeFormat("sv-SE").format(new Date());
-    put({ course, rating, text: text.trim(), date });
+    put({ course, rating, text: text.trim(), date: today() });
     editing = false;
     showToast("已送出評價，謝謝你的分享");
   }
@@ -52,6 +55,8 @@
     const review = mine;
     if (!review) return;
     reviews.update((list) => list.filter((item) => item.course !== course));
+    rating = 0;
+    text = "";
     showToast("已刪除評價", { label: "復原", run: () => put(review) });
   }
 </script>
@@ -65,19 +70,22 @@
 {/snippet}
 
 {#snippet review(author: string, value: number, date: string, body: string, own = false)}
-  <article class="review rounded-card bg-white p-4 lg:p-8">
+  <article class="review relative rounded-card bg-white p-4 lg:p-8">
     <header class="flex items-center gap-3">
       <span class="grid size-11 shrink-0 place-items-center rounded-full bg-primary-10 font-semibold text-primary-120" aria-hidden="true">{author[0]}</span>
       <div class="min-w-0 grow">
         <h3 class="truncate text-body leading-normal">{author}</h3>
         <p class="flex items-center gap-2 text-body2">{@render stars(value)}<time datetime={date}>{date}</time></p>
       </div>
-      {#if own}
-        <button type="button" class="p-1 transition-colors hover:text-primary" onclick={edit}>修改</button>
-        <button type="button" class="p-1 transition-colors hover:text-alert" onclick={remove}>刪除</button>
-      {/if}
     </header>
     <p class="mt-4 break-words whitespace-pre-line">{body}</p>
+    {#if own}
+      <!-- 手機放在內文下方，第一行才放得下名字和日期 -->
+      <p class="-mb-2 flex justify-end gap-3 sm:absolute sm:top-4 sm:right-4 sm:mb-0 lg:top-8 lg:right-8">
+        <button type="button" class="px-1 py-2.5 transition-colors hover:text-primary" onclick={edit}>修改</button>
+        <button type="button" class="px-1 py-2.5 transition-colors hover:text-alert" onclick={remove}>刪除</button>
+      </p>
+    {/if}
   </article>
 {/snippet}
 

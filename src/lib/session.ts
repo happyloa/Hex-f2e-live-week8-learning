@@ -1,6 +1,7 @@
 import {
   cart,
   favorites,
+  lastInvoice,
   member,
   notes,
   orders,
@@ -11,6 +12,7 @@ import {
   reviews,
   sample,
 } from "./store";
+import { paths } from "./paths";
 import { flash } from "./toast";
 
 const PENDING = "learning-favorite";
@@ -44,6 +46,7 @@ function startEmpty() {
   questions.set([]);
   notes.set([]);
   reviews.set([]);
+  lastInvoice.set(null);
 }
 
 /** 示範帳號第一次登入時，購物車裡的課程當作還沒買過，才能走完結帳。 */
@@ -76,8 +79,10 @@ export function signIn(name: string, email: string, isNew = false) {
   if (favorite) {
     const { slug, fromCart } = favorite;
     if (!favorites.get().includes(slug)) favorites.update((list) => [...list, slug]);
-    if (fromCart) removeFromCart(slug);
-    messages.push("課程已加入收藏");
+    // 登入後要去結帳，代表改變主意要買了，課程留在購物車。
+    const moved = fromCart && new URLSearchParams(location.search).get("next") === paths.cart;
+    if (moved) removeFromCart(slug);
+    messages.push(moved ? "課程已移至收藏" : "課程已加入收藏");
   }
   const owned = cart.get().filter((slug) => purchased.get().includes(slug));
   if (owned.length) {

@@ -14,12 +14,13 @@ const { course } = Astro.props;
 {/* 設計稿外補做，放在原有區塊的後面，從評分卡的「條評論」進來。 */}
 <section id="reviews" aria-labelledby="reviews-title" class="course-section defer-layout" style="--height:52rem">
   <SectionTitle id="reviews-title">學員評價</SectionTitle>
-  <div class="mt-4 lg:mt-6 lg:w-205">
+  <div class="mt-4 lg:mt-6 lg:max-w-205">
     <Reviews
       client:visible={{ rootMargin: "800px" }}
       course={course.slug}
       average={course.rating}
       total={course.reviews}
+      funding={Boolean(course.funding)}
       {...getReviews(course)}
     />
   </div>
