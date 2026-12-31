@@ -11,13 +11,17 @@
     unit: number;
     time: number;
     titles: string[];
+    /** 還沒送出的內容 */
+    text?: string;
     onjump: (unit: number, time: number) => void;
   }
 
-  let { course, unit, time, titles, onjump }: Props = $props();
+  let { course, unit, time, titles, text = $bindable(""), onjump }: Props = $props();
 
   const saved = live(notes);
-  let text = $state("");
+  /** 開始寫的位置。寫到一半繼續播放或換了單元，筆記還是記在這裡 */
+  let started = $state<{ unit: number; time: number }>();
+  const position = $derived(started ?? { unit, time });
   const list = $derived(
     saved.current
       .filter((note) => note.course === course && titles[note.unit])
@@ -28,9 +32,10 @@
     event?.preventDefault();
     const value = text.trim();
     if (!value) return;
-    const note: Note = { id: crypto.randomUUID(), course, unit, time: Math.floor(time), text: value };
+    const note: Note = { id: crypto.randomUUID(), course, unit: position.unit, time: Math.floor(position.time), text: value };
     notes.update((entries) => [...entries, note]);
     text = "";
+    started = undefined;
   }
 
   function remove(note: Note) {
@@ -52,12 +57,13 @@
       maxlength="500"
       class="field scroll-area block h-25 resize-none py-3.75"
       placeholder="記下這一段的重點"
+      oninput={({ currentTarget }) => (started = currentTarget.value.trim() ? position : undefined)}
       onkeydown={(event) => {
         if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) add();
       }}
     ></textarea>
     <div class="mt-3 flex items-center justify-between gap-4">
-      <p class="hint">會記在這個單元的 {formatClock(time)}</p>
+      <p class="hint">會記在{position.unit === unit ? "這個單元" : `「${titles[position.unit]}」`}的 {formatClock(position.time)}</p>
       <button type="submit" class="btn btn-primary min-h-12 px-5" disabled={!text.trim()}>新增筆記</button>
     </div>
   </form>
