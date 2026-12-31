@@ -36,7 +36,7 @@ export function startActions() {
     } else if (favorite) {
       if (!member.get()) {
         rememberFavorite(favorite);
-        location.assign(`${paths.login}?next=${encodeURIComponent(location.pathname)}`);
+        location.assign(`${paths.login}?next=${encodeURIComponent(location.pathname + location.search)}`);
       } else if (toggle(favorites, favorite)) showToast("已加入收藏");
       else
         showToast("已取消收藏", {
@@ -68,8 +68,15 @@ export function startActions() {
   const showOwned = () => {
     document.querySelectorAll<HTMLElement>("[data-buy]").forEach((button) => {
       const slug = button.dataset.buy!;
-      const started = Boolean(progress.get()[slug]);
-      button.textContent = !owns(slug) ? "立即購買" : started ? "繼續上課" : "前往上課";
+      const { done, last, time } = progress.get()[slug] ?? noProgress;
+      const started = done.length > 0 || last > 0 || time > 0;
+      button.textContent = !owns(slug)
+        ? "立即購買"
+        : button.closest("[data-funding]")
+          ? "查看開課進度"
+          : started
+            ? "繼續上課"
+            : "前往上課";
     });
     document.querySelectorAll<HTMLElement>("[data-purchase]").forEach((card) => {
       const slug = card.dataset.purchase!;

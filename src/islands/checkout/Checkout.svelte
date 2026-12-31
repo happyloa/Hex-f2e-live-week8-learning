@@ -11,11 +11,11 @@
     payments,
     type Logos,
   } from "@/lib/checkout";
-  import { formatPrice } from "@/lib/format";
+  import { formatPrice, today } from "@/lib/format";
   import type { CatalogItem } from "@/lib/images";
   import { live } from "@/lib/live.svelte";
   import { paths } from "@/lib/paths";
-  import { cart, orders, purchased, removeFromCart, unselected } from "@/lib/store";
+  import { cart, lastInvoice, orders, purchased, removeFromCart, unselected } from "@/lib/store";
   import { digits } from "@/lib/validation";
   import InvoiceForm from "./InvoiceForm.svelte";
   import Panel from "./Panel.svelte";
@@ -43,6 +43,7 @@
   const total = $derived(items.reduce((sum, item) => sum + item.price, fee));
   let card = $state({ ...emptyCard });
   let invoice = $state({ ...emptyInvoice });
+  let paying = $state(false);
   let processing: ProcessingDialog;
   let form: HTMLFormElement;
 
@@ -70,22 +71,29 @@
   });
 
   function pay() {
-    if (!valid) return;
+    if (!valid || paying) return;
+    paying = true;
     processing.show();
-    const now = new Date();
-    const date = new Intl.DateTimeFormat("sv-SE").format(now);
+    const date = today();
     const bought = items.map((item) => item.slug);
     const order = {
-      id: `L${digits(date)}${String(now.getTime() % 1000).padStart(3, "0")}`,
+      id: `L${digits(date)}${String(Date.now() % 1000).padStart(3, "0")}`,
       date,
       courses: bought,
       total,
       payment: payments.find((item) => item.id === payment)!.label,
+      ...(fee && { fee }),
     };
     setTimeout(() => {
       orders.update((list) => [order, ...list]);
       purchased.update((list) => [...new Set([...bought, ...list])]);
       removeFromCart(...bought);
+      lastInvoice.set($state.snapshot(invoice));
+      try {
+        sessionStorage.setItem("learning-ordered", "1");
+      } catch {
+        // 完成頁讀不到記號時會改顯示訂單記錄。
+      }
       location.replace(paths.complete);
     }, 1800);
   }
@@ -111,7 +119,7 @@
     <button type="submit" class="sr-only" tabindex="-1" aria-hidden="true" disabled={!valid}>送出</button>
   </form>
 
-  <OrderSummary count={items.length} {total} label="同意並付款" disabled={!valid} onaction={pay} {fee} missing={missing.map((field) => fieldLabels[field as keyof typeof fieldLabels] ?? field)} onmissing={focusMissing} />
+  <OrderSummary count={items.length} {total} label="同意並付款" disabled={!valid || paying} onaction={pay} {fee} missing={missing.map((field) => fieldLabels[field as keyof typeof fieldLabels] ?? field)} onmissing={focusMissing} />
 </div>
 
 <ProcessingDialog bind:this={processing} {logo} />

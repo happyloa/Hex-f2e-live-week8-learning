@@ -34,6 +34,12 @@
                 <span class="shrink-0 font-semibold text-black">{formatPrice(item.price)}</span>
               </li>
           {/each}
+          {#if order.fee}
+            <li class="flex justify-between gap-4 py-4">
+              <span>手續費</span>
+              <span class="shrink-0 font-semibold text-black">{formatPrice(order.fee)}</span>
+            </li>
+          {/if}
         </ul>
       </details>
     </li>

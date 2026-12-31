@@ -1,3 +1,5 @@
+import type { Invoice } from "./checkout";
+
 /**
  * 示範用的狀態，存在瀏覽器的 localStorage。
  * 介面與 Svelte store 相同，Astro 頁面的 script 和 Svelte 元件共用同一份資料。
@@ -10,19 +12,25 @@ export interface Store<T> {
   subscribe(listener: (value: T) => void): () => void;
 }
 
+const sameShape = (value: unknown, initial: unknown) =>
+  value !== null &&
+  (initial === null ? typeof value === "object" : typeof value === typeof initial) &&
+  Array.isArray(value) === Array.isArray(initial);
+
 function persisted<T>(key: string, initial: T): Store<T> {
   const name = `learning:${key}`;
   const listeners = new Set<(value: T) => void>();
 
+  // 存的內容可能是舊版格式或被改過，形狀不對就用初始值。瀏覽器封鎖 localStorage 時也一樣。
   const read = (): T => {
     try {
-      const saved = localStorage.getItem(name);
-      return saved === null ? initial : (JSON.parse(saved) as T);
+      const saved = JSON.parse(localStorage.getItem(name) ?? "null") as T;
+      return sameShape(saved, initial) ? saved : initial;
     } catch {
       return initial;
     }
   };
-  let value = typeof localStorage === "undefined" ? initial : read();
+  let value = typeof window === "undefined" ? initial : read();
   const notify = () => listeners.forEach((listener) => listener(value));
 
   const store: Store<T> = {
@@ -70,8 +78,10 @@ export interface Order {
   id: string;
   date: string;
   courses: string[];
+  /** 含手續費 */
   total: number;
   payment: string;
+  fee?: number;
 }
 
 /** 使用者在課程頁提出的問題 */
@@ -150,6 +160,10 @@ export const progress = persisted<Record<string, Progress>>("progress", {
   "python-basics": { done: firstUnits(14), last: 14, time: 128 },
   "javascript-essentials": { done: firstUnits(5), last: 5, time: 0 },
 });
+/** 帳號是否帶有示範內容。註冊的新帳號是空的，用登入進來的帳號才有。 */
+export const sample = persisted<boolean>("sample", true);
+/** 上次結帳填的發票資料 */
+export const lastInvoice = persisted<Invoice | null>("invoice", null);
 export const notes = persisted<Note[]>("notes", []);
 export const reviews = persisted<OwnReview[]>("reviews", []);
 /** 最近搜尋過的關鍵字，新的在前面 */

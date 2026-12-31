@@ -2,7 +2,7 @@
   import Select from "../Select.svelte";
   import TextField from "../TextField.svelte";
   import { checkInvoice, type Invoice } from "@/lib/checkout";
-  import { member } from "@/lib/store";
+  import { lastInvoice, member } from "@/lib/store";
   import { digits } from "@/lib/validation";
   import Panel from "./Panel.svelte";
 
@@ -10,8 +10,8 @@
   const errors = $derived(checkInvoice(invoice));
 
   function fillLastInvoice() {
-    invoice.name = "Jessica Wang";
-    invoice.email = member.get()?.email || "jessicadesigner@gmail.com";
+    // 還沒結過帳時，用設計稿的示範姓名和會員信箱。
+    Object.assign(invoice, lastInvoice.get() ?? { name: "Jessica Wang", email: member.get()?.email ?? "" });
   }
 </script>
 

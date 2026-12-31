@@ -19,7 +19,7 @@ const tabs = [
 const stats = [
   { label: "我的課程", value: 4, key: "purchased" },
   { label: "我的收藏", value: 2, key: "favorites" },
-  { label: "作品成果", value: works.length },
+  { label: "作品成果", value: works.length, key: "works" },
 ];
 ---
 
@@ -62,7 +62,7 @@ const stats = [
 </Site>
 
 <script>
-  import { favorites, purchased } from "@/lib/store";
+  import { favorites, purchased, sample } from "@/lib/store";
 
   const stores = { purchased, favorites };
   for (const [key, store] of Object.entries(stores))
@@ -70,4 +70,7 @@ const stats = [
       const total = document.querySelector(`[data-total="${key}"]`);
       if (total) total.textContent = String(list.length);
     });
+  sample.subscribe((hasSample) => {
+    if (!hasSample) document.querySelector('[data-total="works"]')!.textContent = "0";
+  });
 </script>

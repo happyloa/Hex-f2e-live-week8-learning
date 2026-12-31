@@ -1,5 +1,6 @@
 ---
 import { Image } from "astro:assets";
+import EmptyState from "@/components/ui/EmptyState.astro";
 import SectionTitle from "@/components/ui/SectionTitle.astro";
 import { getCourse } from "@/data/courses";
 import { works } from "@/data/learning";
@@ -11,7 +12,10 @@ import { paths } from "@/lib/paths";
 
 <Account title="作品成果">
   <div class="pt-10 lg:pt-15"><SectionTitle as="h1" compact>作品成果</SectionTitle></div>
-  <ul class="grid grid-cols-1 gap-6 pt-6 pb-20 sm:grid-cols-2 lg:grid-cols-3 lg:pt-10 lg:pb-30">
+  <div class="py-16 lg:py-20" data-works-empty hidden>
+    <EmptyState title="還沒有作品"><a href={paths.courses} class="btn btn-primary">逛逛課程</a></EmptyState>
+  </div>
+  <ul data-works class="grid grid-cols-1 gap-6 pt-6 pb-20 sm:grid-cols-2 lg:grid-cols-3 lg:pt-10 lg:pb-30">
     {
       works.map(({ title, course, image, date, note }, index) => (
         <li data-reveal style={`--delay:${(index % 3) * 0.08}s`}>
@@ -24,6 +28,8 @@ import { paths } from "@/lib/paths";
                 height={200}
                 fit="cover"
                 densities={[1, 2]}
+                loading={index < 3 ? "eager" : "lazy"}
+                fetchpriority={index === 0 ? "high" : "auto"}
                 class="size-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
               />
             </div>
@@ -46,3 +52,13 @@ import { paths } from "@/lib/paths";
     }
   </ul>
 </Account>
+
+<script>
+  import { sample } from "@/lib/store";
+
+  // 作品是示範帳號的，新註冊的帳號還沒有。
+  sample.subscribe((hasSample) => {
+    document.querySelector<HTMLElement>("[data-works]")!.hidden = !hasSample;
+    document.querySelector<HTMLElement>("[data-works-empty]")!.hidden = hasSample;
+  });
+</script>

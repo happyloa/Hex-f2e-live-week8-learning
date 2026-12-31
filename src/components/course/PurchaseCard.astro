@@ -17,6 +17,7 @@ const { slug, price, original, students, discount, funding } = course;
 <aside
   aria-label="購買課程"
   data-purchase={slug}
+  data-funding={funding && ""}
   data-units={funding ? undefined : units}
   class="purchase-card rounded-card bg-white py-6 pl-4 shadow-panel transition-[top] duration-300 max-lg:hidden lg:sticky"
 >
@@ -66,6 +67,7 @@ const { slug, price, original, students, discount, funding } = course;
 {/* 手機：固定在畫面底部的購買列 */}
 <div
   data-purchase={slug}
+  data-funding={funding && ""}
   class="fixed inset-x-0 bottom-0 z-20 flex items-center gap-2 rounded-t-card bg-white p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-0.5rem_2rem_rgb(0_0_0/0.1)] lg:hidden"
 >
   <p class="mr-auto text-body2 whitespace-nowrap in-data-owned:hidden max-[22.5rem]:text-tiny">

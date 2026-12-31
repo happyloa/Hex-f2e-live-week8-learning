@@ -41,7 +41,7 @@ const url = new URL(Astro.url.pathname, Astro.site);
 ---
 
 <!doctype html>
-<html lang="zh-Hant-TW">
+<html lang="zh-Hant-TW" data-members-only={membersOnly || undefined}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -62,6 +62,7 @@ const url = new URL(Astro.url.pathname, Astro.site);
       ))
     }
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     {/* 換頁動畫要在第一次繪製前啟用，寫在外部樣式表會來不及。 */}
     <style is:inline>
       @view-transition {
@@ -86,7 +87,7 @@ const url = new URL(Astro.url.pathname, Astro.site);
         const member = JSON.parse(localStorage.getItem("learning:member"));
         if (member) root.dataset.member = "";
         else if (membersOnly)
-          location.replace(`/login/?next=${encodeURIComponent(location.pathname)}`);
+          location.replace(`/login/?next=${encodeURIComponent(location.pathname + location.search)}`);
         if (Object.keys(localStorage).some((key) => key.startsWith("learning:")))
           root.dataset.returning = "";
       } catch {
@@ -121,7 +122,7 @@ const url = new URL(Astro.url.pathname, Astro.site);
     <div
       id="toast"
       role="status"
-      class="pointer-events-none fixed bottom-6 left-1/2 z-50 flex w-max max-w-[calc(100%-1.5rem)] -translate-x-1/2 items-center gap-4 translate-y-4 rounded-lg bg-ink px-6 py-4 text-white opacity-0 shadow-card transition duration-300 max-lg:bottom-28 data-show:pointer-events-auto data-show:translate-y-0 data-show:opacity-100"
+      class="pointer-events-none fixed bottom-6 left-1/2 z-50 flex w-max max-w-[calc(100%-1.5rem)] -translate-x-1/2 items-center gap-4 translate-y-4 rounded-lg bg-ink px-6 py-4 text-white invisible opacity-0 shadow-card transition-[opacity,translate,visibility] duration-300 max-lg:bottom-28 data-show:pointer-events-auto data-show:visible data-show:translate-y-0 data-show:opacity-100"
     >
     </div>
     <script>
