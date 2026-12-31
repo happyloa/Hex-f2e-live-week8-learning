@@ -60,6 +60,31 @@ test("購物車移除後可以復原，清空後推薦其他課程", async ({ pa
   await expect(page.getByRole("heading", { name: "大家都在看" })).toBeVisible();
 });
 
+test("復原只放回刪掉的課程，不會改到其他課程的勾選", async ({ page }) => {
+  await open(page, "/cart/");
+  const boxes = page.locator("ul li input[type=checkbox]");
+  await boxes.nth(0).uncheck();
+  await page.getByRole("button", { name: "刪除" }).first().click();
+  await expect(boxes).toHaveCount(2);
+  await boxes.nth(1).uncheck();
+  await page.getByRole("button", { name: "復原" }).click();
+  await expect(boxes).toHaveCount(3);
+  await expect(boxes.nth(0)).not.toBeChecked();
+  await expect(boxes.nth(1)).toBeChecked();
+  await expect(boxes.nth(2)).not.toBeChecked();
+  await expect(page.getByText("1 項課程小計").first()).toBeVisible();
+});
+
+test("儲存的資料壞掉時改用初始值", async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem("learning:cart", "null");
+    localStorage.setItem("learning:progress", "[]");
+    localStorage.setItem("learning:searches", "{");
+  });
+  await open(page, "/cart/");
+  await expect(page.locator("ul li h2")).toHaveCount(3);
+});
+
 test.describe("登入後", () => {
   test.use({ member: true });
 
