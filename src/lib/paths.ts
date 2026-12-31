@@ -14,6 +14,7 @@ export const paths = {
   login: "/login/",
   register: "/register/",
   forgot: "/forgot-password/",
+  learn: (slug: string) => `/learn/${slug}/`,
   account: "/account/",
   favorites: "/account/favorites/",
   works: "/account/works/",

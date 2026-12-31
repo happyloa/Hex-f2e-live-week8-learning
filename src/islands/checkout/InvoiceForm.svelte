@@ -21,6 +21,7 @@
     <div class="mt-6 grid grid-cols-1 gap-x-4 gap-y-6 lg:grid-cols-2">
       <TextField
         label="姓名"
+        name="name"
         placeholder="請填寫真實姓名"
         autocomplete="name"
         bind:value={invoice.name}
@@ -28,6 +29,7 @@
       />
       <TextField
         label="聯絡用電子信箱"
+        name="email"
         type="email"
         placeholder="請填寫電子信箱"
         autocomplete="email"
@@ -61,6 +63,7 @@
         {#if invoice.delivery !== "learning"}
           <TextField
             class="lg:col-start-2"
+            name="carrier"
             label={invoice.delivery === "mobile" ? "手機條碼載具" : "自然人憑證"}
             placeholder={invoice.delivery === "mobile" ? "/ABC1234" : "AB12345678901234"}
             autocomplete="off"
@@ -71,6 +74,7 @@
       {:else}
         <TextField
           label="公司抬頭"
+          name="company"
           placeholder="請填寫公司抬頭"
           autocomplete="organization"
           bind:value={invoice.company}
@@ -78,6 +82,7 @@
         />
         <TextField
           label="統一編號"
+          name="taxId"
           placeholder="請填寫 8 碼統一編號"
           inputmode="numeric"
           autocomplete="off"
@@ -86,6 +91,7 @@
         />
         <TextField
           label="郵遞區號"
+          name="zip"
           placeholder="請填寫郵遞區號"
           inputmode="numeric"
           autocomplete="postal-code"
@@ -95,6 +101,7 @@
         <TextField
           class="lg:col-span-2"
           label="地址"
+          name="address"
           placeholder="請填寫發票寄送地址"
           autocomplete="street-address"
           bind:value={invoice.address}

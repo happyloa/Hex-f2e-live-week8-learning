@@ -1,8 +1,13 @@
 <script lang="ts">
+  import { flip } from "svelte/animate";
+  import { cubicOut } from "svelte/easing";
+  import { prefersReducedMotion } from "svelte/motion";
+  import { slide } from "svelte/transition";
   import type { CatalogItem } from "@/lib/images";
   import { formatPrice } from "@/lib/format";
   import { live } from "@/lib/live.svelte";
   import { paths } from "@/lib/paths";
+  import { rememberFavorite } from "@/lib/session";
   import { cart, favorites, member, removeFromCart, toggle, unselected } from "@/lib/store";
   import { showToast } from "@/lib/toast";
   import OrderSummary from "./OrderSummary.svelte";
@@ -25,18 +30,31 @@
 
   const toggleAll = () => unselected.set(all ? items.map((item) => item.slug) : []);
 
-  function remove(slug: string) {
+  const motion = $derived({ duration: prefersReducedMotion.current ? 0 : 280, easing: cubicOut });
+
+  /** 記住移除前的購物車，按復原時放回原本的位置。 */
+  function takeOut(slug: string, message: string, undo?: () => void) {
+    const [before, skippedBefore] = [cart.get(), unselected.get()];
     removeFromCart(slug);
-    showToast("已從購物車移除");
+    showToast(message, {
+      label: "復原",
+      run: () => {
+        cart.set(before);
+        unselected.set(skippedBefore);
+        undo?.();
+      },
+    });
   }
+  const remove = (slug: string) => takeOut(slug, "已從購物車移除");
   function save(slug: string) {
     if (!member.get()) {
+      rememberFavorite(slug);
       location.assign(`${paths.login}?next=${encodeURIComponent(paths.cart)}`);
       return;
     }
-    if (!favorites.get().includes(slug)) toggle(favorites, slug);
-    removeFromCart(slug);
-    showToast("已移至收藏");
+    const saved = favorites.get().includes(slug);
+    if (!saved) toggle(favorites, slug);
+    takeOut(slug, "已移至收藏", () => saved || toggle(favorites, slug));
   }
 </script>
 
@@ -56,6 +74,8 @@
       <ul class="px-3 lg:px-6">
         {#each items as item, index (item.slug)}
           <li
+            animate:flip={motion}
+            out:slide={motion}
             class="grid grid-cols-[1.5rem_1fr] gap-x-4 border-b border-neutral-40 py-4 last:border-0 lg:not-last:pb-7.75 lg:grid-cols-[1.5rem_12.5rem_minmax(0,18rem)_1fr_auto] lg:items-center lg:gap-x-3 lg:py-8"
           >
             <input

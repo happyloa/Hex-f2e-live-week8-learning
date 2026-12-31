@@ -1,6 +1,5 @@
 ---
-import { Image } from "astro:assets";
-import polygon from "@/assets/images/deco/polygon-2.png";
+import Polygon from "@/assets/images/deco/polygon-2.svg";
 import Breadcrumb from "@/components/ui/Breadcrumb.astro";
 import Clover from "@/components/ui/Clover.astro";
 import Icon from "@/components/ui/Icon.astro";
@@ -20,8 +19,8 @@ const { title, crumbs, topics = [] } = Astro.props;
   <Clover
     class="absolute top-0 left-50 -z-1 size-60 text-primary-10 lg:top-25 lg:left-[calc(50%+23.5rem)] lg:size-140"
   />
-  <Image src={polygon} alt="" width={44} height={44} class="absolute top-22 left-[calc(50%-50.125rem)] -z-1 size-11 animate-sway max-lg:top-11 max-lg:left-5 max-lg:size-8" />
-  <Image src={polygon} alt="" width={44} height={44} class="absolute top-12 left-[calc(50%+34.25rem)] -z-1 size-11 animate-sway max-lg:hidden" />
+  <Polygon aria-hidden="true" class="absolute top-22 left-[calc(50%-50.125rem)] -z-1 size-11 animate-sway max-lg:top-11 max-lg:left-5 max-lg:size-8" />
+  <Polygon aria-hidden="true" class="absolute top-12 left-[calc(50%+34.25rem)] -z-1 size-11 animate-sway max-lg:hidden" />
   <div class="shell py-10 lg:py-20">
     <Breadcrumb items={crumbs} class="text-body" />
     <h1 class="mt-4 text-h3 lg:mt-10 lg:text-h1" data-list-title>{title}</h1>

@@ -35,6 +35,7 @@
                   <TextField
                     class="col-span-2"
                     label="信用卡卡號"
+                    name="number"
                     placeholder="**** **** **** ****"
                     inputmode="numeric"
                     autocomplete="off"
@@ -43,6 +44,7 @@
                   />
                   <TextField
                     label="信用卡有限期限"
+                    name="expiry"
                     placeholder="ＭＭ / YY"
                     inputmode="numeric"
                     autocomplete="off"
@@ -51,6 +53,7 @@
                   />
                   <TextField
                     label="卡片背面後三碼"
+                    name="cvc"
                     placeholder="CVC / CVV"
                     inputmode="numeric"
                     autocomplete="off"

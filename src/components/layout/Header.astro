@@ -112,7 +112,10 @@ const iconButton =
       data-source="/partials/explore/"
       hidden
     >
-      <p class="grid h-full place-items-center text-neutral-60">載入課程分類</p>
+      <p class="sr-only">載入課程分類</p>
+      <div class="grid h-full grid-cols-[11rem_12rem_1fr] gap-6 p-6" aria-hidden="true">
+        {[10, 8, 3].map((rows) => <div class="grid content-start gap-4">{Array.from({ length: rows }, () => <span class:list={["skeleton rounded-md", rows === 3 ? "h-28" : "h-8"]} />)}</div>)}
+      </div>
     </div>
 
     <div id="menu-notifications" class="menu-panel right-3 w-80 p-3 lg:right-40" hidden>

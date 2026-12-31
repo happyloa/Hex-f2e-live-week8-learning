@@ -1,6 +1,6 @@
 ---
 import CourseRow from "./CourseRow.astro";
-import { finishedSlugs } from "@/data/learning";
+import EmptyState from "@/components/ui/EmptyState.astro";
 import { courses, getCourse } from "@/data/courses";
 import { favorites, purchased } from "@/lib/store";
 import { paths } from "@/lib/paths";
@@ -9,7 +9,8 @@ interface Props {
   source: "purchased" | "favorites";
   label: string;
   empty: string;
-  tabs?: { label: string; value: string }[];
+  /** empty 是這個狀態沒有課程時顯示的文字 */
+  tabs?: { label: string; value: string; empty?: string }[];
 }
 
 const { source, label, empty, tabs = [] } = Astro.props;
@@ -22,15 +23,14 @@ const waiting = courses.filter((course) => course.funding).map(({ slug }) => slu
 <section
   aria-label={label}
   data-my-courses={source}
-  data-finished={finishedSlugs.join(" ")}
   data-waiting={waiting.join(" ")}
 >
   <h2 class="sr-only">課程列表</h2>
   {
     tabs.length > 0 && (
       <div class="scroll-row gap-5 [--tab-end:0.875rem] pt-6.5 max-lg:-mx-3 max-lg:px-3 scroll-px-3 lg:gap-8 lg:pt-10.5" role="group" aria-label="課程狀態">
-        {tabs.map(({ label: text, value }, index) => (
-          <button type="button" class="tab px-0" data-state={value} aria-current={index === 0 ? "true" : undefined}>
+        {tabs.map(({ label: text, value, empty: message }, index) => (
+          <button type="button" class="tab px-0" data-state={value} data-empty-text={message} aria-current={index === 0 ? "true" : undefined}>
             {text}
             {index === 0 && <span data-all>&nbsp;({initial.length})</span>}
           </button>
@@ -39,40 +39,61 @@ const waiting = courses.filter((course) => course.funding).map(({ slug }) => slu
     )
   }
   <div class="pt-10.25 pb-16 max-lg:pt-[41.9px] lg:pb-26" data-row>
-    <CourseRow courses={sorted} label={label} hiddenFrom={initial.length} priority />
+    <CourseRow courses={sorted} label={label} hiddenFrom={initial.length} mode={source === "favorites" ? "favorites" : "learning"} priority />
   </div>
-  <div data-empty hidden class="grid justify-items-center gap-6 py-20 text-center lg:py-30">
-    <p class="text-h6 font-semibold text-black">{empty}</p>
-    <a href={paths.courses} class="btn btn-primary">逛逛課程</a>
+  <div data-empty hidden class="py-16 lg:py-20">
+    <EmptyState title={empty}><a href={paths.courses} class="btn btn-primary">逛逛課程</a></EmptyState>
   </div>
 </section>
 
 <script>
-  import { favorites, purchased } from "@/lib/store";
+  import { enter } from "@/lib/motion";
+  import { favorites, noProgress, progress, purchased } from "@/lib/store";
 
   document.querySelectorAll<HTMLElement>("[data-my-courses]").forEach((root) => {
     const store = root.dataset.myCourses === "favorites" ? favorites : purchased;
-    const finished = root.dataset.finished!.split(" ");
     const waiting = root.dataset.waiting!.split(" ");
     const cards = [...root.querySelectorAll<HTMLElement>("[data-course]")];
     const tabs = [...root.querySelectorAll<HTMLElement>("[data-state]")];
     const all = root.querySelector("[data-all]");
+    const empty = root.querySelector<HTMLElement>("[data-empty]")!;
+    const emptyTitle = empty.querySelector<HTMLElement>("[data-empty-title]")!;
+    const defaultTitle = emptyTitle.textContent;
     let state = "";
 
-    const stateOf = (slug: string) =>
-      finished.includes(slug) ? "finished" : waiting.includes(slug) ? "waiting" : "active";
+    /** 完成幾個單元、整堂課有幾個，募資中的課程沒有進度。 */
+    const progressOf = (card: HTMLElement) => {
+      const total = Number(card.querySelector<HTMLElement>("[data-learning]")?.dataset.learning ?? 0);
+      const { done } = progress.get()[card.dataset.course!] ?? noProgress;
+      return { total, done: Math.min(done.length, total) };
+    };
+    const stateOf = (card: HTMLElement) => {
+      if (waiting.includes(card.dataset.course!)) return "waiting";
+      const { done, total } = progressOf(card);
+      return total && done === total ? "finished" : "active";
+    };
+    const showProgress = (card: HTMLElement) => {
+      const { done, total } = progressOf(card);
+      if (!total) return;
+      const percent = Math.round((done / total) * 100);
+      card.querySelector<HTMLElement>("[data-learning-bar]")!.style.width = `${percent}%`;
+      card.querySelector("[data-learning-text]")!.textContent =
+        done === total ? "已完課" : done ? `已完成 ${percent}%` : "還沒開始";
+    };
     const render = () => {
       const owned = store.get();
-      let shown = 0;
-      cards.forEach((card) => {
-        const slug = card.dataset.course!;
-        const visible = owned.includes(slug) && (!state || stateOf(slug) === state);
-        if (card.hidden === visible) card.hidden = !visible;
-        if (visible) shown++;
+      const visible = cards.filter((card) => {
+        const match = owned.includes(card.dataset.course!) && (!state || stateOf(card) === state);
+        if (card.hidden === match) card.hidden = !match;
+        if (match) showProgress(card);
+        return match;
       });
-      if (all) all.textContent = ` (${owned.length})`;
-      root.querySelector<HTMLElement>("[data-row]")!.hidden = !shown;
-      root.querySelector<HTMLElement>("[data-empty]")!.hidden = shown > 0;
+      if (all) all.textContent = `\u00a0(${owned.length})`;
+      root.querySelector<HTMLElement>("[data-row]")!.hidden = !visible.length;
+      empty.hidden = visible.length > 0;
+      emptyTitle.textContent =
+        tabs.find((tab) => tab.dataset.state === state)?.dataset.emptyText || defaultTitle;
+      return visible;
     };
     tabs.forEach((tab) =>
       tab.addEventListener("click", () => {
@@ -80,9 +101,11 @@ const waiting = courses.filter((course) => course.funding).map(({ slug }) => slu
         tabs.forEach((item) =>
           item === tab ? item.setAttribute("aria-current", "true") : item.removeAttribute("aria-current"),
         );
-        render();
+        const visible = render();
+        enter(visible.length ? visible : [empty]);
       }),
     );
     store.subscribe(render);
+    progress.subscribe(render);
   });
 </script>

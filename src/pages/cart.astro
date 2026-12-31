@@ -1,6 +1,9 @@
 ---
 import { getImage } from "astro:assets";
+import CourseRow from "@/components/course/CourseRow.astro";
+import SectionTitle from "@/components/ui/SectionTitle.astro";
 import Steps from "@/components/ui/Steps.astro";
+import { pickCourses } from "@/data/courses";
 import Cart from "@/islands/Cart.svelte";
 import Site from "@/layouts/Site.astro";
 import { brandImage, getCatalog } from "@/lib/images";
@@ -14,4 +17,21 @@ const empty = await getImage({ src: brandImage("empty"), format: "webp" });
   <div class="lg:min-h-183.25 lg:pb-37.5">
     <Cart client:load catalog={await getCatalog()} emptyImage={empty.src} />
   </div>
+  {/* 購物車清空後才出現，有課程時維持設計稿的版面 */}
+  <section class="shell pt-10 pb-6 lg:-mt-20 lg:pt-0 lg:pb-16" aria-labelledby="more-title" data-cart-more hidden>
+    <SectionTitle id="more-title" compact>大家都在看</SectionTitle>
+    <div class="mt-6">
+      <CourseRow
+        courses={pickCourses("html-css-website", "piano-for-adults", "personal-finance", "mobile-photography", "habit-building")}
+        label="大家都在看"
+      />
+    </div>
+  </section>
 </Site>
+
+<script>
+  import { cart } from "@/lib/store";
+
+  const more = document.querySelector<HTMLElement>("[data-cart-more]")!;
+  cart.subscribe((list) => (more.hidden = list.length > 0));
+</script>

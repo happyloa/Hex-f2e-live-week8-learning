@@ -1,0 +1,47 @@
+---
+import { getImage } from "astro:assets";
+import Logo from "@/components/layout/Logo.astro";
+import Icon from "@/components/ui/Icon.astro";
+import { getCourseContent } from "@/data/course-content";
+import { courses, type Course } from "@/data/courses";
+import Classroom from "@/islands/classroom/Classroom.svelte";
+import Site from "@/layouts/Site.astro";
+import { brandImage, courseImage } from "@/lib/images";
+import { paths } from "@/lib/paths";
+
+export function getStaticPaths() {
+  return courses.map((course) => ({ params: { slug: course.slug }, props: { course } }));
+}
+
+interface Props {
+  course: Course;
+}
+
+const { course } = Astro.props;
+const { slug, title, funding } = course;
+const poster = await getImage({ src: courseImage(course.image), width: 960, format: "webp", quality: 60 });
+const empty = await getImage({ src: brandImage("empty"), format: "webp" });
+---
+
+{/* 教室：設計稿沒有這一頁，沿用會員頁與課程介紹頁的顏色、圓角和間距。 */}
+<Site title={`上課：${title}`} bare membersOnly body="bg-neutral-10">
+  <header class="sticky top-0 z-20 border-b border-neutral-40 bg-white">
+    <div class="shell flex h-16 items-center gap-2 lg:gap-4">
+      <a
+        href={paths.account}
+        class="-ml-2 flex h-12 shrink-0 items-center gap-1 rounded-lg px-2 transition-colors hover:bg-neutral-10 hover:text-primary"
+      >
+        <Icon name="chevron-left" /><span class="max-lg:sr-only">我的課程</span>
+      </a>
+      <a href={paths.course(slug)} class="min-w-0 truncate font-semibold text-black transition-colors hover:text-primary">{title}</a>
+      <a href={paths.home} class="ml-auto shrink-0 max-lg:hidden" aria-label="Learning 首頁"><Logo class="h-5 w-31" /></a>
+    </div>
+  </header>
+  <Classroom
+    client:load
+    course={{ slug, title, funding }}
+    chapters={getCourseContent(course).chapters}
+    poster={poster.src}
+    emptyImage={empty.src}
+  />
+</Site>

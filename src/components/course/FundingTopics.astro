@@ -31,6 +31,8 @@ const topics = [
 </div>
 
 <script>
+  import { enter } from "@/lib/motion";
+
   /** 篩選同一區塊裡的募資課程；首頁最多顯示四張，募資頁顯示全部。 */
   document.querySelectorAll<HTMLElement>("[data-funding]").forEach((root) => {
     const buttons = [...root.querySelectorAll<HTMLElement>("[data-topic-filter]")];
@@ -46,6 +48,7 @@ const topics = [
           card.hidden = !match || shown >= limit;
           if (match) shown++;
         });
+        enter(cards.filter((card) => !card.hidden));
       }),
     );
   });

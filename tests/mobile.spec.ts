@@ -17,7 +17,7 @@ test("手機選單可以展開搜尋列，也可以關閉", async ({ page }) => 
   const menu = page.locator("#mobile-menu");
   await page.locator("[data-open-dialog=mobile-menu]").click();
   await menu.getByRole("button", { name: "搜尋課程" }).click();
-  const field = menu.getByRole("searchbox");
+  const field = page.locator("#mobile-search");
   await expect(field).toBeFocused();
   await menu.getByRole("button", { name: "關閉搜尋" }).click();
   await expect(field).toBeHidden();

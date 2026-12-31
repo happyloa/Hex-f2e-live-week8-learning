@@ -81,6 +81,31 @@ export interface AskedQuestion {
   date: string;
 }
 
+/** 一堂課的學習進度，單元用整堂課從 0 開始的順序編號 */
+export interface Progress {
+  done: number[];
+  /** 上次看到的單元與秒數 */
+  last: number;
+  time: number;
+}
+
+/** 上課時記下的筆記 */
+export interface Note {
+  id: string;
+  course: string;
+  unit: number;
+  time: number;
+  text: string;
+}
+
+/** 使用者對課程的評價，每堂課一則 */
+export interface OwnReview {
+  course: string;
+  rating: number;
+  text: string;
+  date: string;
+}
+
 export const member = persisted<Member | null>("member", null);
 /** 設計稿的購物車有三堂課，當作初始內容。 */
 export const cart = persisted<string[]>("cart", [
@@ -117,6 +142,18 @@ export const orders = persisted<Order[]>("orders", [
   },
 ]);
 export const questions = persisted<AskedQuestion[]>("questions", []);
+const firstUnits = (count: number) => Array.from({ length: count }, (_, index) => index);
+export const noProgress: Progress = { done: [], last: 0, time: 0 };
+/** 示範帳號的四堂課：一堂上完、兩堂上到一半、一堂還沒開始。 */
+export const progress = persisted<Record<string, Progress>>("progress", {
+  "html-css-basics": { done: firstUnits(36), last: 35, time: 0 },
+  "python-basics": { done: firstUnits(14), last: 14, time: 128 },
+  "javascript-essentials": { done: firstUnits(5), last: 5, time: 0 },
+});
+export const notes = persisted<Note[]>("notes", []);
+export const reviews = persisted<OwnReview[]>("reviews", []);
+/** 最近搜尋過的關鍵字，新的在前面 */
+export const searches = persisted<string[]>("searches", []);
 export const notificationsRead = persisted<string[]>("notifications", []);
 
 export function toggle(store: Store<string[]>, item: string): boolean {
@@ -126,6 +163,9 @@ export function toggle(store: Store<string[]>, item: string): boolean {
   );
   return added;
 }
+
+/** 登入後才看得到買過的課程。 */
+export const owns = (slug: string) => Boolean(member.get()) && purchased.get().includes(slug);
 
 export function addToCart(...slugs: string[]) {
   cart.update((list) => [...new Set([...list, ...slugs])]);

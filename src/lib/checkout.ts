@@ -8,6 +8,8 @@ interface Payment {
   label: string;
   logos: LogoName[];
   note?: string;
+  /** 手續費 */
+  fee?: number;
 }
 
 const cards: LogoName[] = ["visa", "mastercard", "jcb"];
@@ -41,6 +43,7 @@ export const payments: Payment[] = [
     id: "store",
     label: "超商付款",
     logos: [],
+    fee: 30,
     note: "超商付款將加收 NT$30 手續費，若募資失敗手續費將不進行退款。",
   },
 ];
@@ -60,6 +63,20 @@ export const emptyInvoice = {
   address: "",
 };
 export type Invoice = typeof emptyInvoice;
+
+/** 還沒填好時，用來提醒的欄位名稱 */
+export const fieldLabels: Partial<Record<keyof Card | keyof Invoice, string>> = {
+  number: "卡號",
+  expiry: "期限",
+  cvc: "後三碼",
+  name: "姓名",
+  email: "電子信箱",
+  carrier: "載具",
+  company: "公司抬頭",
+  taxId: "統一編號",
+  zip: "郵遞區號",
+  address: "地址",
+};
 
 /** 每個欄位的錯誤訊息，空字串代表通過 */
 type Errors<T> = Record<keyof T, string>;

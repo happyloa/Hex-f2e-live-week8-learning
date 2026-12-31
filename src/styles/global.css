@@ -292,6 +292,20 @@ html:not([data-member]) .member-only {
   .site-header {
     view-transition-name: site-header;
   }
+  /* 課程卡的圖片放大成主圖，見 scripts/transition.ts */
+  .course-cover {
+    view-transition-name: course-cover;
+  }
+  ::view-transition-group(course-cover) {
+    animation-duration: 0.4s;
+    animation-timing-function: var(--ease-out);
+  }
+  ::view-transition-old(course-cover),
+  ::view-transition-new(course-cover) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
 
   .js [data-reveal] {
     opacity: 0;

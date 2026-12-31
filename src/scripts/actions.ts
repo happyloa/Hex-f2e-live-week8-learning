@@ -1,5 +1,6 @@
 import { paths } from "@/lib/paths";
-import { addToCart, cart, favorites, member, purchased, toggle } from "@/lib/store";
+import { rememberFavorite } from "@/lib/session";
+import { addToCart, cart, favorites, member, noProgress, owns, progress, purchased, toggle } from "@/lib/store";
 import { showToast } from "@/lib/toast";
 
 /**
@@ -24,18 +25,24 @@ export function startActions() {
       if (cart.get().includes(addCart)) location.assign(paths.cart);
       else {
         addToCart(addCart);
-        showToast("已加入購物車");
+        showToast("已加入購物車", { label: "查看", run: () => location.assign(paths.cart) });
       }
     } else if (buy) {
-      if (purchased.get().includes(buy)) location.assign(paths.account);
+      if (owns(buy)) location.assign(paths.learn(buy));
       else {
         addToCart(buy);
         location.assign(paths.cart);
       }
     } else if (favorite) {
-      if (!member.get())
+      if (!member.get()) {
+        rememberFavorite(favorite);
         location.assign(`${paths.login}?next=${encodeURIComponent(location.pathname)}`);
-      else showToast(toggle(favorites, favorite) ? "已加入收藏" : "已取消收藏");
+      } else if (toggle(favorites, favorite)) showToast("已加入收藏");
+      else
+        showToast("已取消收藏", {
+          label: "復原",
+          run: () => favorites.update((list) => [...new Set([...list, favorite])]),
+        });
     } else if (button.hasAttribute("data-share")) void share();
     else if (openDialog)
       (document.getElementById(openDialog) as HTMLDialogElement | null)?.showModal();
@@ -57,12 +64,31 @@ export function startActions() {
       button.ariaLabel = added ? "已在購物車，前往查看" : "加入購物車";
     }),
   );
-  purchased.subscribe((list) =>
+  // 買過的課程不再顯示價格，改成學習進度和上課按鈕。
+  const showOwned = () => {
     document.querySelectorAll<HTMLElement>("[data-buy]").forEach((button) => {
-      const owned = Boolean(member.get()) && list.includes(button.dataset.buy!);
-      button.textContent = owned ? "前往上課" : "立即購買";
-    }),
-  );
+      const slug = button.dataset.buy!;
+      const started = Boolean(progress.get()[slug]);
+      button.textContent = !owns(slug) ? "立即購買" : started ? "繼續上課" : "前往上課";
+    });
+    document.querySelectorAll<HTMLElement>("[data-purchase]").forEach((card) => {
+      const slug = card.dataset.purchase!;
+      card.toggleAttribute("data-owned", owns(slug));
+      const text = card.querySelector("[data-owned-text]");
+      const units = Number(card.dataset.units);
+      if (!text) return;
+      const done = (progress.get()[slug] ?? noProgress).done.length;
+      text.textContent = !units
+        ? "募資中，開課後會通知你"
+        : done
+          ? `已完成 ${Math.min(done, units)} / ${units} 個單元`
+          : "還沒開始上課";
+      card.querySelector<HTMLElement>("[data-owned-bar]")!.style.width =
+        `${units ? Math.min(100, (done / units) * 100) : 0}%`;
+    });
+  };
+  purchased.subscribe(showOwned);
+  progress.subscribe(showOwned);
 }
 
 async function share() {

@@ -6,6 +6,7 @@
     checkInvoice,
     emptyCard,
     emptyInvoice,
+    fieldLabels,
     passes,
     payments,
     type Logos,
@@ -36,18 +37,33 @@
       .filter((slug) => !skipped.current.includes(slug))
       .flatMap((slug) => catalog.find((item) => item.slug === slug) ?? []),
   );
-  const total = $derived(items.reduce((sum, item) => sum + item.price, 0));
 
   let payment = $state("card");
+  const fee = $derived(payments.find((item) => item.id === payment)?.fee ?? 0);
+  const total = $derived(items.reduce((sum, item) => sum + item.price, fee));
   let card = $state({ ...emptyCard });
   let invoice = $state({ ...emptyInvoice });
   let processing: ProcessingDialog;
+  let form: HTMLFormElement;
 
-  const valid = $derived(
-    items.length > 0 &&
-      (payment !== "card" || passes(checkCard(card))) &&
-      passes(checkInvoice(invoice)),
+  const errors = $derived({
+    ...(payment === "card" ? checkCard(card) : {}),
+    ...checkInvoice(invoice),
+  });
+  const valid = $derived(items.length > 0 && passes(errors));
+  /** 開始填寫後才提醒還缺哪些欄位 */
+  const started = $derived(
+    Object.values(card).some(Boolean) || Boolean(invoice.name || invoice.email),
   );
+  const missing = $derived(
+    started ? Object.entries(errors).flatMap(([field, error]) => (error ? [field] : [])) : [],
+  );
+
+  function focusMissing() {
+    const field = form.elements.namedItem(missing[0] ?? "") as HTMLInputElement | null;
+    field?.focus({ preventScroll: true });
+    field?.scrollIntoView({ block: "center" });
+  }
 
   onMount(() => {
     if (!cart.get().some((slug) => !unselected.get().includes(slug))) location.replace(paths.cart);
@@ -76,7 +92,7 @@
 </script>
 
 <div class="lg:shell flex flex-col gap-4 lg:grid lg:grid-cols-[1fr_26rem] lg:items-start lg:gap-6">
-  <form class="grid grid-cols-1 gap-4 lg:gap-8" novalidate onsubmit={(event) => { event.preventDefault(); pay(); }}>
+  <form bind:this={form} class="grid grid-cols-1 gap-4 lg:gap-8" novalidate onsubmit={(event) => { event.preventDefault(); pay(); }}>
     <Panel id="items-title" title="商品明細" note={`共 ${items.length} 項課程`}>
       <ol class="px-3 lg:px-6">
         {#each items as item, index (item.slug)}
@@ -95,7 +111,7 @@
     <button type="submit" class="sr-only" tabindex="-1" aria-hidden="true" disabled={!valid}>送出</button>
   </form>
 
-  <OrderSummary count={items.length} {total} label="同意並付款" disabled={!valid} onaction={pay} />
+  <OrderSummary count={items.length} {total} label="同意並付款" disabled={!valid} onaction={pay} {fee} missing={missing.map((field) => fieldLabels[field as keyof typeof fieldLabels] ?? field)} onmissing={focusMissing} />
 </div>
 
 <ProcessingDialog bind:this={processing} {logo} />

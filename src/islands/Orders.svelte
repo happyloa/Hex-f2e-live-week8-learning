@@ -6,7 +6,7 @@
   import { orders } from "@/lib/store";
   import Icon from "./Icon.svelte";
 
-  let { catalog }: { catalog: CatalogItem[] } = $props();
+  let { catalog, emptyImage }: { catalog: CatalogItem[]; emptyImage: string } = $props();
   const list = live(orders);
 </script>
 
@@ -36,6 +36,13 @@
           {/each}
         </ul>
       </details>
+    </li>
+  {:else}
+    <li class="grid justify-items-center py-10 text-center">
+      <img src={emptyImage} alt="" width="150" height="155" />
+      <p class="mt-6 text-h6 font-semibold text-black">還沒有訂單</p>
+      <p class="mt-3">買了課程之後，可以在這裡查看明細。</p>
+      <a href={paths.courses} class="btn btn-primary mt-6">逛逛課程</a>
     </li>
   {/each}
 </ul>

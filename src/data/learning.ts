@@ -1,8 +1,5 @@
 /** 會員頁的示範資料 */
 
-/** 已完成的課程；其他買過的課程算上課中，還在募資的等開課。 */
-export const finishedSlugs = ["html-css-basics"];
-
 export const works: { id: string; title: string; course: string; image: string; date: string; note: string }[] = [
   { id: "portfolio", title: "個人作品集首頁", course: "html-css-basics", image: "html-css", date: "2023-12-02", note: "第一次自己排完一整頁，手機版花最多時間。" },
   { id: "expense", title: "記帳小程式", course: "python-basics", image: "python", date: "2024-01-18", note: "可以依月份加總，資料存成 CSV。" },

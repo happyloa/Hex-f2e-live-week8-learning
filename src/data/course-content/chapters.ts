@@ -1,24 +1,29 @@
+import { formatClock } from "@/lib/format";
 import type { Chapter, Unit } from "./types";
 
-const clock = (seconds: number) =>
-  `${String(Math.floor(seconds / 60)).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`;
+const HOMEWORK = "章節作業";
 
-/** 依章節時長平均分配每一節的長度，最後一節當作章節作業。 */
-function buildUnits(count: number, minutes: number): Unit[] {
-  const seconds = Math.max(10, Math.round((minutes * 60) / count));
-  return Array.from({ length: count }, (_, index) => {
-    const homework = count > 4 && index === count - 1;
-    return {
-      title: homework ? "章節作業" : `第 ${index + 1} 節`,
-      duration: clock(seconds + ((index * 7) % 11) - 5),
-      kind: homework ? "homework" : "video",
-    };
-  });
+/** 依章節時長平均分配每一節的長度。 */
+function buildUnits(titles: string[], minutes: number): Unit[] {
+  const seconds = Math.max(10, Math.round((minutes * 60) / titles.length));
+  return titles.map((title, index) => ({
+    title,
+    duration: formatClock(seconds + ((index * 7) % 11) - 5),
+    kind: title === HOMEWORK ? "homework" : "video",
+  }));
 }
 
-export const chapter = (title: string, count: number, minutes: number, length?: string): Chapter => ({
-  title,
-  count,
-  length: length ?? `${minutes} 分鐘`,
-  units: buildUnits(count, minutes),
-});
+/** 單元名稱用 | 分開，有作業的章節最後一節寫「章節作業」。 */
+export function chapter(title: string, units: string, minutes: number, length?: string): Chapter {
+  const titles = units.split("|");
+  return {
+    title,
+    count: titles.length,
+    length: length ?? `${minutes} 分鐘`,
+    units: buildUnits(titles, minutes),
+  };
+}
+
+/** 整堂課有幾個單元 */
+export const countUnits = (chapters: Chapter[]) =>
+  chapters.reduce((sum, { units }) => sum + units.length, 0);

@@ -1,3 +1,5 @@
+import { enter } from "@/lib/motion";
+import { matchesWords, splitWords } from "@/lib/search";
 import { renderPagination } from "./pagination";
 
 type Sort = "new" | "popular" | "price";
@@ -14,19 +16,29 @@ export function startResults() {
   const initialTitle = title?.textContent ?? "";
   const wide = matchMedia("(width >= 64rem)");
 
-  const params = new URLSearchParams(location.search);
-  const query = (params.get("q") ?? "").trim();
-  let topic = params.get("topic") ?? "";
-  let sort = (params.get("sort") ?? "popular") as Sort;
-  let page = Math.max(1, Number(params.get("page")) || 1);
+  const clear = root.querySelector<HTMLElement>("[data-clear-filter]")!;
+  const empty = root.querySelector<HTMLElement>("[data-empty]")!;
+
+  let query = "";
+  let topic = "";
+  let sort: Sort = "popular";
+  let page = 1;
 
   const compare: Record<Sort, (a: HTMLElement, b: HTMLElement) => number> = {
     popular: (a, b) => Number(a.dataset.order) - Number(b.dataset.order),
     new: (a, b) => Number(b.dataset.order) - Number(a.dataset.order),
     price: (a, b) => Number(a.dataset.price) - Number(b.dataset.price),
   };
-  if (!(sort in compare)) sort = "popular";
+  const read = () => {
+    const params = new URLSearchParams(location.search);
+    query = (params.get("q") ?? "").trim();
+    topic = params.get("topic") ?? "";
+    sort = (params.get("sort") ?? "popular") as Sort;
+    if (!(sort in compare)) sort = "popular";
+    page = Math.max(1, Number(params.get("page")) || 1);
+  };
 
+  /** 每次篩選都留一筆瀏覽記錄，按上一頁會回到前一個條件。 */
   const save = () => {
     const next = new URLSearchParams();
     if (query) next.set("q", query);
@@ -34,16 +46,16 @@ export function startResults() {
     if (sort !== "popular") next.set("sort", sort);
     if (page > 1) next.set("page", String(page));
     const search = next.toString();
-    history.replaceState(null, "", search ? `?${search}` : location.pathname);
+    history.pushState(null, "", search ? `?${search}` : location.pathname);
   };
 
   const render = () => {
-    const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+    const words = splitWords(query);
     const matches = items
       .filter(
         ({ dataset }) =>
           (!topic || dataset.topics!.split("|").includes(topic)) &&
-          words.every((word) => dataset.keywords!.includes(word)),
+          matchesWords(words, dataset.keywords!),
       )
       .sort(compare[sort]);
     const size = wide.matches ? 16 : 20;
@@ -56,7 +68,8 @@ export function startResults() {
     items.forEach((item) => (item.hidden = !visible.has(item)));
     root.querySelector("[data-count]")!.textContent = String(matches.length);
     root.querySelector("[data-keyword]")!.textContent = query || topic || root.dataset.label!;
-    root.querySelector<HTMLElement>("[data-empty]")!.hidden = matches.length > 0;
+    empty.hidden = matches.length > 0;
+    clear.hidden = !query && !topic;
     if (title) title.textContent = query ? `搜尋「${query}」` : topic || initialTitle;
     chips.forEach((chip) =>
       chip.setAttribute("aria-pressed", String(chip.dataset.topicChip === topic)),
@@ -72,31 +85,49 @@ export function startResults() {
       total,
       (next) => {
         page = next;
-        save();
-        render();
+        change();
         root.scrollIntoView();
       },
     );
+    return visible;
   };
+  /** 使用者改了條件：記到網址、重新整理列表，新出現的課程依序淡入。 */
+  const change = () => {
+    save();
+    const visible = [...render()];
+    enter(visible.length ? visible : [empty]);
+  };
+  const fillInputs = () =>
+    document.querySelectorAll<HTMLInputElement>('input[name="q"]').forEach((input) => (input.value = query));
 
   chips.forEach((chip) =>
     chip.addEventListener("click", () => {
       topic = chip.dataset.topicChip!;
       page = 1;
-      save();
-      render();
+      change();
     }),
   );
   sorts.forEach((button) =>
     button.addEventListener("click", () => {
       sort = button.dataset.sort as Sort;
       page = 1;
-      save();
-      render();
+      change();
     }),
   );
+  clear.addEventListener("click", () => {
+    query = topic = "";
+    page = 1;
+    fillInputs();
+    change();
+  });
+  addEventListener("popstate", () => {
+    read();
+    fillInputs();
+    render();
+  });
   wide.addEventListener("change", render);
-  document.querySelectorAll<HTMLInputElement>('input[name="q"]').forEach((input) => (input.value = query));
+  read();
+  fillInputs();
   render();
   if (topic)
     document

@@ -5,19 +5,32 @@ import { formatNumber, formatPrice } from "@/lib/format";
 
 interface Props {
   course: Course;
+  /** 整堂課有幾個單元 */
+  units: number;
 }
 
-const { course } = Astro.props;
+const { course, units } = Astro.props;
 const { slug, price, original, students, discount, funding } = course;
 ---
 
 {/* 桌機：側欄的購買卡 */}
 <aside
   aria-label="購買課程"
+  data-purchase={slug}
+  data-units={funding ? undefined : units}
   class="purchase-card rounded-card bg-white py-6 pl-4 shadow-panel transition-[top] duration-300 max-lg:hidden lg:sticky"
 >
-  <h2 class="border-b border-neutral-40 pb-4 text-body leading-normal text-neutral-80">購買本堂課</h2>
+  <h2 class="border-b border-neutral-40 pb-4 text-body leading-normal text-neutral-80">
+    <span class="in-data-owned:hidden">購買本堂課</span><span class="hidden in-data-owned:inline">你已經有這堂課</span>
+  </h2>
   <div class="mt-5.75 pr-4">
+    <div class="hidden in-data-owned:block">
+      <p data-owned-text>還沒開始上課</p>
+      <div class="mt-3 h-2 overflow-hidden rounded-full bg-neutral-40">
+        <div class="h-full w-0 rounded-full bg-primary" data-owned-bar></div>
+      </div>
+    </div>
+    <div class="in-data-owned:hidden">
     {
       funding ? (
         <span class="tag">募資優惠倒數 {funding.days} 天</span>
@@ -40,9 +53,10 @@ const { slug, price, original, students, discount, funding } = course;
       )
     }
     <p class="mt-2">{formatNumber(students)} 人已註冊</p>
+    </div>
     <div class="mt-6 flex gap-4">
       <button type="button" class="btn btn-primary grow" data-buy={slug}>立即購買</button>
-      <button type="button" class="btn-icon !border-primary" data-add-cart={slug} aria-label="加入購物車">
+      <button type="button" class="btn-icon !border-primary in-data-owned:hidden" data-add-cart={slug} aria-label="加入購物車">
         <Icon name="cart-add" />
       </button>
     </div>
@@ -51,15 +65,17 @@ const { slug, price, original, students, discount, funding } = course;
 
 {/* 手機：固定在畫面底部的購買列 */}
 <div
+  data-purchase={slug}
   class="fixed inset-x-0 bottom-0 z-20 flex items-center gap-2 rounded-t-card bg-white p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-0.5rem_2rem_rgb(0_0_0/0.1)] lg:hidden"
 >
-  <p class="mr-auto text-body2 whitespace-nowrap max-[22.5rem]:text-tiny">
+  <p class="mr-auto text-body2 whitespace-nowrap in-data-owned:hidden max-[22.5rem]:text-tiny">
     <b class="block text-h6 font-semibold text-black">{formatPrice(price)}</b>
     {formatNumber(students)} 人已註冊
   </p>
-  <button type="button" class="btn-icon !border-primary" data-add-cart={slug} aria-label="加入購物車">
+  <button type="button" class="btn-icon !border-primary in-data-owned:hidden" data-add-cart={slug} aria-label="加入購物車">
     <Icon name="cart-add" />
   </button>
+  <p class="mr-auto hidden font-semibold text-black in-data-owned:block">你已經有這堂課</p>
   <button type="button" class="btn btn-primary max-[22.5rem]:px-4" data-buy={slug}>立即購買</button>
 </div>
 
